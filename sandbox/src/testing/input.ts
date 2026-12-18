@@ -297,9 +297,6 @@ export const chapters = [
 ]
 export const scenarios = chapters.flatMap((c) => c.items)
 
-export function matches(s: Scenario, query: string) {
-  return [s.title, ...s.keys].join(" ").toLowerCase().includes(query.trim().toLowerCase())
-}
 export function formatValue(value: Value) {
   return value === undefined ? "undefined" : JSON.stringify(value)
 }

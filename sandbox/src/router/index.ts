@@ -1,11 +1,15 @@
 import { createRouter, createWebHistory } from "vue-router"
 import { components } from "../catalog"
 
+const pages = new Map<string, () => Promise<{ default: import("vue").Component }>>([
+  ["input", () => import("../views/InputView.vue")],
+  ["select", () => import("../views/SelectView.vue")]
+])
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, _from, saved) {
     const target = to.hash && document.getElementById(to.hash.slice(1))
-    if (target) return { el: target, top: window.innerWidth < 768 ? 128 : 90, behavior: "instant" }
+    if (target) return { el: target, top: window.innerWidth < 768 ? 150 : 90, behavior: "instant" }
     if (saved) return { ...saved, behavior: "instant" }
     return { top: 0, behavior: "instant" }
   },
@@ -13,8 +17,8 @@ const router = createRouter({
     ...components.map((item) => ({
       path: "/components/" + item.slug,
       name: item.slug,
-      component: item.slug === "input" ? () => import("../views/InputView.vue") : () => import("../views/DemoView.vue"),
-      props: item.slug === "input" ? false : { item },
+      component: pages.get(item.slug) ?? (() => import("../views/DemoView.vue")),
+      props: pages.has(item.slug) ? false : { item },
       meta: { title: item.name }
     })),
     {

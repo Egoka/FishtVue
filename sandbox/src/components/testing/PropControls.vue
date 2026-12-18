@@ -1,17 +1,21 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends object">
   import { reactive } from "vue"
-  import type { InputProps } from "fishtvue/input"
   import Input from "fishtvue/input"
   import Textarea from "fishtvue/textarea"
   import Select from "fishtvue/select"
   import Switch from "fishtvue/switch"
   import Button from "fishtvue/button"
-  import { booleans, choices, numbers, formats, styles, parseObjectProp, type Key } from "@/testing/input"
+  import { booleans, choices, numbers, formats, styles, parseObjectProp } from "@/testing/input"
+  import SelectJson from "./SelectJson.vue"
 
-  const props = defineProps<{ keys: Key[]; initial: InputProps }>()
-  const state = defineModel<InputProps>({ required: true })
-  const drafts = reactive<Partial<Record<Key, string>>>({})
-  const errors = reactive<Partial<Record<Key, string>>>({})
+  type Key = Extract<keyof T, string>
+  const switches: string[] = [...booleans, "searchable", "multiple", "badgeCloseButton"]
+  const numeric: string[] = [...numbers, "maxVisible"]
+
+  const props = defineProps<{ keys: Key[]; initial: T; select?: boolean }>()
+  const state = defineModel<T>({ required: true })
+  const drafts = reactive<Record<string, string>>({})
+  const errors = reactive<Record<string, string>>({})
 
   function changed(key: Key) {
     return JSON.stringify(state.value[key]) !== JSON.stringify(props.initial[key])
@@ -26,17 +30,17 @@
   }
   function update(key: Key, value: unknown) {
     delete errors[key]
-    if (key === "classes" || key === "phoneFormats") {
+    if (!props.select && (key === "classes" || key === "phoneFormats")) {
       drafts[key] = String(value)
       try {
-        value = parseObjectProp(key, drafts[key])
+        value = parseObjectProp(key as "classes" | "phoneFormats", drafts[key])
       } catch (error) {
         errors[key] = error instanceof SyntaxError ? "Проверьте синтаксис JSON." : (error as Error).message
         return
       }
-    } else if (numbers.includes(key)) {
+    } else if (numeric.includes(key)) {
       if (value === "") return remove(key)
-      const max = key === "offsetTop" ? 1000 : 100
+      const max = key === "offsetTop" || key === "maxVisible" ? 1000 : 100
       if (!Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > max) {
         errors[key] = "Введите целое число от 0 до " + max + "."
         return
@@ -53,17 +57,23 @@
         ><span class="sr-only">Изменено</span></span
       >
       <div class="flex-1 min-w-0">
+        <SelectJson
+          v-if="select && ['modelValue', 'options', 'fixWindowProps', 'classes'].includes(key)"
+          :name="key"
+          :value="state[key]"
+          @change="update(key, $event)"
+          @remove="remove(key)" />
         <Switch
-          v-if="booleans.includes(key)"
+          v-else-if="switches.includes(key)"
           :label="key"
           switchingType="switch"
           mode="none"
-          :model-value="state[key] === true"
+          :model-value="state[key] === true || (key === 'searchable' && state[key] === undefined)"
           v-on="{ 'update:modelValue': (value: unknown) => update(key, value) }" />
         <Select
           v-else-if="key in choices"
           :label="key"
-          :options="choices[key]"
+          :options="choices[key as keyof typeof choices]"
           :searchable="false"
           :model-value="state[key] as string"
           :fix-window-props="{ strategy: 'fixed' }"
@@ -80,7 +90,11 @@
           :label="key"
           :model-value="state[key] as string | number"
           :type="
-            numbers.includes(key) ? 'number' : key === 'modelValue' && state.type === 'password' ? 'password' : 'text'
+            numeric.includes(key)
+              ? 'number'
+              : key === 'modelValue' && 'type' in state && state.type === 'password'
+                ? 'password'
+                : 'text'
           "
           v-on="{ 'update:modelValue': (value: unknown) => update(key, value) }" />
       </div>
@@ -98,7 +112,7 @@
     </div>
     <p v-if="errors[key]" role="alert" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors[key] }}</p>
     <Button
-      v-if="key === 'classes' || key === 'phoneFormats'"
+      v-if="!select && (key === 'classes' || key === 'phoneFormats')"
       size="xs"
       variant="ghost"
       v-on="{ click: () => update(key, JSON.stringify(key === 'classes' ? styles : formats, null, 2)) }">

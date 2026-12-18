@@ -1,6 +1,8 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { scenarios, groups, parseObjectProp, formatValue, matches } from "../src/testing/input.ts"
+import { scenarios, groups, parseObjectProp, formatValue } from "../src/testing/input.ts"
+
+import { matches } from "../src/testing/scenarios.ts"
 
 test("Уникальные якоря, все группы в свободной проверке и каждый prop отдельно", () => {
   const ids = scenarios.map((s) => s.id)

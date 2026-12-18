@@ -73,6 +73,9 @@
 </template>
 
 <style scoped>
+  .preview:has([data-select-control]) {
+    overflow: visible;
+  }
   .preview {
     background-image: radial-gradient(circle, rgb(100 116 139 / 18%) 1px, transparent 1px);
     background-size: 15px 15px;
