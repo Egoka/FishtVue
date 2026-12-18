@@ -1,7 +1,7 @@
 ---
 title: Issues — Button
 summary: Аудит критических и потенциальных проблем компонента Button — SSR-style инжекция, polymorphic `as`, packaging, `componentsStyle`, `unstyled`, print, dark-mode. Resolved 2026-05-10: aria-label (Issue 2), buttonRef expose (4), motion-safe (10), typed click emit (11), start/end slots (12). Resolved 2026-06-07: logical iconPosition start/end + RTL (Issue 3); cross-cutting — SSR-стили C17 (Issue 1 — через `onServerPrefetch`, поведение общее для 22 компонентов), sideEffects A2 (Issue 8 — root + per-component); Issue 9 ✅ (ESM-only `engines` + root `exports` map через `buildRootExports()`, 2026-06-11). Doc-sync 2026-06-12: матрица severity пересчитана к фактически открытым (Issues 5/6/7/13/14/15/16). Issue 16 (B11 — darkModeSelector) ✅ resolved 2026-06-12 — theme-движок уже транслировал config-селектор, добавлены regression-тесты ([theme.md Issue 5](./theme.md)). Зачёркнуты ниже с `✅ resolved`-маркерами. **Resolved 2026-06-14 (button.md doc-sync 2026-06-19):** Issue 7 (I45 — heroicons) — переведены на tree-shakeable const-реестр explicit named-импортов в Icons (`f11b23d`), regression закрыт вместе с bundle-weight; cross-cutting фикс в Icons.vue, см. [icons.md Issue 1](./icons.md).
-updated: 2026-09-06
+updated: 2026-12-18
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/button/
 related-doc: ../components/button.md
@@ -325,7 +325,7 @@ import FixWindow from "fishtvue/fixwindow/FixWindow.vue"
 }
 ```
 
-Нет `exports` map с условиями `import`/`require`/`types`/`default`. Нет `module` поля. CJS вариант собран в [lib/rollup.config.js:374-390](../../lib/rollup.config.js#L374-L390) через `get_CJS_ESM`, но **закомментирован** на line 409. Subpath imports `fishtvue/button` работают только через filesystem resolution.
+Нет `exports` map с условиями `import`/`require`/`types`/`default`. Нет `module` поля. CJS вариант собран в [lib/rollup.config.js:380–396](../../lib/rollup.config.js#L380-L396) через `get_CJS_ESM`, но **закомментирован** на [строке 415](../../lib/rollup.config.js#L415). Subpath imports `fishtvue/button` работают только через filesystem resolution.
 
 ### Почему это проблема
 
@@ -360,7 +360,7 @@ import FixWindow from "fishtvue/fixwindow/FixWindow.vue"
      "./plugins/nuxt": "./plugins/nuxt.mjs"
    }
    ```
-2. Раскомментировать `get_CJS_ESM()` в [rollup.config.js:409](../../lib/rollup.config.js#L409) или явно решить «ESM-only» и опубликовать через npm с `"type": "module"`.
+2. Раскомментировать `get_CJS_ESM()` в [rollup.config.js:415](../../lib/rollup.config.js#L415) или явно решить «ESM-only» и опубликовать через npm с `"type": "module"`.
 3. Если ESM-only — добавить engines `"engines": { "node": ">=18" }` и явно задокументировать в README.
 
 ### Acceptance criteria

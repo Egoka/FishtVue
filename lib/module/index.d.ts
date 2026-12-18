@@ -1,6 +1,5 @@
-import * as _nuxt_schema from "@nuxt/schema"
+import type { Component as NuxtComponent, NuxtModule } from "@nuxt/schema"
 import type { FishtVueConfiguration } from "fishtvue/config"
-import type { AddComponentOptions } from "@nuxt/kit"
 
 /**
  * Configuration options for the FishtVue module
@@ -9,14 +8,14 @@ import type { AddComponentOptions } from "@nuxt/kit"
 type ModuleOptions = {
   /**
    * Determines whether components will be available globally
-   * @type {AddComponentOptions["global"]}
+   * @type {NuxtComponent["global"]}
    */
-  global?: AddComponentOptions["global"]
+  global?: NuxtComponent["global"]
   /**
    * Specifies the mode of component operation (client/server/all)
-   * @type {AddComponentOptions["mode"]}
+   * @type {NuxtComponent["mode"]}
    */
-  mode?: AddComponentOptions["mode"]
+  mode?: NuxtComponent["mode"]
   /**
    * Prefix for auto-imported components
    * @type {string}
@@ -50,6 +49,6 @@ declare module "@nuxt/schema" {
   }
 }
 
-declare const _default: _nuxt_schema.NuxtModule<FishtVueOptions, FishtVueOptions, false>
+declare const _default: NuxtModule<FishtVueOptions>
 
 export default _default

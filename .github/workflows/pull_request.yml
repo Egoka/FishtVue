@@ -74,6 +74,16 @@ jobs:
         # не уехала бы exports-цель `./module/nuxt.mjs`, которой нет в tarball. Coverage выключен —
         # глобальные пороги рассчитаны на полный прогон.
         run: pnpm vitest run lib/package.test.ts --coverage.enabled=false
+      - name: Pack library for consumer checks
+        run: |
+          archive=$(npm pack ./dist --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          mv "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/fishtvue.tgz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fishtvue-npm-package
+          path: ${{ runner.temp }}/fishtvue.tgz
+          if-no-files-found: error
+          compression-level: 0
       - name: Install playgrounds
         run: |
           pnpm --dir sandbox install --frozen-lockfile
@@ -102,3 +112,66 @@ jobs:
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+  package-consumers:
+    name: Package smoke (${{ matrix.consumer }}, Node ${{ matrix.node }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - consumer: vue
+            node: '18'
+          - consumer: vue
+            node: '22'
+          - consumer: vue
+            node: '24'
+          - consumer: nuxt3
+            node: '22'
+          - consumer: nuxt4
+            node: '24'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: fishtvue-npm-package
+          path: ${{ runner.temp }}
+      - name: Install and verify package
+        env:
+          CONSUMER: ${{ matrix.consumer }}
+        run: npm exec --yes --package pnpm@10.32.1 -- node scripts/check-package-consumer.mjs "$CONSUMER" "$RUNNER_TEMP/fishtvue.tgz"
+  nuxt-applications:
+    name: Build ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [docs, sandbox-nuxt]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ matrix.app }}/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Locate application pnpm store
+        id: pnpm-store
+        # Версии pnpm приложений могут отличаться от версии в корне репозитория.
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-${{ matrix.app }}-${{ hashFiles(format('{0}/pnpm-lock.yaml', matrix.app)) }}
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build Nuxt application
+        env:
+          NUXT_TELEMETRY_DISABLED: '1'
+        run: pnpm build

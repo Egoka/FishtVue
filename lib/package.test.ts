@@ -21,6 +21,7 @@ const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "lib/package.json"), 
   files?: string[]
   engines?: { node?: string }
   dependencies?: Record<string, string>
+  optionalDependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
   peerDependenciesMeta?: Record<string, { optional?: boolean }>
 }
@@ -99,8 +100,7 @@ describe("lib/package.json dependency contract (Wave 2.1)", () => {
 
   it("widens Nuxt peer ranges to support Nuxt 3 + 4 (K49)", () => {
     // Раньше @nuxt/kit/@nuxt/schema были прибиты к ^4.1.2, ломая Nuxt 3 (хотя nuxt: >=3.0.0).
-    // @nuxt/kit с тех пор переехал в dependencies (nuxt-module.md Issue 9); peer-диапазон остался
-    // у @nuxt/schema (только типы module/index.d.ts) и nuxt.
+    // Kit резолвится из установленного Nuxt. Peer-диапазон задаёт контракт Nuxt и его типов.
     expect(peers["@nuxt/schema"]).toBe(">=3.0.0")
     expect(peers.nuxt).toBe(">=3.0.0")
     for (const dep of ["@nuxt/schema", "nuxt"]) {
@@ -108,11 +108,9 @@ describe("lib/package.json dependency contract (Wave 2.1)", () => {
     }
   })
 
-  it("ships @nuxt/kit as a runtime dependency, not an optional peer (nuxt-module.md Issue 9)", () => {
-    // `fishtvue/module` импортирует @nuxt/kit безусловно. Optional peer не ставят ни npm, ни pnpm,
-    // а Nuxt-приложение само от @nuxt/kit обычно не зависит (он транзитивный у nuxt) → при строгой
-    // резолюции модуль падал `Cannot find module '@nuxt/kit'`. Канон Nuxt для модулей — dependencies.
-    expect(deps["@nuxt/kit"]).toBe(">=3.0.0")
+  it("keeps Nuxt Kit out of a standalone Vue installation (Node 18)", () => {
+    expect(deps["@nuxt/kit"]).toBeUndefined()
+    expect(pkg.optionalDependencies?.["@nuxt/kit"]).toBeUndefined()
     expect(peers["@nuxt/kit"]).toBeUndefined()
     expect(peersMeta["@nuxt/kit"]).toBeUndefined()
   })
@@ -121,16 +119,15 @@ describe("lib/package.json dependency contract (Wave 2.1)", () => {
     // Модуль исполняется в Node на этапе сборки Nuxt: всё, что он импортирует не из `node:` и не из
     // самого fishtvue, обязано приехать вместе с пакетом. Type-only импорты в рантайм не попадают;
     // `#app` — строка шаблона generated-плагина (alias Nuxt-приложения), а не импорт модуля.
-    const src = ["nuxt.ts", "runtime.ts"]
+    const src = ["nuxt.ts", "nuxtKit.ts", "runtime.ts"]
       .map((file) => readFileSync(resolve(process.cwd(), "lib/module", file), "utf-8"))
       .join("\n")
     const external = [...src.matchAll(/^import\s+(?!type\b)[^"']*from\s+["']([^"']+)["']/gm)]
       .map((m) => m[1])
       .filter((s) => !/^(node:|fishtvue\/|\.|#)/.test(s))
-    expect(external.length).toBeGreaterThan(0)
     for (const specifier of external) {
       const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0]
-      expect(deps[name], `${name} is imported by lib/module`).toBeDefined()
+      expect(deps[name], `${name} is imported by the Nuxt module`).toBeDefined()
     }
   })
 

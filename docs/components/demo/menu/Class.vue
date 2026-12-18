@@ -1,9 +1,12 @@
 <script setup lang="ts">
+  import { useI18n } from "vue-i18n"
   import { groupsMenuMini } from "~/components/demo/menu/dataForExamples"
+
+  const { t } = useI18n()
 </script>
 
 <template>
-  <Menu class="custom-class" :groups="groupsMenuMini()"> </Menu>
+  <Menu class="custom-class" :groups="groupsMenuMini(t)"> </Menu>
 </template>
 
 <style scoped>

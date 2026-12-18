@@ -1,41 +1,52 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
+import type { Nuxt } from "@nuxt/schema"
+import type { FishtVueOptions } from "./index"
 
 /**
  * Контракт Nuxt-модуля (nuxt-module.md Issues 1, 3, 5).
  *
- * `defineNuxtModule` мокается в тождественную функцию: тест получает голый module-definition
- * и вызывает `setup(options, nuxt)` напрямую, подставляя `defaults` руками (в проде их
- * подмешивает сам `@nuxt/kit`). Так проверяется именно наша логика регистрации, без
- * поднятия Nuxt-приложения — полноценный `@nuxt/test-utils` остаётся отдельной задачей
- * (nuxt-module.md Issue 1).
+ * Мок Kit подмешивает defaults и вызывает setup без запуска приложения.
+ * Резолв Kit и подключение модуля проверяются на установленном архиве в CI.
  */
 const addComponent = vi.fn()
 const addPlugin = vi.fn()
 const addPluginTemplate = vi.fn()
 
-vi.mock("@nuxt/kit", () => ({
-  defineNuxtModule: (definition: any) => definition,
-  addComponent: (...args: any[]) => addComponent(...args),
-  addPlugin: (...args: any[]) => addPlugin(...args),
-  addPluginTemplate: (...args: any[]) => addPluginTemplate(...args),
-  createResolver: (base: string) => ({
-    resolve: (path: string) => `${base}/${path.replace(/^\.\//, "")}`.replace(/\/$/, "")
+vi.mock("./nuxtKit", () => ({
+  loadNuxtKit: async () => ({
+    defineNuxtModule: (definition: {
+      defaults: FishtVueOptions
+      setup: (options: FishtVueOptions, nuxt: Nuxt) => void
+    }) =>
+      Object.assign(
+        (options: FishtVueOptions, nuxt: Nuxt) => {
+          definition.setup({ ...definition.defaults, ...options }, nuxt)
+        },
+        {
+          getOptions: async (options?: Partial<FishtVueOptions>) => ({ ...definition.defaults, ...options })
+        }
+      ),
+    addComponent: (...args: any[]) => addComponent(...args),
+    addPlugin: (...args: any[]) => addPlugin(...args),
+    addPluginTemplate: (...args: any[]) => addPluginTemplate(...args),
+    createResolver: (base: string) => ({
+      resolve: (path: string) => `${base}/${path.replace(/^\.\//, "")}`.replace(/\/$/, "")
+    })
   })
 }))
 
-const moduleDefinition = (await import("fishtvue/module/nuxt")).default as any
+const nuxtModule = (await import("fishtvue/module/nuxt")).default
 
 function createNuxt() {
   return { options: { build: { transpile: [] as string[] }, alias: {} as Record<string, string> } }
 }
 
-function runSetup(userOptions: Record<string, any> = {}) {
+async function runSetup(userOptions: FishtVueOptions = {}) {
   const nuxt = createNuxt()
-  const options = { ...moduleDefinition.defaults, ...userOptions }
-  moduleDefinition.setup(options, nuxt)
-  return { nuxt, options }
+  await nuxtModule(userOptions, nuxt as unknown as Nuxt)
+  return { nuxt }
 }
 
 /** Имена, экспортируемые compound-баррелем `lib/{name}/index.ts` (кроме `default`). */
@@ -73,8 +84,8 @@ describe("Nuxt module — auto-import компонентов", () => {
    * `AccordionItem`. Инвариант против корневого barrel закрывает ту же дыру для top-level списка:
    * добавил компонент в `lib/index.ts`, забыл в модуле — тест падает с именем пропажи.
    */
-  it("регистрирует ровно те компоненты, что отдаёт корневой barrel", () => {
-    runSetup()
+  it("регистрирует ровно те компоненты, что отдаёт корневой barrel", async () => {
+    await runSetup()
     const registered = addComponent.mock.calls.map(([arg]) => arg.name as string)
     const expected = rootBarrelComponents()
 
@@ -88,8 +99,8 @@ describe("Nuxt module — auto-import компонентов", () => {
     expect(phantom, `нет в корневом barrel: ${phantom.join(", ")}`).toEqual([])
   })
 
-  it("покрывает все 23 компонента библиотеки, включая VirtualScroller", () => {
-    runSetup()
+  it("покрывает все 23 компонента библиотеки, включая VirtualScroller", async () => {
+    await runSetup()
     const registered = addComponent.mock.calls.map(([arg]) => arg.name)
 
     expect(rootBarrelComponents()).toHaveLength(23)
@@ -98,13 +109,13 @@ describe("Nuxt module — auto-import компонентов", () => {
     expect(registered).toContain("VirtualScroller")
   })
 
-  it("уважает prefix", () => {
-    runSetup({ prefix: "Fv" })
+  it("уважает prefix", async () => {
+    await runSetup({ prefix: "Fv" })
     expect(addComponent.mock.calls.map(([arg]) => arg.name)).toContain("FvTable")
   })
 
-  it("не регистрирует ничего при autoImport: false", () => {
-    runSetup({ autoImport: false })
+  it("не регистрирует ничего при autoImport: false", async () => {
+    await runSetup({ autoImport: false })
     expect(addComponent).not.toHaveBeenCalled()
   })
 })
@@ -115,8 +126,8 @@ describe("Nuxt module — compound-дети (Issue 3)", () => {
    * заведены в `FISHT_VUE_SUBCOMPONENTS` — в Nuxt-приложении `<MenuItem>` оставался
    * unresolved, хотя 02-installation.md обещает «В Nuxt — глобальны».
    */
-  it("регистрирует каждый named-экспорт compound-баррелей", () => {
-    runSetup()
+  it("регистрирует каждый named-экспорт compound-баррелей", async () => {
+    await runSetup()
     const registered = new Set(addComponent.mock.calls.map(([arg]) => arg.name))
 
     for (const barrel of ["table", "form", "select", "menu", "accordion"]) {
@@ -126,8 +137,8 @@ describe("Nuxt module — compound-дети (Issue 3)", () => {
     }
   })
 
-  it("указывает родительский модуль как filePath и имя как export", () => {
-    runSetup()
+  it("указывает родительский модуль как filePath и имя как export", async () => {
+    await runSetup()
     const menuItem = addComponent.mock.calls.map(([arg]) => arg).find((arg) => arg.name === "MenuItem")
 
     expect(menuItem?.export).toBe("MenuItem")
@@ -137,30 +148,30 @@ describe("Nuxt module — compound-дети (Issue 3)", () => {
 })
 
 describe("Nuxt module — disableGlobalStyles (Issue 5)", () => {
-  it("по умолчанию подключает server-плагин SSR-стилей", () => {
-    runSetup()
+  it("по умолчанию подключает server-плагин SSR-стилей", async () => {
+    await runSetup()
     expect(addPlugin).toHaveBeenCalledTimes(1)
     expect(addPlugin.mock.calls[0][0]).toMatchObject({ mode: "server" })
     expect(addPlugin.mock.calls[0][0].src.endsWith("plugins/nuxt.mjs")).toBe(true)
   })
 
-  it("не подключает server-плагин при disableGlobalStyles: true", () => {
-    runSetup({ disableGlobalStyles: true })
+  it("не подключает server-плагин при disableGlobalStyles: true", async () => {
+    await runSetup({ disableGlobalStyles: true })
     expect(addPlugin).not.toHaveBeenCalled()
   })
 
-  it("оставляет client-плагин конфигурации нетронутым при disableGlobalStyles: true", () => {
+  it("оставляет client-плагин конфигурации нетронутым при disableGlobalStyles: true", async () => {
     // Отключается только инжект CSS, но не сам `app.use(FishtVue, options)` —
     // иначе компоненты потеряли бы конфиг, локали и тему.
-    runSetup({ disableGlobalStyles: true })
+    await runSetup({ disableGlobalStyles: true })
     expect(addPluginTemplate).toHaveBeenCalledTimes(1)
     expect(addPluginTemplate.mock.calls[0][0]).toMatchObject({ filename: "fishtvue.all.mjs", mode: "all" })
   })
 })
 
 describe("Nuxt module — plugin template", () => {
-  it("отсекает module-only поля от конфига, уходящего в app.use", () => {
-    runSetup({ prefix: "Fv", disableGlobalStyles: true, optionsTheme: { prefix: "fishtvue" } })
+  it("отсекает module-only поля от конфига, уходящего в app.use", async () => {
+    await runSetup({ prefix: "Fv", disableGlobalStyles: true, optionsTheme: { prefix: "fishtvue" } })
     const passed = addPluginTemplate.mock.calls[0][0].options
 
     for (const moduleOnly of ["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]) {
@@ -169,8 +180,8 @@ describe("Nuxt module — plugin template", () => {
     expect(passed).toHaveProperty("optionsTheme")
   })
 
-  it("генерирует плагин, регистрирующий FishtVue на vueApp", () => {
-    runSetup()
+  it("генерирует плагин, регистрирующий FishtVue на vueApp", async () => {
+    await runSetup()
     const contents = addPluginTemplate.mock.calls[0][0].getContents({ options: { prefix: "" } })
 
     expect(contents).toContain('import FishtVue from "fishtvue/config"')
@@ -179,8 +190,17 @@ describe("Nuxt module — plugin template", () => {
 })
 
 describe("Nuxt module — интеграция с nuxt.options", () => {
-  it("добавляет runtime-каталог в transpile и алиас #fishtvue", () => {
-    const { nuxt } = runSetup()
+  it("возвращает метаданные и подмешивает defaults через API модуля", async () => {
+    expect(await nuxtModule.getMeta?.()).toMatchObject({ name: "fishtvue", configKey: "fishtvue" })
+    expect(await nuxtModule.getOptions?.({ prefix: "Fv" }, createNuxt() as unknown as Nuxt)).toMatchObject({
+      prefix: "Fv",
+      autoImport: true,
+      disableGlobalStyles: false
+    })
+  })
+
+  it("добавляет runtime-каталог в transpile и алиас #fishtvue", async () => {
+    const { nuxt } = await runSetup()
     expect(nuxt.options.build.transpile).toHaveLength(1)
     expect(nuxt.options.alias["#fishtvue"]).toBeTruthy()
   })
@@ -188,8 +208,8 @@ describe("Nuxt module — интеграция с nuxt.options", () => {
 
 it("использует переданный resolver для исходников компонентов, compound-детей и SSR", async () => {
   const { createFishtVueModule } = await import("./runtime")
-  const definition = createFishtVueModule((name) => "/src/" + name) as any
-  definition.setup(definition.defaults, createNuxt())
+  const module = createFishtVueModule((name) => "/src/" + name)
+  await module({}, createNuxt() as unknown as Nuxt)
   const paths = Object.fromEntries(addComponent.mock.calls.map(([arg]) => [arg.name, arg.filePath]))
   expect(paths.Button).toBe("/src/button")
   expect(paths.Column).toBe("/src/table")

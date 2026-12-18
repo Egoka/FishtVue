@@ -11,6 +11,8 @@ export default defineConfig({
     globals: true,
     environment: "./.tests/setup/jsdomEnvironment.ts",
     silent: true,
+    // Vitest проверяет исходники lib и манифест dist, если сборка уже есть.
+    // Установленный npm-архив проверяет отдельный шаг CI через scripts/check-package-consumer.mjs.
     include: ["lib/**/*.test.ts"],
     exclude: ["**/node_modules/**", "**/dist/**", "**/.claude/worktrees/**"],
     maxWorkers: 1,

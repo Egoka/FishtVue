@@ -253,10 +253,10 @@ fv?.getOptions("Button")?.mode
 
 ## 14. Compatibility & Stability
 
-- **Vue:** `^3.5.25` (см. [package.json](../package.json)).
+- **Vue:** `^3.5.42` (см. [манифест пакета](../lib/package.json)).
 - **TypeScript:** `5.9.3` для разработки. На стороне приложения — `5.x`.
-- **Node:** не зафиксировано в `engines`. Тестируется на актуальных LTS.
-- **Nuxt** поддерживается с версии 3.0.0. Общая [регистрация](../lib/module/runtime.ts#L10) проверяется в [песочнице Nuxt 4](./playgrounds.md).
+- **Node:** npm-манифест FishtVue объявляет `>=18`. Vue SSR проверяется в чистых установках на Node 18, 22 и 24.
+- **Nuxt:** модуль поддерживает Nuxt 3 и 4. Требования Node зависят от хоста. Версии smoke-проверок указаны в [матрице](./architecture/nuxt-module.md#14-compatibility--stability).
 - **Браузеры:** evergreen (Chrome, Firefox, Safari, Edge — последние 2 версии). IE не поддерживается.
 - **Stability flag:** `stable`. Текущий публичный API стабилен в рамках 0.2.x; breaking changes — см. [CHANGELOG.md](../CHANGELOG.md).
 - **Deprecations:** на момент ревизии (2026-05-09) `@deprecated`-меток в публичных типах getting-started flow не зафиксировано.
@@ -298,7 +298,7 @@ describe("MyComponent", () => {
 | Темная тема не переключилась | `optionsTheme.darkModeSelector` не совпадает с фактическим селектором (`html.dark`, `[data-theme="dark"]`). | Согласуй селектор с DOM-разметкой. |
 | Override CSS-класса не работает | Стиль внутри `@layer fishtvue` имеет более низкий приоритет, чем не-layer стили — но равный другим layers. | См. §10.4: дополнительный layer позже либо вне layers. |
 | TypeScript не находит `$fishtVue` в template | `tsconfig` не подхватил augmentation из `fishtvue/config`. | Добавь `"types": ["fishtvue/config"]` или импортни модуль в любом `.ts`. |
-| Плагин ругается на peer-deps `@nuxt/schema`/`nuxt` | Это optional peer dependencies (см. [lib/package.json:41–69](../lib/package.json#L41-L69)). `@nuxt/kit` с 1.0.2 — обычная зависимость и ставится вместе с пакетом. В Vite-проекте можно игнорировать предупреждение. | Для Vite-only проектов — игнорируй; для Nuxt-проекта добавь `nuxt`. |
+| Плагин ругается на peer-deps `@nuxt/schema`/`nuxt` | Это optional peer dependencies (см. [lib/package.json:41–69](../lib/package.json#L41-L69)). Nuxt поставляет Kit для модуля; в Vue-приложении достаточно Vue. | Для Vite-only проектов — игнорируй; для Nuxt-проекта добавь `nuxt`. |
 
 ## 17. Related
 

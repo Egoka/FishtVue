@@ -44,6 +44,8 @@ export default {
   // Имена плагинов заданы строками в lib/rollup.config.js и release.config.cjs.
   ignoreDependencies: [
     "@babel/preset-env",
+    // Совмещаем peer компилятора в Nuxt с версией Vue из корневого lockfile.
+    "@vue/compiler-sfc",
     "@semantic-release/commit-analyzer",
     "@semantic-release/release-notes-generator",
     "@semantic-release/npm",
