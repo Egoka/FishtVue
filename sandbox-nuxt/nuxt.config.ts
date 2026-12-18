@@ -4,8 +4,10 @@ import tailwindcss from "@tailwindcss/vite"
 import { createJiti } from "jiti"
 import { createRequire } from "node:module"
 import { join } from "node:path"
-import { playground, sourceEntry, lib, repo } from "../scripts/playgrounds.mjs"
+import { playground, sourceEntry, lib, names, repo } from "../scripts/playgrounds.mjs"
 const env = playground("nuxt")
+const demoDependencies = ["@vueuse/core", "p5i"]
+
 function localModule() {
   // Модуль выполняется раньше Vite. Для его imports используем тот же lib/ и kit приложения.
   const jiti = createJiti(import.meta.url, {
@@ -43,18 +45,27 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ["~/assets/css/main.css"],
   vite: {
-    // Без pre-bundle npm-пакет тянет тысячи отдельных модулей Heroicons и date-fns.
+    // Nuxt загружает страницы лениво. Оптимизируем config и компоненты одним проходом,
+    // чтобы Vite не менял URL уже запрошенных модулей при открытии первой страницы.
     optimizeDeps: env.local
-      ? {}
+      ? { entries: [join(lib, "index.ts")], include: demoDependencies }
       : {
           include: [
-            "@heroicons/vue/20/solid",
-            "@heroicons/vue/24/solid",
-            "@heroicons/vue/24/outline",
-            "date-fns",
-            "date-fns/locale",
-            "lodash-es"
-          ].map((name) => "fishtvue > " + name)
+            ...Array.from(names.keys())
+              .filter((key) => env.manifest.exports["./" + key])
+              .map((key) => "fishtvue/" + key),
+            // Главная страница может открыться параллельно с первым сценарием компонента.
+            ...demoDependencies,
+            "tailwind-merge",
+            "clsx",
+            // Без предварительной сборки этих зависимостей браузер делает тысячи запросов.
+            "fishtvue > @heroicons/vue/20/solid",
+            "fishtvue > @heroicons/vue/24/solid",
+            "fishtvue > @heroicons/vue/24/outline",
+            "fishtvue > date-fns",
+            "fishtvue > date-fns/locale",
+            "fishtvue > lodash-es"
+          ]
         },
     cacheDir: "node_modules/.vite-" + env.cacheKey,
     server: { fs: { allow: [repo] } },
