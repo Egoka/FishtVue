@@ -15,7 +15,7 @@
   import DemoVirtualScroller from "@/components/demo/VirtualScroller.vue"
   import DemoAccordion from "@/components/demo/Accordion.vue"
   import DemoSplit from "@/components/demo/Split.vue"
-  import Split from "fishtvue/split/Split.vue"
+  import Split from "fishtvue/split"
   import DemoSeparator from "@/components/demo/Separator.vue"
   import DemoDialog from "@/components/demo/Dialog.vue"
   import DemoFixWindow from "@/components/demo/FixWindow.vue"

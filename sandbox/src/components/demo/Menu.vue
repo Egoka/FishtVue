@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { ref } from "vue"
-  import Menu from "fishtvue/menu/Menu.vue"
+  import Menu from "fishtvue/menu"
   import { fieldsOmit } from "fishtvue/utils/objectHandler"
   import type { SeparatorProps } from "fishtvue"
-  import Separator from "fishtvue/separator/Separator.vue"
+  import Separator from "fishtvue/separator"
 
   const groupsMenuMini = () => [
     {

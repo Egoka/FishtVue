@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import Form from "fishtvue/form/Form.vue"
+  import Form from "fishtvue/form"
   import type { FormProps } from "fishtvue/form"
   import type { FieldType, FormStructure, FormValues } from "fishtvue/form"
   import { ref } from "vue"

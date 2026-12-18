@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from "vue"
-  import Textarea from "fishtvue/textarea/Textarea.vue"
+  import Textarea from "fishtvue/textarea"
   const value = ref("")
 </script>
 

@@ -1,0 +1,229 @@
+import { test, expect } from "@playwright/test"
+import { names } from "../scripts/playgrounds.mjs"
+
+// Только ещё не опубликованные компоненты. После первого релиза удалить запись.
+const unpublished = new Set([])
+const scenarios = {
+  Button: async (page, result) => {
+    const button = page.getByRole("button", { name: "Increment" })
+    await button.focus()
+    await page.keyboard.press("Enter")
+    await expect(result).toHaveText("1")
+    await expect(button).toBeDisabled()
+  },
+  Input: async (page, result) => {
+    await page.locator("main input:not([type=hidden])").first().fill("Hello")
+    await expect(result).toHaveText("Hello")
+  },
+  Textarea: async (page, result) => {
+    await page.locator("textarea").fill("one\ntwo")
+    await expect(result).toHaveText("one two")
+  },
+  Switch: async (page, result) => {
+    await page.getByText("Enable").click()
+    await expect(result).toHaveText("true")
+  },
+  Label: async (page) => {
+    await expect(page.getByRole("textbox", { name: "Username" })).toHaveId("username")
+  },
+  InputLayout: async (page) => {
+    await expect(page.locator("[data-input-layout-message-invalid]")).toBeVisible()
+    await expect(page.locator("main input")).toBeVisible()
+  },
+  Badge: async (page) => {
+    await expect(page.getByText("Draft")).toBeVisible()
+    await page.locator("main button").click()
+    await expect(page.getByText("Draft")).toHaveCount(0)
+  },
+  Separator: async (page) => {
+    await expect(page.locator("[data-separator]")).toContainText("OR")
+  },
+  Icons: async (page) => {
+    await expect(page.locator("main svg")).toBeVisible()
+    await expect(page.locator("main svg path").first()).toHaveAttribute("d", /.+/)
+  },
+  Loading: async (page) => {
+    await expect(page.locator("[data-loading]")).toHaveAttribute("role", "status")
+    await expect(page.locator("[data-loading]")).toBeVisible()
+  },
+  Accordion: async (page) => {
+    const trigger = page.getByText("Question")
+    await trigger.click()
+    await expect(page.getByText("Answer")).toBeVisible()
+    await trigger.click()
+    await expect(page.getByText("Answer")).not.toBeVisible()
+  },
+  Alert: async (page) => {
+    await page.getByText("Notify").click()
+    await expect(page.getByText("Saved")).toBeVisible()
+  },
+  Dialog: async (page) => {
+    await page.getByText("Show").click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toContainText("Details")
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+    await expect(page.getByText("Show")).toBeFocused()
+  },
+  FixWindow: async (page) => {
+    await page.getByText("Hover").hover()
+    await expect(page.getByText("Tooltip")).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(page.getByText("Tooltip")).toBeHidden()
+  },
+  Menu: async (page, result) => {
+    await page.getByText("Save").click()
+    await expect(result).toHaveText("saved")
+  },
+  Select: async (page, result) => {
+    await page.locator("[data-select]").first().click()
+    await page.getByText("Orange", { exact: true }).first().click()
+    await expect(result).toHaveText("orange")
+  },
+  Pagination: async (page, result) => {
+    await page.getByText("2", { exact: true }).first().click()
+    await expect(result).toHaveText("2")
+  },
+  Calendar: async (page, result) => {
+    await page.locator("[data-calendar]").first().click()
+    await page.locator(".vc-day.in-month").getByText("15", { exact: true }).first().click()
+    await expect(result).toHaveText("15")
+  },
+  TextEditor: async (page, result) => {
+    await page.locator(".ql-editor").first().fill("Hello")
+    await expect(result).toContainText("Hello")
+  },
+  Form: async (page, result) => {
+    const submit = page.getByText("Submit", { exact: true }).first()
+    await submit.click()
+    await expect(result).toBeEmpty()
+    await expect(page.locator("form [data-input-layout-message-invalid]").first()).toHaveAttribute(
+      "data-invalid",
+      "true"
+    )
+    await page.locator("form input:not([type=hidden])").first().fill("Ada")
+    await submit.click()
+    await expect(result).toHaveText("Ada")
+  },
+  Table: async (page) => {
+    const rows = page.locator("tbody tr")
+    await expect(rows.first()).toContainText("Zoe")
+    await page.locator("thead button").first().click()
+    await expect(rows.first()).toContainText("Ada")
+    await page.locator("main input:not([type=hidden])").first().fill("Zoe")
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).toContainText("Zoe")
+  },
+  Split: async (page) => {
+    const panel = page.locator("#left")
+    const width = () => panel.evaluate((el) => el.clientWidth)
+    const start = await width()
+    const separator = page.locator("[data-split-separator]").first()
+    await separator.hover()
+    await page.mouse.down()
+    const box = await separator.boundingBox()
+    await page.mouse.move(box.x + 80, box.y + 30, { steps: 10 })
+    await page.mouse.up()
+    await expect.poll(width).toBeGreaterThan(start + 20)
+    const resized = await width()
+    await page.reload()
+    await expect.poll(width).toBeCloseTo(resized, 0)
+  },
+  VirtualScroller: async (page) => {
+    const row = page.getByText("Row 0", { exact: true })
+    await row.hover()
+    await page.mouse.wheel(0, 1200)
+    await expect(row).toHaveCount(0)
+    await expect(page.getByText("Row 32", { exact: true })).toBeVisible()
+  }
+}
+
+for (const name of names.values()) {
+  if (name !== "Config" && !scenarios[name]) throw new Error("Добавьте E2E для " + name)
+}
+
+function selectListMismatch(messages) {
+  const details = messages.filter((m) => m !== "Hydration completed but contains mismatches.")
+  return (
+    details.length > 0 &&
+    details.every(
+      (m) =>
+        m.includes("at <TransitionGroup ") &&
+        (m.includes("expected on client: li") || m.includes("Hydration children mismatch"))
+    )
+  )
+}
+
+function splitMismatch(messages) {
+  const details = messages.filter((m) => m !== "Hydration completed but contains mismatches.")
+  return (
+    details.length > 0 &&
+    details.every(
+      (m) =>
+        m.includes("Hydration style mismatch") &&
+        m.includes('rendered on server: style="flex: 50 1 0px"') &&
+        m.includes('expected on client: style="flex: 0 1 0px"') &&
+        m.includes("at <Split ")
+    )
+  )
+}
+
+for (const [name, check] of Object.entries(scenarios))
+  test(name, async ({ page }, testInfo) => {
+    const { source, version, entries, app } = testInfo.project.metadata
+    const key = name.toLowerCase()
+    if (source === "npm" && !entries.includes("./" + key)) {
+      test.skip(unpublished.has(name), "Ещё нет в npm " + version)
+      throw new Error("Пропал публичный компонент " + name)
+    }
+    const errors = []
+    const hydration = []
+    const configRequests = []
+    page.on("request", (request) => {
+      const url = decodeURIComponent(request.url())
+      if (/(lib\/config\/index\.ts|fishtvue\/config\/config\.mjs|fishtvue_config\.js)/.test(url))
+        configRequests.push(url)
+    })
+    page.on("pageerror", (error) => errors.push(error.message))
+    page.on("console", (message) => {
+      if (/hydration.*mismatch/i.test(message.text())) hydration.push(message.text())
+      else if (/failed to resolve component|injection .* not found/i.test(message.text())) errors.push(message.text())
+    })
+    const response = await page.goto("/e2e/" + key)
+    expect(response.status()).toBe(200)
+    if (app === "nuxt" && name === "Button") {
+      const html = await response.text()
+      expect(html).toMatch(/<button[^>]*>[^]*?Increment/)
+      expect(html).toContain("data-fishtvue-style-id")
+    }
+    await expect(page.getByRole("link", { name: /^(LOCAL|NPM) ·/ })).toHaveText(source.toUpperCase() + " · " + version)
+    await expect(page.locator("main#ready")).toBeVisible({ timeout: 20000 })
+    await check(page, page.locator("output"))
+    expect(errors).toEqual([])
+    expect(configRequests.length, "Загрузка fishtvue/config").toBeGreaterThan(0)
+    for (const url of configRequests) expect(url.includes("/lib/config/index.ts"), url).toBe(source === "local")
+    if (
+      app === "nuxt" &&
+      name === "Split" &&
+      version === "1.0.2" &&
+      !process.env.FISHTVUE_STRICT_HYDRATION &&
+      splitMismatch(hydration)
+    ) {
+      test.fail(true, "Известное расхождение hydration в " + name + " 1.0.2")
+    }
+    if (
+      app === "nuxt" &&
+      source === "local" &&
+      name === "Select" &&
+      version === "1.0.2" &&
+      !process.env.FISHTVUE_STRICT_HYDRATION &&
+      selectListMismatch(hydration)
+    ) {
+      test.fail(true, "Известное расхождение hydration списка Select 1.0.2")
+    }
+    expect(hydration).toEqual([])
+  })
+test("Демонстрационная страница", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.getByRole("heading", { name: /Welcome to the sandbox/ })).toBeVisible()
+})

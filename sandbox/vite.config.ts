@@ -5,29 +5,17 @@ import tailwindcss from "@tailwindcss/vite"
 import vue from "@vitejs/plugin-vue"
 import vueDevTools from "vite-plugin-vue-devtools"
 
-// https://vite.dev/config/
+import { playground } from "../scripts/playgrounds.mjs"
+const env = playground("vue")
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
+  plugins: [vue(), vueDevTools(), tailwindcss(), env.guard],
+  cacheDir: "node_modules/.vite-" + env.cacheKey,
+  build: { outDir: "dist/" + env.source },
+  define: { __FISHTVUE__: JSON.stringify(env.info) },
   resolve: {
-    // Песочница — отдельный install-root со своим node_modules, а `fishtvue` алиасится на
-    // `../lib`, чьи импорты `vue` резолвятся вверх, в корневой node_modules. Без dedupe в
-    // страницу приезжают ДВА разных рантайма Vue (здесь были 3.5.13 и 3.5.25), и `provide`/
-    // `inject` между кодом песочницы и кодом библиотеки перестают видеть друг друга: плагин
-    // `Config` тихо сваливается на window-фолбэк вместо inject. Тот же раскол ломал и типы —
-    // `App` из одной копии не присваивается в `App` из другой (зеркальная строка в tsconfig).
-    dedupe: ["vue"],
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-      fishtvue: fileURLToPath(new URL("./../lib", import.meta.url))
-    }
+    dedupe: ["vue", "fishtvue"],
+    alias: [{ find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) }, ...env.alias]
   },
-  server: {
-    // Claude Code preview/менеджеры портов передают назначенный порт через env PORT.
-    // Vite сам PORT не читает — пробрасываем вручную. Без PORT — дефолтный 5173 с авто-инкрементом.
-    port: Number(process.env.PORT) || 5173,
-    strictPort: Boolean(process.env.PORT),
-    fs: {
-      allow: [".."]
-    }
-  }
+  preview: { port: Number(process.env.PORT) || env.port, strictPort: true },
+  server: { port: Number(process.env.PORT) || env.port, strictPort: true, fs: { allow: [".."] } }
 })
