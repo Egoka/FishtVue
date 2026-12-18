@@ -1,7 +1,7 @@
 ---
 title: Issues — InputLayout
 summary: Аудит InputLayout — все issues ✅ resolved (1/2/3/5/6/7 — 2026-05-11; 4/8 — 2026-06-13: motion-safe, print, forced-colors, unstyled + packaging inherited; 9 — 2026-06-14: floating-label mount-slide gate; 10 — 2026-06-19: label↔control association через useId + for/aria-labelledby, Wave 4). Wave 9 residual (структурные нейтрали gray-*/neutral-*/stone-*/slate-* → surface-*) закрыт 2026-07-05. Остаётся active как cross-cutting tracker (зеркало Input/Pagination/Form/Split — 0/0/0/0, но не перенесён в done/).
-updated: 2026-07-05
+updated: 2026-12-18
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/inputlayout/
 related-doc: ../components/input-layout.md
@@ -64,7 +64,7 @@ related-doc: ../components/input-layout.md
 
 - **Категория:** H41
 - **Severity:** **critical**
-- **Где (was):** ~~[InputLayout.vue:177, 181]~~ → теперь [InputLayout.vue:210-220](../../lib/inputlayout/InputLayout.vue#L210-L220) (сохранены в `let beforeObserver` / `let afterObserver`) + [InputLayout.vue:243-248](../../lib/inputlayout/InputLayout.vue#L243-L248) (`onUnmounted` disconnect всех трёх).
+- **Где (was):** ~~[InputLayout.vue:177, 181]~~ → теперь [InputLayout.vue:222–234](../../lib/inputlayout/InputLayout.vue#L222-L234) (сохранены в `let beforeObserver` / `let afterObserver`) + [InputLayout.vue:256–261](../../lib/inputlayout/InputLayout.vue#L256-L261) (`onUnmounted` disconnect всех трёх).
 - **Status:** ✅ resolved 2026-05-11
 
 ### Что найдено (исторически)
@@ -120,6 +120,8 @@ onUnmounted(() => {
 
 - [x] Observers сохраняются в `let`-переменные, `onUnmounted` дисконнектит каждый (тест `ResizeObserver lifecycle > disconnects beforeInput / afterInput / layout observers on unmount`).
 - [ ] Long-running heap-profiler test (mount/unmount × 100) — не выполнен в CI (out of scope для unit-теста; покрыт unit-проверкой `disconnect.mock.calls`).
+
+В [Release #45](https://github.com/Egoka/FishtVue/actions/runs/36315340871) упала проверка `disconnect()`. Старый тест учитывал все observers из global mock после ожидания таймера. Контрольный прогон на Linux воспроизвёл ошибку при создании постороннего observer в этот промежуток. Теперь [InputLayout.test.ts:431](../../lib/inputlayout/InputLayout.test.ts#L431) определяет observers по DOM-узлам экземпляра и проверяет отдельный вызов `disconnect()` для каждого из трёх.
 
 ## Issue 3: ~~clipboard.writeText без feature-detect — падает в небезопасных контекстах~~ ✅ resolved 2026-05-11
 

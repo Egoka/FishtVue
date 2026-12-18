@@ -429,29 +429,25 @@ describe("InputLayout Component", () => {
   })
 
   describe("ResizeObserver lifecycle", () => {
-    let disconnectSpies: ReturnType<typeof vi.fn>[]
-    let originalRO: typeof globalThis.ResizeObserver | undefined
+    let observers: MockResizeObserver[]
+
+    class MockResizeObserver {
+      disconnect = vi.fn()
+      observe = vi.fn<(target: Element) => void>()
+      unobserve = vi.fn()
+
+      constructor() {
+        observers.push(this)
+      }
+    }
 
     beforeEach(() => {
-      disconnectSpies = []
-      originalRO = globalThis.ResizeObserver
-      class MockResizeObserver {
-        disconnect: ReturnType<typeof vi.fn>
-        observe: ReturnType<typeof vi.fn>
-        unobserve: ReturnType<typeof vi.fn>
-        constructor(_cb: (...args: any[]) => void) {
-          void _cb
-          this.disconnect = vi.fn()
-          this.observe = vi.fn()
-          this.unobserve = vi.fn()
-          disconnectSpies.push(this.disconnect)
-        }
-      }
-      ;(globalThis as any).ResizeObserver = MockResizeObserver
+      observers = []
+      vi.stubGlobal("ResizeObserver", MockResizeObserver)
     })
 
     afterEach(() => {
-      ;(globalThis as any).ResizeObserver = originalRO
+      vi.unstubAllGlobals()
     })
 
     it("disconnects beforeInput / afterInput / layout observers on unmount", async () => {
@@ -463,15 +459,21 @@ describe("InputLayout Component", () => {
           default: "<input />"
         }
       })
-      // подождать onMounted hook
-      await new Promise((r) => setTimeout(r, 0))
-      // создано минимум 3 observer'а: layout (всегда), before, after
-      expect(disconnectSpies.length).toBeGreaterThanOrEqual(3)
-      const createdBefore = disconnectSpies.length
+      await nextTick()
+      // Observer для after-слота следит за span, который также содержит иконки.
+      const targets = {
+        layout: wrapper.element,
+        before: wrapper.get("[data-input-layout-before]").element,
+        after: wrapper.get("[data-input-layout-after]").element.parentElement
+      }
       wrapper.unmount()
-      // каждый созданный observer должен быть disconnect'нут
-      for (let i = 0; i < createdBefore; i++) {
-        expect(disconnectSpies[i]).toHaveBeenCalledTimes(1)
+
+      for (const [region, target] of Object.entries(targets)) {
+        const matchingObservers = observers.filter(({ observe }) =>
+          observe.mock.calls.some(([element]) => element === target)
+        )
+        expect(matchingObservers, region).toHaveLength(1)
+        expect(matchingObservers[0].disconnect, region).toHaveBeenCalledTimes(1)
       }
     })
   })
