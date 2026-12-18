@@ -1,7 +1,7 @@
 ---
 title: Installation
 summary: Установка fishtvue в Vite (Vue 3) и Nuxt 3/4 проектах. §2.5 — publish contract (ESM-only, sideEffects, files-whitelist, sourcemaps). Wave 2.1 — vue → required peer, тяжёлые deps (v-calendar/quill/gsap) → optional peer. 1.0.2 — @nuxt/kit из optional peer в dependencies.
-updated: 2026-09-27
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -75,6 +75,7 @@ Source: [lib/package.json](../lib/package.json), [lib/rollup.config.js](../lib/r
 Пакет публикуется НЕ из `lib/`, а из собранного `dist/`: `@semantic-release/npm` берёт `pkgRoot: "dist"` ([release.config.cjs](../release.config.cjs)), а `dist/package.json` генерируется из [lib/package.json](../lib/package.json) функцией `addPackageJson()` ([rollup.config.js](../lib/rollup.config.js)) — она удаляет только поле `type`. Поэтому всё, что добавлено в `lib/package.json`, попадает в опубликованный манифест.
 
 - **ESM-only.** Пакет поставляется как `.mjs` (`main: ./index.mjs`). CJS-сборки нет (`get_CJS_ESM()` в rollup выключен сознательно). Декларирован `"engines": { "node": ">=18" }`. Аудитория — bundler-based Vue/Nuxt-приложения, где ESM нативен.
+- **Node при чистой установке.** Используй Node 22 или 24 из [проверяемой матрицы](./architecture/nuxt-module.md#14-compatibility--stability). Транзитивные зависимости могут требовать более новую версию, чем объявляет манифест FishtVue. На Node 18.20.8 с `engine-strict` чистая установка 1.0.2 останавливается на Kit 4.7.1 даже в приложении без Nuxt.
 - **Tree-shaking.** `"sideEffects": false` — на root И в каждом под-пакете `dist/{name}/package.json` (инъектится `copyDependencies()` на build-step). CSS инжектится в рантайме через lifecycle (`onServerPrefetch`/`onMounted`), не на import-time, поэтому модули чисты и неиспользуемые компоненты вырезаются.
 - **`files`-whitelist** контролирует содержимое tarball: `**/*.mjs`, `**/*.map`, `**/*.d.ts`, `**/package.json`, `README.md`, `LICENSE.md`, `CHANGELOG.md`. Это (1) **гарантирует публикацию sourcemaps** (`.mjs.map`, 1:1 к `.mjs`) и (2) **отсекает** тестовые/исходные артефакты — `copyDependencies()` дополнительно пропускает `*.test.*`. Контроль: `pnpm pack` (`cd dist && npm pack`).
 - **Root `exports` map (Issue 5c-b).** `dist/package.json` несёт корневую `exports`-карту, сгенерированную build-step'ом (`buildRootExports()` в [rollup.config.js](../lib/rollup.config.js)) из rollup-выходов + вложенных `package.json`/`.d.ts`: ЯВНЫЙ entry на каждый emitted `.mjs` (identity `*.mjs` + extensionless субпуть) + bare-dir из вложенного package.json (`./table` → `import: ./table/table.mjs`, `types: ./table/Table.d.ts` — обход lowercase/PascalCase) + `./*/package.json`. Без карты пакет резолвился **только в бандлерах**; теперь `fishtvue/{name}` / `fishtvue/utils/{handler}` работают и в pure Node ESM. Verified: `npm pack` → install → `import.meta.resolve` всех публичных субпутей + `tsc` (`bundler`/`nodenext`).

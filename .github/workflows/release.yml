@@ -65,6 +65,10 @@ jobs:
       - name: Publish contract on built dist
         # Контракт манифеста по свежему dist/ — см. комментарий в pull_request.yml.
         run: pnpm vitest run lib/package.test.ts --coverage.enabled=false
+      - name: Install and import the release package
+        run: |
+          archive=$(npm pack ./dist --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          node scripts/check-package-consumer.mjs vue "$RUNNER_TEMP/$archive"
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}

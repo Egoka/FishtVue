@@ -1,7 +1,7 @@
 ---
 title: Nuxt module + plugin
 summary: fishtvue/module — defineNuxtModule с auto-import; fishtvue/plugins/nuxt — SSR-инжекция CSS. 2026-09-05 — disableGlobalStyles реализован, version-detection удалён, заведён nuxt.test.ts. 2026-09-27 — @nuxt/kit в dependencies, exports `./module` → `module/index.mjs`.
-updated: 2026-09-27
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -15,7 +15,7 @@ since: 0.2.11
 - `fishtvue/module` — Nuxt module: добавляет 22 компонента в auto-import, регистрирует SSR-plugin, генерирует runtime-plugin, который вызывает `nuxtApp.vueApp.use(FishtVue, options)`.
 - `fishtvue/plugins/nuxt` — Server plugin: на хуке `app:rendered` пушит накопленный в `cssComponents` CSS в `ssrContext.head`.
 
-Stability: `stable` (Nuxt 3); Nuxt 4 — экспериментально (детект `isNuxt4()` существует, но реальное поведение требует проверки в production).
+Stability: `stable` для Nuxt 3 и `beta` для Nuxt 4. Для обеих веток проверяем установку tarball, auto-import и SSR в production-сборке.
 
 Source: [lib/module/nuxt.ts](../../lib/module/nuxt.ts), [lib/module/index.d.ts](../../lib/module/index.d.ts), [lib/module/package.json](../../lib/module/package.json), [lib/plugins/nuxt.ts](../../lib/plugins/nuxt.ts), [lib/plugins/Plugins.ts](../../lib/plugins/Plugins.ts), [lib/plugins/Plugins.d.ts](../../lib/plugins/Plugins.d.ts).
 
@@ -288,19 +288,26 @@ Module расширяет `NuxtConfig`/`NuxtOptions` через augmentation ([m
 
 ## 14. Compatibility & Stability
 
-- **Nuxt:** `>=3.0.0` декларировано через `compatibility.nuxt`. Реально протестировано — Nuxt 3.x. Nuxt 4 — экспериментально (детект `isNuxt4()` присутствует, но используется только для `importPath`-выбора, и текущая ветка возвращает `"#app"` в обоих случаях).
-- **`@nuxt/kit`:** `>=3.0.0` в `dependencies` (с 1.0.2; раньше optional peer, Issue 9). **`@nuxt/schema`:** `>=3.0.0` optional peer (Wave 2.1 — раньше `^4.1.2`, ломал Nuxt 3). Tested with Nuxt 3.x and 4.x.
+- **Проверяемая матрица CI.** Vue 3.5.48 на Node 22 и 24, Nuxt 3.21.11 на Node 22, Nuxt 4.7.1 на Node 24. Точные версии приложений заданы в [scripts/check-package-consumer.mjs:7](../../scripts/check-package-consumer.mjs#L7). `compatibility.nuxt` по-прежнему объявляет `>=3.0.0`.
+- **`@nuxt/kit` и Node.** Kit остаётся обязательной зависимостью с 1.0.2. На Node 18.20.8 строгая установка 1.0.2 отклоняет Kit 4.7.1. Пробная установка с Kit 3.21.11 тоже отклоняет транзитивный `chokidar@5`. Для новой установки рекомендуются Node 22 или 24 из матрицы. Приложения с Nuxt должны также удовлетворять `engines` своей версии Nuxt.
 - **Stability flag:** `stable` (для Nuxt 3); Nuxt 4 — `beta`.
 - **Breaking changes:** не зафиксировано в публичном API между 0.2.x.
 - **Deprecations:** на момент ревизии (2026-05-09) `@deprecated`-меток нет.
 
 ## 15. Testing recipes
 
-В пакетах `lib/module/` и `lib/plugins/` собственных тестов нет (coverage 0%). Проверка — интеграционно через `sandbox-nuxt`:
+Unit-тесты модуля и server plugin лежат в [module/nuxt.test.ts](../../lib/module/nuxt.test.ts) и [plugins/plugins.test.ts](../../lib/plugins/plugins.test.ts). Команды для проверки чистой установки запускаются из корня репозитория.
 
 ```bash
-pnpm --filter sandbox-nuxt dev
+pnpm lib:build
+package_dir=$(mktemp -d)
+archive=$(npm pack ./dist --ignore-scripts --silent --pack-destination "$package_dir")
+node scripts/check-package-consumer.mjs vue "$package_dir/$archive"
+node scripts/check-package-consumer.mjs nuxt3 "$package_dir/$archive"
+node scripts/check-package-consumer.mjs nuxt4 "$package_dir/$archive"
 ```
+
+Smoke-проверка устанавливает архив в отдельный временный проект через pnpm с проверкой `engines` и peers. В Vue проверяются публичные ESM-импорты и `renderToString`. В Nuxt выполняются `prepare`, production build и prerender страницы с auto-import `FvButton`. Готовый HTML проверяется на разметку кнопки и inline-стили FishtVue. Для матрицы CI используется pnpm 10.32.1. В тестовом Nuxt 3-проекте разрешена конкретная пара `@nuxt/cli@3.37.0` / `@nuxt/schema@3.21.11`, поскольку CLI запрашивает schema 4.x.
 
 Для unit-тестирования компонентов в Nuxt-окружении используй `@nuxt/test-utils`:
 
@@ -348,7 +355,7 @@ await setup({
 
 ### Skipped tests
 
-~~В пакете нет собственных тест-файлов.~~ 2026-09-05 — заведён [module/nuxt.test.ts](../../lib/module/nuxt.test.ts) (11 тестов, `lib/module` 100% stmts / 75% branch): auto-import, `prefix`, `autoImport: false`, обе ветки `disableGlobalStyles`, отсечение `MODULE_OPTIONS`, инвариант compound-детей. `lib/plugins/` остаётся без тестов — SSR-инжекция проверяется только косвенно.
+~~В пакете нет собственных тест-файлов.~~ Проверки модуля, server plugin и установки tarball перечислены в §15.
 
 ### API inconsistencies
 

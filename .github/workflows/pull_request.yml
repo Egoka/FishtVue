@@ -53,6 +53,16 @@ jobs:
         # не уехала бы exports-цель `./module/nuxt.mjs`, которой нет в tarball. Coverage выключен —
         # глобальные пороги рассчитаны на полный прогон.
         run: pnpm vitest run lib/package.test.ts --coverage.enabled=false
+      - name: Pack library for consumer checks
+        run: |
+          archive=$(npm pack ./dist --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          mv "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/fishtvue.tgz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fishtvue-npm-package
+          path: ${{ runner.temp }}/fishtvue.tgz
+          if-no-files-found: error
+          compression-level: 0
       - name: Build sandbox
         # Песочница — единственный потребитель в репозитории, который собирается против живой
         # lib/, и до 1.0.0 её не проверял никто: корневой tsconfig держит её в exclude, а
@@ -65,3 +75,32 @@ jobs:
         run: |
           pnpm --dir sandbox install --frozen-lockfile
           pnpm sandbox:build
+  package-consumers:
+    name: Package smoke (${{ matrix.consumer }}, Node ${{ matrix.node }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - consumer: vue
+            node: '22'
+          - consumer: vue
+            node: '24'
+          - consumer: nuxt3
+            node: '22'
+          - consumer: nuxt4
+            node: '24'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: fishtvue-npm-package
+          path: ${{ runner.temp }}
+      - name: Install and verify package
+        env:
+          CONSUMER: ${{ matrix.consumer }}
+        run: npm exec --yes --package pnpm@10.32.1 -- node scripts/check-package-consumer.mjs "$CONSUMER" "$RUNNER_TEMP/fishtvue.tgz"
