@@ -169,7 +169,7 @@ for (const [name, check] of Object.entries(scenarios))
       test.skip(unpublished.has(name), "Ещё нет в npm " + version)
       throw new Error("Пропал публичный компонент " + name)
     }
-    const errors = []
+    const { errors, documents } = watchPageLoad(page)
     const hydration = []
     const configRequests = []
     page.on("request", (request) => {
@@ -204,6 +204,8 @@ for (const [name, check] of Object.entries(scenarios))
     }
     await expect(page.getByRole("link", { name: /^(LOCAL|NPM) ·/ })).toHaveText(source.toUpperCase() + " · " + version)
     await expect(page.locator("main#ready")).toBeVisible({ timeout: 20000 })
+    // Дальше Split намеренно перезагружает страницу для проверки persistence.
+    expect(documents, "Первичная загрузка без перезагрузок Vite").toHaveLength(1)
     await check(page, page.locator("output"))
     expect(errors).toEqual([])
     expect(configRequests.length, "Загрузка fishtvue/config").toBeGreaterThan(0)
@@ -221,6 +223,23 @@ for (const [name, check] of Object.entries(scenarios))
     expect(hydration).toEqual([])
   })
 test("Демонстрационная страница", async ({ page }) => {
+  const { errors, documents } = watchPageLoad(page)
   await page.goto("/")
+  // SourceLink заполняет href только после mount. Одного заголовка из SSR недостаточно.
+  await expect(page.locator("#playground-source")).toHaveAttribute("href", /^http/, { timeout: 20000 })
+  expect(documents, "Первичная загрузка без перезагрузок Vite").toHaveLength(1)
   await expect(page.getByRole("heading", { name: /Welcome to the sandbox/ })).toBeVisible()
+  expect(errors).toEqual([])
 })
+
+// Vite может перезагрузить страницу после 504, и проверка интерфейса всё равно пройдёт.
+function watchPageLoad(page) {
+  const documents = []
+  const errors = []
+  page.on("response", (response) => {
+    if (response.request().isNavigationRequest() && response.frame() === page.mainFrame())
+      documents.push(response.url())
+    if (response.status() === 504) errors.push(`504 ${response.statusText()} ${response.url()}`)
+  })
+  return { errors, documents }
+}
