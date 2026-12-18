@@ -28,6 +28,7 @@
   const ready = ref(false)
   const count = ref(0)
   const text = ref("")
+  const city = ref("")
   const active = ref(false)
   const visible = ref(true)
   const page = ref(1)
@@ -78,6 +79,13 @@
     <template v-else-if="name === 'select'">
       <Select v-model="text" label="Fruit">
         <SelectGroup title="Fruit"><SelectItem value="orange" label="Orange" /></SelectGroup>
+      </Select>
+      <div id="cities">
+        <Select v-model="city" label="City" :options="['Paris', 'Oslo']" />
+        <strong>{{ city }}</strong>
+      </div>
+      <Select label="Empty" :options="[]">
+        <template #empty><span id="empty-list">No entries</span></template>
       </Select>
     </template>
     <Pagination v-else-if="name === 'pagination'" v-model="page" :total="100" :page-size="10" />

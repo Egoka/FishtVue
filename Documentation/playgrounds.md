@@ -56,12 +56,12 @@ import { openAlert } from "fishtvue/alert"
 | `pnpm test:e2e:all --grep Button` | Выбранный компонент во всех окружениях |
 | `pnpm test:e2e:ui` или `pnpm test:e2e:report` | Интерактивный запуск или HTML-отчёт |
 
-Playwright запускает собственные серверы на портах 15173, 15174, 13000 и 13001. В Chromium проверяются реальные запросы модуля config, источник на странице, действия пользователя и ошибки браузера. Для Nuxt дополнительно проверяются исходная разметка Button, SSR-стили и hydration. На PR запускается local. В GitHub Actions для ручного запуска Run Tests можно выбрать local, npm или all.
+Playwright запускает собственные серверы на портах 15173, 15174, 13000 и 13001. В Chromium проверяются реальные запросы модуля config, источник на странице, действия пользователя и ошибки браузера. Для Nuxt дополнительно проверяются исходная разметка Button и Select, SSR-стили и hydration. В local любые сообщения о hydration mismatch приводят к падению теста. Для проверки обеих регрессий в Nuxt выполните `pnpm test:e2e:nuxt --grep 'Split|Select'`. На PR запускается local. В GitHub Actions для ручного запуска Run Tests можно выбрать local, npm или all.
 
 При добавлении компонента в [barrel](../lib/index.ts#L1) добавьте сценарий в [спецификацию](../e2e/components.spec.mjs) и страницу в [общий набор примеров](../e2e/ComponentCase.vue). Адрес формируется из имени компонента в нижнем регистре, например `/e2e/virtualscroller`. До первой публикации добавьте имя в `unpublished` и разместите импорт новинки в отдельном локальном примере, чтобы сборка npm не зависела от него. Отсутствие ранее опубликованного компонента считается ошибкой.
 
 ## Known issues & limitations
 
-- В 1.0.2 известны расхождения hydration у Split в npm и у Select в local. Для строгого прогона используйте `FISHTVUE_STRICT_HYDRATION=1 pnpm test:e2e:all --grep 'Split|Select'`.
+- Только для `nuxt-npm` с `fishtvue@1.0.2` Playwright отмечает как ожидаемый сбой известное расхождение `flex` у Split при hydration. Проверки изменения размеров и восстановления после перезагрузки обязательны. Для строгого прогона опубликованной версии выполните `FISHTVUE_STRICT_HYDRATION=1 pnpm test:e2e:npm --grep Split`.
 - Local проверяет живой код. Содержимое публикации проверяйте после `pnpm lib:build` командой `pnpm exec vitest run lib/package.test.ts --coverage.enabled=false`.
 - Песочницы предназначены для экспериментов. Источник соглашений библиотеки — [lib/](../lib/).

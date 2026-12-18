@@ -3,6 +3,9 @@
     Comment,
     Fragment,
     Text,
+    // С alias SSR использует тот же runtime TransitionGroup, что и клиент.
+    // Иначе SSR-компилятор оставляет маркеры v-if/v-for между строками списка.
+    TransitionGroup as SelectListTransition,
     computed,
     nextTick,
     onBeforeUnmount,
@@ -978,7 +981,7 @@
               <Icons type="MagnifyingGlass" class="h-5 w-5 text-surface-400 dark:text-surface-600" />
             </template>
           </Input>
-          <TransitionGroup
+          <SelectListTransition
             name="ul"
             tag="ul"
             role="listbox"
@@ -1055,7 +1058,7 @@
             <slot v-else name="empty" :emptyText="emptyText" :query="query" :hasData="false">
               <div :class="classNoData">{{ emptyText }}</div>
             </slot>
-          </TransitionGroup>
+          </SelectListTransition>
           <div data-select-aria-live class="sr-only" aria-live="polite" aria-atomic="true">
             {{ ariaResultsLabel }}
           </div>

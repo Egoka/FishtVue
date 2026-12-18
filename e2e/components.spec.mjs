@@ -79,6 +79,10 @@ const scenarios = {
     await page.locator("[data-select]").first().click()
     await page.getByText("Orange", { exact: true }).first().click()
     await expect(result).toHaveText("orange")
+    await page.locator("#cities [data-select]").first().click()
+    await page.getByRole("option", { name: "Paris" }).click()
+    await expect(page.locator("#cities strong")).toHaveText("Paris")
+    await expect(page.locator("#empty-list")).toHaveText("No entries")
   },
   Pagination: async (page, result) => {
     await page.getByText("2", { exact: true }).first().click()
@@ -142,18 +146,7 @@ for (const name of names.values()) {
   if (name !== "Config" && !scenarios[name]) throw new Error("Добавьте E2E для " + name)
 }
 
-function selectListMismatch(messages) {
-  const details = messages.filter((m) => m !== "Hydration completed but contains mismatches.")
-  return (
-    details.length > 0 &&
-    details.every(
-      (m) =>
-        m.includes("at <TransitionGroup ") &&
-        (m.includes("expected on client: li") || m.includes("Hydration children mismatch"))
-    )
-  )
-}
-
+// Исключение только для уже опубликованного Split 1.0.2. Проверки local всегда строгие.
 function publishedSplitMismatch(messages) {
   const details = messages.filter((m) => m !== "Hydration completed but contains mismatches.")
   return (
@@ -191,6 +184,19 @@ for (const [name, check] of Object.entries(scenarios))
     })
     const response = await page.goto("/e2e/" + key)
     expect(response.status()).toBe(200)
+    if (app === "nuxt" && name === "Select") {
+      // Защита от переноса рендера списка на клиент ради устранения mismatch.
+      const lists = await page.evaluate(
+        (html) => {
+          const doc = new globalThis.DOMParser().parseFromString(html, "text/html")
+          return Array.from(doc.querySelectorAll('ul[role="listbox"]'), (ul) =>
+            Array.from(ul.querySelectorAll("li, #empty-list"), (li) => li.textContent?.trim())
+          )
+        },
+        await response.text()
+      )
+      expect(lists).toEqual([["Fruit", "Orange"], ["Paris", "Oslo"], ["No entries"]])
+    }
     if (app === "nuxt" && name === "Button") {
       const html = await response.text()
       expect(html).toMatch(/<button[^>]*>[^]*?Increment/)
@@ -211,16 +217,6 @@ for (const [name, check] of Object.entries(scenarios))
       publishedSplitMismatch(hydration)
     ) {
       test.fail(true, "Известное расхождение hydration в " + name + " 1.0.2")
-    }
-    if (
-      app === "nuxt" &&
-      source === "local" &&
-      name === "Select" &&
-      version === "1.0.2" &&
-      !process.env.FISHTVUE_STRICT_HYDRATION &&
-      selectListMismatch(hydration)
-    ) {
-      test.fail(true, "Известное расхождение hydration списка Select 1.0.2")
     }
     expect(hydration).toEqual([])
   })
