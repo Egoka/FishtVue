@@ -79,7 +79,7 @@
 ## Misc
 
 - [dev-patterns.md](./dev-patterns.md) — конституция разработки + регламенты документирования (§11). Прочти перед правкой любого `.md` или нового компонента.
-- [migration-guide.md](./migration-guide.md) — breaking changes major-релиза 1.0.0 и как через них пройти: §1–§8 — закрытие аудит-сводки, §9–§15 — редизайн публичного API props (`class`/`classes`, булевы, имена, события, типы).
+- [migration-guide.md](./migration-guide.md) — breaking changes major-релиза 1.0.0 и как через них пройти: §1–§8 — закрытие аудит-сводки, §9–§15 — редизайн публичного API props (`class`/`classes`, булевы, имена, события, типы), §16 — heroicon-имена вне curated-реестра Icons (тихая поломка, лечится префиксом `heroicons:`).
 - [playgrounds.md](./playgrounds.md) — назначение `sandbox` и `sandbox-nuxt`, workflow для регрессионного репро.
 - [issues/README.md](./issues/README.md) — внутренний аудит компонентов и инфра-модулей по 60-пунктовому чек-листу + Configuration support + Dual-API gap. Файл `{component}.md` появляется только при наличии проблем.
 

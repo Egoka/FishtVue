@@ -1,17 +1,18 @@
 ---
 title: Migration guide
-summary: Breaking changes major-релиза 1.0.0 и как через них пройти. §1–§8 — закрытие аудит-сводки: переименование Aria → Textarea, снятые deprecated-алиасы, дифференциация встроенных тем, semantic-слоты интентов, поле name в пресетах, диалект uno-движка. §9–§15 — редизайн публичного API props: class только корень, карта classes вместо classX/styles/*Class, positive-булевы, имена концептов, события, типы без Hungarian, data-* селекторы.
-updated: 2026-09-14
+summary: Breaking changes major-релиза 1.0.0 и как через них пройти. §1–§8 — закрытие аудит-сводки: переименование Aria → Textarea, снятые deprecated-алиасы, дифференциация встроенных тем, semantic-слоты интентов, поле name в пресетах, диалект uno-движка. §9–§15 — редизайн публичного API props: class только корень, карта classes вместо classX/styles/*Class, positive-булевы, имена концептов, события, типы без Hungarian, data-* селекторы. §16 — heroicon-имена вне curated-реестра Icons больше не рендерятся (найдено после релиза, ломается молча; лечится префиксом heroicons:).
+updated: 2026-12-18
 ---
 
 # Migration guide
 
 Библиотека выпускает **один глобальный major** после закрытия аудит-сводки, а не серию мелких breaking-релизов (решение R5). Поэтому все ломающие изменения собраны здесь, в одном месте.
 
-Guide состоит из двух блоков, и они очень разные по объёму работы:
+Guide состоит из двух блоков и одного отдельного пункта, и они очень разные по объёму работы:
 
 - **§1–§8 — закрытие аудит-сводки.** Переименование `Aria` → `Textarea`, снятые deprecated-алиасы, дифференциация тем, диалект uno-движка. Почти всё — либо механическая замена, либо пункты, не требующие действий вовсе. Пятнадцать-двадцать минут на типовое приложение, из которых бо́льшая часть уходит на импорты `Aria` и поиск обработчиков `@delete` у Badge.
 - **§9–§15 — редизайн публичного API props (1.0.0).** Единственный в major заход на то, чтобы привести к одному виду адресацию классов, имена props, булевы, события и типы во всех 23 компонентах. Объём здесь зависит не от размера приложения, а от того, насколько глубоко оно лезло внутрь компонентов: код, пользовавшийся только `class` на корне и документированными props, правится за час; код, державший карты `styles` у Table и Menu, — заметно дольше.
+- **§16 — heroicon-имена вне curated-реестра Icons.** Изменение вошло в 1.0.0, но в guide попало только после миграции реального приложения (2026-09-27). По объёму это один `rg`-рецепт и замена имён; важен пункт тем, что ломается молча — иконка просто пустая.
 
 Проходить имеет смысл сверху вниз за один заход: пункты не зависят друг от друга, но `vue-tsc` после каждого блока даёт разный набор ошибок, и разбирать их проще порциями.
 
@@ -179,13 +180,14 @@ Epic- и SVG-спиннеры содержали захардкоженные `#
 
 Параграфы ниже описывают второй блок этого major'а — единственный заход на то, чтобы привести к одному виду адресацию классов, имена props, булевы, события и типы во всех 23 компонентах. До 1.0.0 «внутренний class-хук» существовал в трёх несовместимых формах: плоские `classX`, bag `styles` у Table/Menu/Split и суффиксные `*Class`. Теперь форма одна.
 
-**С чего начать.** Большинство пунктов §9–§15 громкие: TS-потребитель получает ошибку компиляции, JS-потребитель — лишний атрибут на корне и поведение по умолчанию. Их найдёт `vue-tsc`, поэтому отдельно искать их не нужно. Тихих класса ровно три, и начинать имеет смысл с них:
+**С чего начать.** Большинство пунктов §9–§15 громкие: TS-потребитель получает ошибку компиляции, JS-потребитель — лишний атрибут на корне и поведение по умолчанию. Их найдёт `vue-tsc`, поэтому отдельно искать их не нужно. Тихих класса в §9–§15 ровно три, и начинать имеет смысл с них. Четвёртый — §16 — к редизайну props не относится, но ломается так же незаметно, поэтому его стоит проверить в том же заходе:
 
 | Тихий класс | Где | Почему компилятор молчит |
 | ----------- | --- | ------------------------ |
 | `class` сменил элемент | §9, шесть компонентов | Имя prop'а и тип не изменились — меняется только то, на какой элемент приезжают классы |
 | Переименованные события | §14 | Незнакомый `@on-click` — это обычный listener в `$attrs`, а не ошибка |
 | Payload `toggle` у Accordion | §14 | Имя события то же, обработчик вызывается — другой становится форма аргумента |
+| Heroicon-имя вне curated-реестра | §16, вне редизайна props | `IconType` открыт через `(string & {})`, любое имя валидно; в рантайме иконка может остаться пустой, а в ошибке загрузки Iconify показывает уже разобранное имя |
 
 Всё остальное само себя обнаружит на первом же typecheck.
 
@@ -507,6 +509,79 @@ rg -n 'data-table-component|data-table-header-slot|data-table-scroll' src
 rg -n 'data-separator-(left|right)|data-input-(switch|checkbox)|\[data-direction\]' src
 rg -n '\[data-(input|select|calendar)\]' src   # проверить: корень или контрол
 ```
+
+## 16. Heroicon-имена вне curated-реестра — ломается молча
+
+> Поведение заметили 2026-09-27 при миграции реального Nuxt-приложения уже после выхода 1.0.0. Само изменение старше — коммит `f11b23d` (2026-06-15, [issues/icons.md Issue 1](./issues/icons.md)). По происхождению оно из закрытия аудит-сводки (§1–§8), но номера §9–§15 уже заняты, и на них ссылаются другие документы, поэтому пункт стоит в конце.
+
+В 0.2.11 [Icons](./components/icons.md) импортировал Heroicons целиком (`import * as HeroIconsOutline from "@heroicons/vue/24/outline"` и так же solid), поэтому работало любое имя с heroicons.com: `<Button icon="arrow-top-right-on-square">`, `<Icons type="camera">`. В 1.0.0 namespace-импорт заменён tree-shakeable const-реестром явных named-импортов ([Icons.vue:97](../lib/icons/Icons.vue#L97)): в bundle попадают 37 иконок вместо 648, это ≈11 KB gzip вместо ~94 KB. Цена в том, что как heroicon — синхронно и офлайн — резолвятся только эти 37 имён, ровно union `HeroIconName` ([Icons.d.ts:25–62](../lib/icons/Icons.d.ts#L25-L62)).
+
+Имя вне реестра уходит в Iconify-fallback **как есть, без префикса набора**, поэтому Iconify не ищет это имя в коллекции `heroicons`. Та же коллекция, загруженная через `addCollection`, сохраняет префикс. Отдельно зарегистрированное локальное имя может отрисоваться:
+
+| Что было | Что стало | Что будет, если оставить старое |
+| -------- | --------- | -------------------------------- |
+| Любое heroicon-имя без префикса (`"arrow-top-right-on-square"`, `"camera"`) | Без префикса — только 37 имён `HeroIconName`; остальные — с префиксом Iconify-набора: `"heroicons:arrow-top-right-on-square"` | **Иконка пустая.** `<i data-icon>` рендерится без `<svg>` — и в SSR-HTML, и после гидратации. Место под иконку (`h-5 w-5`) остаётся, поэтому у Button виден пустой отступ |
+
+**Почему молча.** `IconType` включает `(string & {})`, а у `MenuItemData.icon` и `MenuSeparator.icon` тип и вовсе `string`, поэтому typecheck проходит. Vue тоже не предупреждает: значение prop'а валидно. Если Iconify сообщает о пропущенной иконке, ошибка фиксируется в [Icons.vue:223–232](../lib/icons/Icons.vue#L223-L232). Iconify читает имя без двоеточия в старой дефисной нотации (`mdi-home` ≡ `mdi:home`): сегмент до первого дефиса считается префиксом набора. `arrow-top-right-on-square` превращается в иконку `top-right-on-square` из набора `arrow`; без локальных данных Iconify запрашивает набор `arrow` у `api.iconify.design`. Имя без дефиса (`camera`) ищется как локальное имя без набора. Ошибка для имени с дефисом выглядит так
+
+```
+Failed to load icons: [{ provider: "", prefix: "arrow", name: "top-right-on-square" }]
+```
+
+— без имени компонента, без исходной строки целиком и без упоминания реестра. Такое сообщение легко принять за сбой CDN и пропустить.
+
+### Как чинить
+
+- **Имя входит в 37** — ничего делать не нужно. Полный список — [icons.md, IconType union](./components/icons.md#icontype-union): `check`, `x-mark`, `chevron-*`, `arrow-{up,down,left,right}`, `trash`, `pencil`, `eye`, `lock-*` и т. д.
+- **Иначе — префикс `heroicons:`.** Стиль задаётся суффиксом в имени, а не `variant`: в Iconify-ветке `variant` не действует, и `variant="solid"` молча даст outline.
+
+| Стиль Heroicons | Было (0.2.x) | Имя в 1.0.0 |
+| --------------- | ------------ | ----------- |
+| 24 outline | `type="arrow-top-right-on-square"` | `type="heroicons:arrow-top-right-on-square"` |
+| 24 solid | `type="arrow-top-right-on-square" variant="solid"` | `type="heroicons:arrow-top-right-on-square-solid"` |
+| 20 solid (mini) | — (`variant` его не давал) | `type="heroicons:arrow-top-right-on-square-20-solid"` |
+| 16 solid (micro) | — (`variant` его не давал) | `type="heroicons:arrow-top-right-on-square-16-solid"` |
+
+```diff
+- <Button icon="arrow-top-right-on-square" />
++ <Button icon="heroicons:arrow-top-right-on-square" />
+
+- <Icons type="camera" variant="solid" />
++ <Icons type="heroicons:camera-solid" />
+
+  const items: MenuItemData[] = [
+-   { title: "Docs", icon: "book-open" },
++   { title: "Docs", icon: "heroicons:book-open" },
+  ]
+```
+
+Iconify-иконка ведёт себя не так, как heroicon из реестра, и два отличия стоит знать заранее:
+
+- **Она асинхронна.** `Icons` рендерит Iconify-иконку только после того, как `loadIcons` подтвердит её наличие ([Icons.vue:263](../lib/icons/Icons.vue#L263)). Поэтому в SSR-HTML её нет, она появляется после mount. Это верно и с `addCollection`: колбэк `loadIcons` вызывается асинхронно, даже когда данные уже локальны.
+- **Она ходит в сеть.** По умолчанию SVG-данные грузятся с `api.iconify.design`; strict-CSP `connect-src` или отсутствие сети их блокируют. Лечится `addCollection` из `@iconify-json/heroicons`, но это вся коллекция целиком, а не отдельные иконки ([icons.md §12](./components/icons.md#12-accessibility--security)).
+
+Если иконка должна быть в SSR-HTML и на первом paint (кнопка на первом экране, офлайн-приложение), правильнее расширить сам реестр: добавить имя в `HeroIconName` и в оба реестра `Icons.vue` ([icons.md §12, Bundle](./components/icons.md#bundle-heroicons-tree-shaking)). Это правка `lib/`, а не приложения.
+
+### Поиск
+
+Рецепт ищет kebab-case-значения без двоеточия во всех местах, куда библиотека пропускает имя иконки, и отбрасывает 37 имён реестра. Это `type` у `<Icons>`, `icon` у Button (в том числе внутри `badgeCloseButton` у Select — это `ButtonProps`), `icon-active`/`icon-inactive` у Switch, `separator-type` у Split, `icon` у Accordion и поля схемы Menu — `MenuItemData.icon`, `MenuSeparator.icon`. Собственные значения Split (`strip`, `hexagon`) и Accordion (`ChevronDown`, `ArrowDownCircle`, `Plus`) рецепт не трогает.
+
+```bash
+# 37 имён HeroIconName (lib/icons/Icons.d.ts), свёрнутые по общим префиксам, + собственные значения Split
+KEEP='check|x-mark|users?|home|cog-6-tooth|bell|envelope|magnifying-glass|plus|minus|chevron-(up|down|left|right)|arrow-(up|down|left|right|long-right)|arrows-pointing-(in|out)|trash|pencil|eye(-slash)?|lock-(closed|open)|exclamation-(triangle|circle)|information-circle|question-mark-circle|(check|x)-circle|ellipsis-vertical|funnel|square-2-stack|strip|hexagon'
+
+# 1. шаблоны: литерал и :prop="'…'"; -U ловит многострочные теги <Icons>
+rg -U -n -o -r '$name' '(<\w*Icons\b[^>]*\s:?type|\s:?(icon|icon-active|icon-inactive|iconActive|iconInactive|separator-type|separatorType))=["\x27]\x27?(?P<name>[a-z][a-z0-9]*(-[a-z0-9]+)*)\x27?["\x27]' src | rg -v ":($KEEP)\$"
+
+# 2. объекты: схемы Menu, componentsOptions, bag'и вроде badgeCloseButton
+rg -n -o -r '$name' '\b(icon|iconActive|iconInactive|separatorType)\s*:\s*["\x27\x60](?P<name>[a-z][a-z0-9]*(-[a-z0-9]+)*)["\x27\x60]' src | rg -v ":($KEEP)\$"
+```
+
+Вывод — строки `файл:строка:имя`; проверь, какие из имён относились к Heroicons, и добавь к ним префикс `heroicons:`. Три оговорки:
+
+- **Дефисная нотация Iconify** (`mdi-home`) тоже попадёт в вывод. Такие имена работают, но заменить их на `mdi:home` стоит: это та же неоднозначность, из-за которой возник этот пункт.
+- **Вычисляемые имена** (`:icon="ok ? 'check' : 'no-symbol'"`, `icon: row.icon`) статический поиск не видит. Их ловит проверка в рантайме: на открытой и догрузившейся странице `document.querySelectorAll("[data-icon]:empty")` в консоли браузера вернёт пустые обёртки. Сразу после загрузки туда попадут и Iconify-иконки, которые ещё идут по сети, поэтому проверять стоит после паузы.
+- **В Nuxt-приложении** вместо `src` подставь каталоги проекта: `app/`, `components/`, `pages/`, `layouts/`.
 
 ## Чего в этом релизе НЕ произошло
 
