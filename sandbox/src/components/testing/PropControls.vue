@@ -9,10 +9,19 @@
   import SelectJson from "./SelectJson.vue"
 
   type Key = Extract<keyof T, string>
-  const switches: string[] = [...booleans, "searchable", "multiple", "badgeCloseButton"]
+  const switches: string[] = [...booleans, "searchable", "multiple", "badgeCloseButton", "closeOnSelect", "range"]
   const numeric: string[] = [...numbers, "maxVisible"]
 
-  const props = defineProps<{ keys: Key[]; initial: T; select?: boolean }>()
+  const props = defineProps<{
+    keys: Key[]
+    initial: T
+    select?: boolean
+    custom?: Key[]
+    extraChoices?: Partial<Record<Key, string[]>>
+    extraSwitches?: Key[]
+    switchDefaults?: Partial<Record<Key, boolean>>
+    limits?: Partial<Record<Key, [min: number, max: number]>>
+  }>()
   const state = defineModel<T>({ required: true })
   const drafts = reactive<Record<string, string>>({})
   const errors = reactive<Record<string, string>>({})
@@ -30,7 +39,7 @@
   }
   function update(key: Key, value: unknown) {
     delete errors[key]
-    if (!props.select && (key === "classes" || key === "phoneFormats")) {
+    if (!props.select && !props.custom?.includes(key) && (key === "classes" || key === "phoneFormats")) {
       drafts[key] = String(value)
       try {
         value = parseObjectProp(key as "classes" | "phoneFormats", drafts[key])
@@ -38,11 +47,11 @@
         errors[key] = error instanceof SyntaxError ? "Проверьте синтаксис JSON." : (error as Error).message
         return
       }
-    } else if (numeric.includes(key)) {
+    } else if (numeric.includes(key) || props.limits?.[key]) {
       if (value === "") return remove(key)
-      const max = key === "offsetTop" || key === "maxVisible" ? 1000 : 100
-      if (!Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > max) {
-        errors[key] = "Введите целое число от 0 до " + max + "."
+      const [min, max] = props.limits?.[key] ?? [0, key === "offsetTop" || key === "maxVisible" ? 1000 : 100]
+      if (!Number.isInteger(Number(value)) || Number(value) < min || Number(value) > max) {
+        errors[key] = "Введите целое число от " + min + " до " + max + "."
         return
       }
       value = Number(value)
@@ -57,23 +66,32 @@
         ><span class="sr-only">Изменено</span></span
       >
       <div class="flex-1 min-w-0">
+        <slot
+          v-if="custom?.includes(key)"
+          name="custom"
+          :prop-key="key"
+          :value="state[key]"
+          :update="(value: unknown) => update(key, value)"
+          :remove="() => remove(key)" />
         <SelectJson
-          v-if="select && ['modelValue', 'options', 'fixWindowProps', 'classes'].includes(key)"
+          v-else-if="select && ['modelValue', 'options', 'fixWindowProps', 'classes'].includes(key)"
           :name="key"
           :value="state[key]"
           @change="update(key, $event)"
           @remove="remove(key)" />
         <Switch
-          v-else-if="switches.includes(key)"
+          v-else-if="switches.includes(key) || extraSwitches?.includes(key)"
           :label="key"
           switchingType="switch"
           mode="none"
-          :model-value="state[key] === true || (key === 'searchable' && state[key] === undefined)"
+          :model-value="
+            (state[key] ?? switchDefaults?.[key] ?? (key === 'searchable' || key === 'closeOnSelect')) === true
+          "
           v-on="{ 'update:modelValue': (value: unknown) => update(key, value) }" />
         <Select
-          v-else-if="key in choices"
+          v-else-if="extraChoices?.[key] || key in choices"
           :label="key"
-          :options="choices[key as keyof typeof choices]"
+          :options="extraChoices?.[key] ?? choices[key as keyof typeof choices]"
           :searchable="false"
           :model-value="state[key] as string"
           :fix-window-props="{ strategy: 'fixed' }"
@@ -90,7 +108,7 @@
           :label="key"
           :model-value="state[key] as string | number"
           :type="
-            numeric.includes(key)
+            numeric.includes(key) || limits?.[key]
               ? 'number'
               : key === 'modelValue' && 'type' in state && state.type === 'password'
                 ? 'password'
@@ -112,7 +130,7 @@
     </div>
     <p v-if="errors[key]" role="alert" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors[key] }}</p>
     <Button
-      v-if="!select && (key === 'classes' || key === 'phoneFormats')"
+      v-if="!select && !custom?.includes(key) && (key === 'classes' || key === 'phoneFormats')"
       size="xs"
       variant="ghost"
       v-on="{ click: () => update(key, JSON.stringify(key === 'classes' ? styles : formats, null, 2)) }">

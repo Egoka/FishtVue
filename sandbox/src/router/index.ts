@@ -3,6 +3,7 @@ import { components } from "../catalog"
 
 const pages = new Map<string, () => Promise<{ default: import("vue").Component }>>([
   ["input", () => import("../views/InputView.vue")],
+  ["calendar", () => import("../views/CalendarView.vue")],
   ["select", () => import("../views/SelectView.vue")]
 ])
 const router = createRouter({

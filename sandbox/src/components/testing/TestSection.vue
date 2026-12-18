@@ -73,7 +73,7 @@
 </template>
 
 <style scoped>
-  .preview:has([data-select-control]) {
+  .preview:has([data-select-control], [data-calendar-control]) {
     overflow: visible;
   }
   .preview {
