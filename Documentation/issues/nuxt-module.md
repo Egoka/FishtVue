@@ -1,7 +1,7 @@
 ---
 title: Issues — Nuxt module + plugins
-summary: Аудит lib/module + lib/plugins. Issue 4 (peer range @nuxt/kit) закрыт 2026-06-19 (Wave 2.1); Issues 1 (частично), 2, 5 закрыты 2026-09-05 — заведён nuxt.test.ts (lib/module 0% → 100% stmts), удалено мёртвое version-detection через require, реализован disableGlobalStyles. 2026-09-27 — найдены и закрыты два дефекта упаковки 1.0.1 — @nuxt/kit переехал из optional peer в dependencies (Issue 9), exports `./module` указывал на несуществующий `module/nuxt.mjs` (Issue 10).
-updated: 2026-09-27
+summary: Аудит lib/module + lib/plugins. Issue 4 (peer range @nuxt/kit) закрыт 2026-06-19 (Wave 2.1); Issues 1 (частично), 2, 5 закрыты 2026-09-05 — заведён nuxt.test.ts (lib/module 0% → 100% stmts), удалено мёртвое version-detection через require, реализован disableGlobalStyles. 2026-09-27 — найдены и закрыты два дефекта упаковки 1.0.1 — @nuxt/kit переехал из optional peer в dependencies (Issue 9), exports `./module` указывал на несуществующий `module/nuxt.mjs` (Issue 10). 2026-12-18 — совместимость чистой установки с Node 18 восстановлена (Issue 11).
+updated: 2026-12-18
 audit-checklist: 60-point + Configuration support
 source: lib/module/, lib/plugins/
 related-doc: ../architecture/nuxt-module.md
@@ -116,7 +116,7 @@ const getNuxtVersion = () => {
 
 > **Status:** ✅ resolved 2026-06-19 (Wave 2.1). `@nuxt/kit`/`@nuxt/schema` peer-range расширен `^4.1.2` → `>=3.0.0` — согласован с `nuxt: ">=3.0.0"`. Nuxt 3 больше не получает несовместимый `@nuxt/kit` major 4.
 >
-> **Частично заменено Issue 9 (2026-09-27):** `@nuxt/kit` больше не peer — он в `dependencies` с тем же диапазоном `>=3.0.0`. Peer-диапазон `>=3.0.0` остался у `@nuxt/schema` и `nuxt`.
+> **Частично заменено Issue 9 (2026-09-27):** В 1.0.2 Kit переехал в `dependencies` с тем же диапазоном `>=3.0.0`. Затем Issue 11 перенёс загрузку Kit в Nuxt-хост. Peer-диапазон `>=3.0.0` остался у `@nuxt/schema` и `nuxt`.
 
 **Что сделано (2026-06-19):**
 
@@ -201,7 +201,7 @@ Plugins.ts 6 lines, nuxt.ts 22 lines — coverage 0%. Server plugin критич
 
 - **Категория:** A3 (классификация зависимостей)
 - **Severity:** ~~high~~
-- **Где:** [lib/package.json:73](../../lib/package.json#L73), [module/nuxt.ts:1](../../lib/module/nuxt.ts#L1)
+- **Где:** исторический статический импорт заменён [резолвом Kit хоста](../../lib/module/nuxtKit.ts#L6), см. Issue 11.
 
 ### Что найдено
 
@@ -213,16 +213,14 @@ Plugins.ts 6 lines, nuxt.ts 22 lines — coverage 0%. Server plugin критич
 
 ### Что сделано
 
-- `@nuxt/kit` перенесён из `peerDependencies`/`peerDependenciesMeta` в `dependencies` с диапазоном `>=3.0.0` — тем же, что у `compatibility.nuxt` модуля. Так устроены все Nuxt-модули экосистемы (`@nuxt/image`, `@nuxt/icon`, `@nuxt/fonts`, `@nuxtjs/i18n`, `@nuxtjs/color-mode`), и так требует документация Nuxt Kit: пакет ставится в `dependencies`, версия не ниже версии `nuxt`. npm и pnpm предпочитают версии, уже присутствующие в дереве или lockfile приложения, поэтому свежий major сверху обычно не приезжает. Точное совпадение с `@nuxt/kit` самого Nuxt не гарантируется — как не гарантировалось и при peer.
-- `@nuxt/schema` и `nuxt` остались optional peer: `@nuxt/schema` нужен только типам ([module/index.d.ts](../../lib/module/index.d.ts)), `nuxt` — только как хост.
-- **Цена решения:** Vite-потребитель без Nuxt теперь тоже получает `@nuxt/kit` при установке. Альтернатива — вынести модуль в отдельный пакет (`@fishtvue/nuxt`) — это новый публичный пакет и breaking change для `modules: ["fishtvue/module"]`; в этот заход не делалась.
-- Контракт — [lib/package.test.ts](../../lib/package.test.ts): «ships @nuxt/kit as a runtime dependency, not an optional peer» и инвариант «declares every bare runtime import of the Nuxt module as a dependency» — он парсит импорты `module/nuxt.ts` и валит тест, если модуль начнёт импортировать пакет, не объявленный в `dependencies`.
+- В 1.0.2 статический импорт был обеспечен обязательной зависимостью `@nuxt/kit`. Это вернуло `nuxt prepare` при строгой резолюции, но добавило Kit и в проекты Vue без Nuxt.
+- Текущий модуль загружает Kit из установленного Nuxt по пути его манифеста. Проверку <code>import("fishtvue/module")</code> без Nuxt выполняет Vue smoke в CI. Типы Nuxt остаются под optional peer `@nuxt/schema`.
 
 ## ~~Issue 10: `exports["./module"]` указывает на несуществующий `module/nuxt.mjs`~~ ✅ resolved 2026-09-27
 
 - **Категория:** A4-5 (exports map)
 - **Severity:** ~~medium~~ — Nuxt обходил дефект, pure Node — нет
-- **Где:** [module/package.json](../../lib/module/package.json), [rollup.config.js:522](../../lib/rollup.config.js#L522), [rollup.config.js:594–599](../../lib/rollup.config.js#L594-L599)
+- **Где:** [module/package.json](../../lib/module/package.json), [rollup.config.js:523](../../lib/rollup.config.js#L523), [buildRootExports](../../lib/rollup.config.js#L596-L604)
 
 ### Что найдено
 
@@ -240,6 +238,16 @@ Rollup выпускает модуль как `module/index.mjs` (`addEntry("mod
 - В блок `dist/` добавлены «resolves fishtvue/module to the emitted Nuxt module entry» и общий инвариант «points every concrete export target at a file that exists in dist» — ловит любую цель карты, которой нет в сборке (wildcard-цели пропускаются).
 - В CI (`pull_request.yml`, `release.yml`) после `lib:build` добавлен шаг «Publish contract on built dist» — `pnpm vitest run lib/package.test.ts --coverage.enabled=false`. Теперь проверки по `dist/` выполняются и до публикации.
 - Проверено: `npm pack` собранного `dist/` → чистая `npm install` → `import("fishtvue/module")` в Node резолвится в `module/index.mjs` и отдаёт функцию модуля с `meta.name = "fishtvue"`.
+
+## ~~Issue 11: строгая установка Vue-пакета на Node 18 тянет несовместимый Nuxt Kit~~ ✅ resolved 2026-12-18
+
+- **Категория:** A3 (классификация зависимостей)
+- **Severity:** ~~high~~
+- **Где:** [резолв Kit](../../lib/module/nuxtKit.ts#L6), [публичный модуль](../../lib/module/nuxt.ts#L80-L84).
+
+Чистая установка npm-версии 1.0.2 на Node 18.20.8 с `engine-strict` падала на `@nuxt/kit@4.7.1` даже без Nuxt в приложении. Выбор Kit 3.21.11 не восстанавливал совместимость из-за транзитивного `chokidar@5`, которому нужен Node 20.19.
+
+Kit исключён из [манифеста FishtVue](../../lib/package.json). При подключении модуля он загружается из зависимостей самого Nuxt. Обычный импорт FishtVue и `fishtvue/module` доступен в Vue-проекте без установленного Nuxt. В CI добавлены чистая установка и Vue SSR на Node 18. На Node 18.20.8 дополнительно прошли `prepare`, сборка и prerender с Nuxt 3.17.0 и историческим lockfile. Приложения с Nuxt должны удовлетворять требованиям своей версии Nuxt.
 
 ## Cross-cutting: Configuration support
 

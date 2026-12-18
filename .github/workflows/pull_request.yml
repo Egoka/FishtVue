@@ -84,6 +84,8 @@ jobs:
       matrix:
         include:
           - consumer: vue
+            node: '18'
+          - consumer: vue
             node: '22'
           - consumer: vue
             node: '24'

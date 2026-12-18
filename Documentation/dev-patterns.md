@@ -1,7 +1,7 @@
 ---
 title: Development patterns & documentation regulations
 summary: Конституция разработки внутри lib/ и регламенты внутренней документации.
-updated: 2026-09-13
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -247,7 +247,7 @@ Guard разбирает тело `*Emits`-блока целиком, поэто
 6. Зарегистрировать в [lib/rollup.config.js](../lib/rollup.config.js) (entries + `EXTERNAL_CORE_DEPENDENCIES`).
 7. Добавить опции в [lib/config/FishtVue.d.ts](../lib/config/FishtVue.d.ts) (`ComponentsOptions`).
 8. При наличии локализации — ключи в [lib/locale/locales/en.ts](../lib/locale/locales/en.ts) и [ru.ts](../lib/locale/locales/ru.ts).
-9. Зарегистрировать в Nuxt module — массив `FISHT_VUE_COMPONENTS` в [lib/module/nuxt.ts:79](../lib/module/nuxt.ts#L79).
+9. Зарегистрировать в Nuxt module — массив `FISHT_VUE_COMPONENTS` в [lib/module/nuxt.ts:87](../lib/module/nuxt.ts#L87).
 10. Внутренняя документация: `Documentation/components/<kebab-name>.md` по Шаблону A (см. `.claude/prompts/documentation.md`).
 11. Обновить [Documentation/README.md](./README.md) — добавить ссылку в секцию Components.
 12. Публичная документация (страница на fisht.org) — отдельной задачей в `/docs/`.

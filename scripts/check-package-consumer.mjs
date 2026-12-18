@@ -72,6 +72,7 @@ import nuxtModule from "fishtvue/module"
 
 assert.equal(BarrelButton, Button)
 assert.equal(typeof nuxtModule, "function")
+assert.equal((await nuxtModule.getMeta()).name, "fishtvue")
 const app = createSSRApp({ render: () => h(Button, { label: "${label}" }) })
 app.use(FishtVue)
 const html = await renderToString(app)

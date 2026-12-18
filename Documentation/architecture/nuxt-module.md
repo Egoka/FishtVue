@@ -1,6 +1,6 @@
 ---
 title: Nuxt module + plugin
-summary: fishtvue/module — defineNuxtModule с auto-import; fishtvue/plugins/nuxt — SSR-инжекция CSS. 2026-09-05 — disableGlobalStyles реализован, version-detection удалён, заведён nuxt.test.ts. 2026-09-27 — @nuxt/kit в dependencies, exports `./module` → `module/index.mjs`.
+summary: fishtvue/module — defineNuxtModule с auto-import; fishtvue/plugins/nuxt — SSR-инжекция CSS. 2026-09-05 — disableGlobalStyles реализован, version-detection удалён, заведён nuxt.test.ts. Экспорт `./module` указывает на `module/index.mjs`; Kit загружается из установленного Nuxt.
 updated: 2026-12-18
 stability: stable
 since: 0.2.11
@@ -46,26 +46,24 @@ lib/plugins/
 
 | Пакет | Версия | Как объявлен | Зачем |
 |---|---|---|---|
-| `@nuxt/kit` | `>=3.0.0` | `dependencies` ([lib/package.json:73](../../lib/package.json#L73)) | Рантайм модуля: `defineNuxtModule`, `addComponent`, `addPlugin`, `addPluginTemplate`, `createResolver`. |
+| `@nuxt/kit` | Версия установленного Nuxt | Зависимость хоста | Runtime модуля загружает Kit при подключении. |
 | `@nuxt/schema` | `>=3.0.0` | optional peer | Только типы ([module/index.d.ts](../../lib/module/index.d.ts)). |
 | `nuxt` | `>=3.0.0` | optional peer | Хост-приложение. |
 
-`@nuxt/kit` — обычная зависимость, потому что модуль импортирует его безусловно, а Nuxt-приложение само от `@nuxt/kit` обычно не зависит. До 1.0.2 он был optional peer, и при строгой резолюции `nuxt prepare` падал `Cannot find module '@nuxt/kit'` — см. [issues/nuxt-module.md Issue 9](../issues/nuxt-module.md). Vite-only проект получает `@nuxt/kit` при установке, но в бандл он не попадает: его импортирует только `fishtvue/module`.
+При вызове модуля [loadNuxtKit](../../lib/module/nuxtKit.ts#L6) резолвит `nuxt/package.json` от каталога приложения, затем находит `@nuxt/kit` относительно этого манифеста. Поэтому модуль получает версию Kit самого Nuxt даже при изоляции pnpm. При импорте `fishtvue/module` без запуска Nuxt Kit не загружается. История решений описана в [Issue 9 и Issue 11](../issues/nuxt-module.md).
 
-> **Wave 2.1 (Issue 4):** `@nuxt/kit`/`@nuxt/schema` peer-range расширен `^4.1.2` → `>=3.0.0` — раньше major-pin `^4.1.2` ломал Nuxt 3 (хотя `nuxt` допускал `>=3.0.0`). Теперь модуль корректно ставится и в Nuxt 3 (`@nuxt/kit ^3.x`), и в Nuxt 4. Tested with Nuxt 3.x and 4.x. Диапазон `>=3.0.0` у `@nuxt/kit` сохранён и после переезда в `dependencies` (Issue 9).
-
-Bundle: `dist/module/index.mjs` (entry `fishtvue/module`, [rollup.config.js:522](../../lib/rollup.config.js#L522)), `dist/plugins/plugins.mjs`. До 1.0.2 `exports["./module"]` указывал на несуществующий `module/nuxt.mjs` — см. [issues/nuxt-module.md Issue 10](../issues/nuxt-module.md).
+Bundle: `dist/module/index.mjs` (entry `fishtvue/module`, [rollup.config.js:523](../../lib/rollup.config.js#L523)), `dist/plugins/plugins.mjs`. До 1.0.2 `exports["./module"]` указывал на несуществующий `module/nuxt.mjs` — см. [issues/nuxt-module.md Issue 10](../issues/nuxt-module.md).
 
 ## 3. How it works
 
-**Module pipeline** ([module/nuxt.ts:10–79](../../lib/module/nuxt.ts#L10-L79)):
+**Module pipeline** ([module/nuxt.ts:11–84](../../lib/module/nuxt.ts#L11-L84))
 
-1. `defineNuxtModule<FishtVueOptions>({ meta: { name: "fishtvue", configKey: "fishtvue", compatibility: { nuxt: ">=3.0.0" } } })` — регистрация.
+1. `defineNuxtModule<FishtVueOptions>({ meta: { name: "fishtvue", configKey: "fishtvue", compatibility: { nuxt: ">=3.0.0" } } })` — регистрация через Kit приложения.
 2. `defaults: { prefix: "", autoImport: true, disableGlobalStyles: false }` — module-only поля.
 3. `setup(options, nuxt)`:
-   - `parentDir = join(dirname(__filename), "..")` — выходим в корень `lib/`.
-   - `runtimeDir` добавляется в `nuxt.options.build.transpile` (для корректной обработки SFC) и алиас `#fishtvue` ([module/nuxt.ts:42–43](../../lib/module/nuxt.ts#L42-L43)).
-   - При `autoImport: true` все 23 имени из `FISHT_VUE_COMPONENTS` ([module/nuxt.ts:79–103](../../lib/module/nuxt.ts#L79-L103)) регистрируются через `addComponent({ name: prefix + componentName, filePath: join(runtimeDir, toFlatCase(componentName)), global, mode })`, следом — 9 compound-детей из `FISHT_VUE_SUBCOMPONENTS` ([module/nuxt.ts:106–116](../../lib/module/nuxt.ts#L106-L116)) с общим `filePath` родителя и полем `export`.
+   - `parentDir = join(dirname(fileURLToPath(import.meta.url)), "..")` — выходим в корень `lib/`.
+   - `runtimeDir` добавляется в `nuxt.options.build.transpile` (для корректной обработки SFC) и алиас `#fishtvue` ([module/nuxt.ts:28–29](../../lib/module/nuxt.ts#L28-L29)).
+   - При `autoImport: true` все 23 имени из `FISHT_VUE_COMPONENTS` ([module/nuxt.ts:87–111](../../lib/module/nuxt.ts#L87-L111)) регистрируются через `addComponent({ name: prefix + componentName, filePath: join(runtimeDir, toFlatCase(componentName)), global, mode })`, следом — 9 compound-детей из `FISHT_VUE_SUBCOMPONENTS` ([module/nuxt.ts:114–124](../../lib/module/nuxt.ts#L114-L124)) с общим `filePath` родителя и полем `export`.
    - `addPlugin({ src: "./plugins/nuxt.mjs", mode: "server" })` — server plugin. **Пропускается при `disableGlobalStyles: true`** ([module/nuxt.ts:56](../../lib/module/nuxt.ts#L56)).
    - `addPluginTemplate({ filename: "fishtvue.all.mjs", mode: "all", getContents })` — generated plugin, который импортирует `FishtVue` из `fishtvue/config` и вызывает `nuxtApp.vueApp.use(FishtVue, JSON.parse(<options>))`.
 4. `MODULE_OPTIONS = ["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]` — список ключей, отсекаемых при передаче в plugin (через `fieldsOmit`).
@@ -126,7 +124,7 @@ export default defineNuxtConfig({
 
 ## 5. Props
 
-Не применимо. Поля `ModuleOptions` ([module/index.d.ts:9–37](../../lib/module/index.d.ts#L9-L37)):
+Не применимо. Поля `ModuleOptions` ([module/index.d.ts:8–36](../../lib/module/index.d.ts#L8-L36)):
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -138,7 +136,7 @@ export default defineNuxtConfig({
 
 Все поля `FishtVueConfiguration` (см. [Config §5](./config.md#5-props)) тоже принимаются и пробрасываются в plugin.
 
-`FishtVueOptions = FishtVueConfiguration & ModuleOptions` ([module/index.d.ts:43](../../lib/module/index.d.ts#L43)).
+`FishtVueOptions = FishtVueConfiguration & ModuleOptions` ([module/index.d.ts:42](../../lib/module/index.d.ts#L42)).
 
 ## 6. Events / Emits + v-model contract
 
@@ -268,7 +266,7 @@ import Button from "fishtvue/button"
 
 ### Security
 
-- Generated plugin сериализует `options` через `JSON.stringify(options)` ([module/nuxt.ts:68](../../lib/module/nuxt.ts#L68)). Строки в опциях не должны содержать `</script>` или подобных escape-патернов — рендерятся как литерал в `.mjs`.
+- Generated plugin сериализует `options` через `JSON.stringify(options)` ([module/nuxt.ts:69](../../lib/module/nuxt.ts#L69)). Строки в опциях не должны содержать `</script>` или подобных escape-патернов — рендерятся как литерал в `.mjs`.
 - Server plugin пушит CSS в head через `innerHTML` ([plugins/nuxt.ts:14](../../lib/plugins/nuxt.ts#L14)) — содержимое `cssComponents` собирается изнутри библиотеки, не от пользовательского input. Risk surface ограничен.
 - `runtimeDir` добавляется в `transpile` — Nuxt прогонит SFC через свой компилятор. Корректность зависит от Nuxt версии.
 
@@ -284,12 +282,12 @@ const fishtvue: FishtVueOptions = {
 }
 ```
 
-Module расширяет `NuxtConfig`/`NuxtOptions` через augmentation ([module/index.d.ts:44–51](../../lib/module/index.d.ts#L44-L51)) — поле `fishtvue` типизировано в `defineNuxtConfig` автоматически после установки.
+Module расширяет `NuxtConfig`/`NuxtOptions` через augmentation ([module/index.d.ts:43–50](../../lib/module/index.d.ts#L43-L50)) — поле `fishtvue` типизировано в `defineNuxtConfig` автоматически после установки.
 
 ## 14. Compatibility & Stability
 
-- **Проверяемая матрица CI.** Vue 3.5.48 на Node 22 и 24, Nuxt 3.21.11 на Node 22, Nuxt 4.7.1 на Node 24. Точные версии приложений заданы в [scripts/check-package-consumer.mjs:7](../../scripts/check-package-consumer.mjs#L7). `compatibility.nuxt` по-прежнему объявляет `>=3.0.0`.
-- **`@nuxt/kit` и Node.** Kit остаётся обязательной зависимостью с 1.0.2. На Node 18.20.8 строгая установка 1.0.2 отклоняет Kit 4.7.1. Пробная установка с Kit 3.21.11 тоже отклоняет транзитивный `chokidar@5`. Для новой установки рекомендуются Node 22 или 24 из матрицы. Приложения с Nuxt должны также удовлетворять `engines` своей версии Nuxt.
+- **Проверяемая матрица CI.** Vue 3.5.48 на Node 18, 22 и 24, Nuxt 3.21.11 на Node 22, Nuxt 4.7.1 на Node 24. Точные версии приложений заданы в [scripts/check-package-consumer.mjs:7](../../scripts/check-package-consumer.mjs#L7). `compatibility.nuxt` по-прежнему объявляет `>=3.0.0`.
+- **Node и Nuxt.** Vue-потребитель устанавливает FishtVue на Node 18 без Kit. Для Nuxt выбирай версию Node по `engines` самого Nuxt и его зависимостей. Отдельно проверены `prepare`, сборка и prerender с Nuxt 3.17.0 на Node 18.20.8 с историческим lockfile. CI собирает пакет на Node 22.
 - **Stability flag:** `stable` (для Nuxt 3); Nuxt 4 — `beta`.
 - **Breaking changes:** не зафиксировано в публичном API между 0.2.x.
 - **Deprecations:** на момент ревизии (2026-05-09) `@deprecated`-меток нет.
@@ -326,9 +324,9 @@ await setup({
 |---|---|---|
 | Auto-import не работает | `autoImport: false` или `prefix` конфликтует с другим модулем. | Проверь `nuxt.config.ts#fishtvue.autoImport`. |
 | `Cannot find module "fishtvue/module"` | Pre-install: модуль перечислен в `nuxt.config.ts`, но `fishtvue` ещё не в `node_modules`. | `pnpm add fishtvue` затем перезапусти `nuxi`. |
-| `Error while importing module fishtvue/module: Cannot find module '@nuxt/kit'` | fishtvue ≤ 1.0.1: `@nuxt/kit` был optional peer и не ставился. Чаще всего проявляется при `npm install` внутри pnpm-монорепозитория. | Обнови fishtvue до ≥ 1.0.2 (`@nuxt/kit` в `dependencies`). На 1.0.1 — поставь `@nuxt/kit` в приложение явно или устанавливай тем же менеджером, что и весь репозиторий. |
+| `Error while importing module fishtvue/module: Cannot find module '@nuxt/kit'` | fishtvue ≤ 1.0.1: `@nuxt/kit` был optional peer и не ставился. Чаще всего проявляется при `npm install` внутри pnpm-монорепозитория. | Обнови FishtVue. В 1.0.2 Kit ставился как обязательная зависимость. В текущих исходниках Kit берётся из установленного Nuxt. |
 | CSS не появляется в HTML на сервере | Server plugin не запустился — возможно, проблема `(process as any).server` детекта в Nuxt 4 (у Nuxt 4 рекомендуется `import.meta.server`). | Проверь head-вывод: `view-source:`; см. Known issues. |
-| Опции не применяются | Передаются через `fishtvue:` ключ, но не доходят до plugin'а. | Проверь, что `MODULE_OPTIONS` ([module/nuxt.ts:78](../../lib/module/nuxt.ts#L78)) не содержит твой ключ — иначе он отфильтруется. |
+| Опции не применяются | Передаются через `fishtvue:` ключ, но не доходят до plugin'а. | Проверь, что `MODULE_OPTIONS` ([module/nuxt.ts:86](../../lib/module/nuxt.ts#L86)) не содержит твой ключ — иначе он отфильтруется. |
 | Конфликт двух SSR-инжекций | Server plugin + клиентский `useStyle` дают два `<style>`-блока. | Браузер дедупит идентичные правила; визуально разницы нет. |
 | Nuxt v3 vs v4 — поведение auto-import | В Nuxt 4 поведение `addComponent` слегка отличается, особенно для layered проектов. | Тестируй в reference-app. См. Known issues. |
 

@@ -1,7 +1,7 @@
 ---
 title: Issues — Table
 summary: Аудит Table — оба CRITICAL закрыты 2026-06-07 (XSS через 5 v-html сайтов → safe <mark>/text + opt-in slots; IntersectionObserver + window-listeners cleanup). Также закрыты Issue 6 (unstyled regression), 8 (caption; scope уже был), 9 (aria-live), 4 (dependency-free virtualization), 7 (branch coverage 80%) и packaging/SSR bundle (Issue 5 partial — SSR C17 + sideEffects A2; 13 — sourcemaps/files; 14 — junk-exclusion). Issue 3 (compound `<Column>`/`<ColumnGroup>` + Pagination/Loading overrides) закрыт 2026-06-07. 2026-06-11 закрыты Issue 10 (filter popovers via FixWindow scrollableEl), 11 (RTL — dir-aware resize + logical props), 12 (reduced-motion/print/forced-colors) и 5c (root `exports` map + Menu publish-gap fix, verified npm pack/install). Все аудит-issue 1–14 закрыты; остаются только cross-cutting категории G34 (medium) / D26 (low) без отдельной Table-секции. 2026-07-05 — Issue 12/B10 дополнен: структурные нейтрали (gray-*/stone-*/neutral-*, ~24 occurrences) мигрированы на semantic `surface` token (family rename, та же тональность); Table снята из «residual» Wave 9. 2026-08-02 — закрыт G34 (`componentTable` + `focus()` в `defineExpose`/`TableExpose`); дополнительно: `aria-sort` + клавиатурная активация сортировки, `isDark` учитывает `optionsTheme.darkModeSelector`, `IColumnPrivate.isEdit` помечен internal, сохранён UA-reset нативного триггера под `unstyled`. Остаётся открытым только D26 (low).
-updated: 2026-08-02
+updated: 2026-12-18
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/table/
 related-doc: ../components/table.md
@@ -410,7 +410,7 @@ Cross-cutting. См. [button.md](./button.md).
 
 - **Категория:** K51 (source maps)
 - **Severity:** ~~high~~ → resolved
-- **Где:** [lib/rollup.config.js:365](../../lib/rollup.config.js#L365)
+- **Где:** [lib/rollup.config.js:371](../../lib/rollup.config.js#L371)
 
 > **Resolution (2026-06-07).** В [lib/package.json](../../lib/package.json) добавлен `files`-whitelist, включающий `**/*.map` — он пробрасывается в `dist/package.json` через `addPackageJson()` и применяется относительно `dist/` при публикации (`@semantic-release/npm` → `pkgRoot: "dist"`). Проверено `npm pack --dry-run` из `dist/`: **174 `.mjs` + 174 парных `.mjs.map`** (1:1), sourcemaps теперь гарантированно в tarball. Контракт зафиксирован тестом [lib/package.test.ts](../../lib/package.test.ts) (`files` обязан содержать `**/*.map`).
 
@@ -420,7 +420,7 @@ Cross-cutting. См. [button.md](./button.md).
 output: [{ format: "es", file: `${output}${isMinify ? ".min" : ""}.mjs`, sourcemap: true, exports }]
 ```
 
-Sourcemaps генерируются ✅. Но `addPackageJson()` ([rollup.config.js:539](../../lib/rollup.config.js#L539)) копирует только `package.json` — не указано `files` whitelist. Нужно проверить, что `.map` файлы публикуются на npm и что `files` field включает их.
+Sourcemaps генерируются ✅. Но `addPackageJson()` ([rollup.config.js:608](../../lib/rollup.config.js#L608)) копирует только `package.json` — не указано `files` whitelist. Нужно проверить, что `.map` файлы публикуются на npm и что `files` field включает их.
 
 ### Что нужно сделать
 
@@ -435,7 +435,7 @@ Sourcemaps генерируются ✅. Но `addPackageJson()` ([rollup.config
 
 - **Категория:** K52
 - **Severity:** ~~medium~~ → resolved
-- **Где:** [lib/rollup.config.js:528](../../lib/rollup.config.js#L528) (copyDependencies)
+- **Где:** [lib/rollup.config.js:532](../../lib/rollup.config.js#L532) (copyDependencies)
 
 > **Resolution (2026-06-07).** Двойная защита: (1) `files`-whitelist в [lib/package.json](../../lib/package.json) перечисляет только дистрибутивные паттерны (`**/*.mjs`, `**/*.map`, `**/*.d.ts`, `**/package.json`, README/LICENSE/CHANGELOG) — всё остальное в tarball не попадает; (2) `copyDependencies()` ([rollup.config.js](../../lib/rollup.config.js)) теперь пропускает любые `*.test.*` артефакты (`if (file.includes(".test.")) return`). Проверено `npm pack --dry-run`: **0** файлов `*.test.*`, **0** не-`.d.ts` `.ts`, **0** `.vue`, **0** sandbox/docs; tarball = 427 файлов / 2.14 MB.
 

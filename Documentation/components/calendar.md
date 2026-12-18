@@ -1,7 +1,7 @@
 ---
 title: Calendar
 summary: Date picker на v-calendar — single/range (`range`), date/time/dateTime, кастомные шаблоны. С 1.0.0: `class` — корень `[data-calendar]`, внутренние элементы — карта `classes` (`control`/`text`/`picker`), `datePickerProps`/`fixWindowProps`, `closeOnSelect`, emits `ready`/`active`/`update:invalid`.
-updated: 2026-09-14
+updated: 2026-12-18
 stability: beta
 since: 0.2.11
 ---
@@ -31,7 +31,7 @@ lib/calendar/
 - [InputLayout](./input-layout.md), [FixWindow](./fix-window.md).
 - [Component class](../architecture/component-class.md).
 - `date-fns` для форматирования через [dateHandler](../utilities/dateHandler.md) (остаётся runtime-dependency).
-- CSS грузится lazy в `onMounted` (`import("v-calendar/style.css")`, client-only → SSR-safe), а не top-level side-effect-импортом ([rollup.config.js:65](../../lib/rollup.config.js#L65) — external).
+- CSS грузится lazy в `onMounted` (`import("v-calendar/style.css")`, client-only → SSR-safe), а не top-level side-effect-импортом ([rollup.config.js:66](../../lib/rollup.config.js#L66) — external).
 
 Лицензия v-calendar — MIT (не копилефт).
 

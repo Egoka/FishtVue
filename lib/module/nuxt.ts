@@ -1,69 +1,68 @@
-import { addComponent, addPlugin, addPluginTemplate, createResolver, defineNuxtModule } from "@nuxt/kit"
 import { fileURLToPath } from "node:url"
 // Строго `node:path`: в монорепозитории есть legacy-пакет `path@0.12.7`, который перехватывает
 // голый спецификатор `"path"` и падает на современном Node (`util.isString is not a function`).
 import { dirname, join } from "node:path"
 import { toFlatCase } from "fishtvue/utils/stringHandler"
 import { fieldsOmit } from "fishtvue/utils/objectHandler"
+import type { Nuxt, NuxtModule } from "@nuxt/schema"
 import type { FishtVueOptions } from "fishtvue/module"
+import { loadNuxtKit } from "./nuxtKit"
 
-export default defineNuxtModule<FishtVueOptions>({
-  meta: {
-    name: "fishtvue",
-    configKey: "fishtvue",
-    compatibility: {
-      nuxt: ">=3.0.0"
-    }
-  },
-  defaults: {
-    prefix: "",
-    autoImport: true,
-    disableGlobalStyles: false
-  },
-  setup(options, nuxt) {
-    const parentDir = join(dirname(fileURLToPath(import.meta.url)), "..")
+const meta = { name: "fishtvue", configKey: "fishtvue", compatibility: { nuxt: ">=3.0.0" } }
 
-    const { resolve } = createResolver(parentDir)
-    const { autoImport } = options
-    const runtimeDir = resolve("./")
-    if (nuxt.options.build?.transpile) nuxt.options.build.transpile.push(runtimeDir)
-    if (nuxt.options.alias) nuxt.options.alias["#fishtvue"] = runtimeDir
-    if (autoImport) {
-      FISHT_VUE_COMPONENTS.forEach((componentName) =>
-        addComponent({
-          name: `${options.prefix}${componentName}`,
-          filePath: join(runtimeDir, toFlatCase(componentName)),
-          global: options.global,
-          mode: options.mode
+async function createModule(nuxt?: Nuxt) {
+  const { addComponent, addPlugin, addPluginTemplate, createResolver, defineNuxtModule } = await loadNuxtKit(nuxt)
+  return defineNuxtModule<FishtVueOptions>({
+    meta,
+    defaults: {
+      prefix: "",
+      autoImport: true,
+      disableGlobalStyles: false
+    },
+    setup(options, nuxt) {
+      const parentDir = join(dirname(fileURLToPath(import.meta.url)), "..")
+
+      const { resolve } = createResolver(parentDir)
+      const { autoImport } = options
+      const runtimeDir = resolve("./")
+      if (nuxt.options.build?.transpile) nuxt.options.build.transpile.push(runtimeDir)
+      if (nuxt.options.alias) nuxt.options.alias["#fishtvue"] = runtimeDir
+      if (autoImport) {
+        FISHT_VUE_COMPONENTS.forEach((componentName) =>
+          addComponent({
+            name: `${options.prefix}${componentName}`,
+            filePath: join(runtimeDir, toFlatCase(componentName)),
+            global: options.global,
+            mode: options.mode
+          })
+        )
+        // Compound-subcomponents (Issue 3): живут как named-экспорты внутри родительского модуля
+        // (`fishtvue/table` → table.mjs), поэтому регистрируются через `export` + общий filePath —
+        // в отличие от top-level компонентов с папкой на каждый.
+        FISHT_VUE_SUBCOMPONENTS.forEach((sub) =>
+          addComponent({
+            name: `${options.prefix}${sub.name}`,
+            filePath: join(runtimeDir, sub.from),
+            export: sub.export,
+            global: options.global,
+            mode: options.mode
+          })
+        )
+      }
+      // Issue 5: `disableGlobalStyles: true` отключает SSR-инжект CSS — server-плагин
+      // (`plugins/nuxt.mjs` пушит собранный `cssComponents` в `ssrContext.head`) не подключается.
+      // Client-плагин конфигурации ниже остаётся: иначе компоненты потеряли бы config, локали и тему.
+      if (!options.disableGlobalStyles) {
+        addPlugin({
+          src: resolve("./plugins/nuxt.mjs"),
+          mode: "server"
         })
-      )
-      // Compound-subcomponents (Issue 3): живут как named-экспорты внутри родительского модуля
-      // (`fishtvue/table` → table.mjs), поэтому регистрируются через `export` + общий filePath —
-      // в отличие от top-level компонентов с папкой на каждый.
-      FISHT_VUE_SUBCOMPONENTS.forEach((sub) =>
-        addComponent({
-          name: `${options.prefix}${sub.name}`,
-          filePath: join(runtimeDir, sub.from),
-          export: sub.export,
-          global: options.global,
-          mode: options.mode
-        })
-      )
-    }
-    // Issue 5: `disableGlobalStyles: true` отключает SSR-инжект CSS — server-плагин
-    // (`plugins/nuxt.mjs` пушит собранный `cssComponents` в `ssrContext.head`) не подключается.
-    // Client-плагин конфигурации ниже остаётся: иначе компоненты потеряли бы config, локали и тему.
-    if (!options.disableGlobalStyles) {
-      addPlugin({
-        src: resolve("./plugins/nuxt.mjs"),
-        mode: "server"
-      })
-    }
-    addPluginTemplate({
-      filename: "fishtvue.all.mjs",
-      mode: "all",
-      getContents({ options }) {
-        return `
+      }
+      addPluginTemplate({
+        filename: "fishtvue.all.mjs",
+        mode: "all",
+        getContents({ options }) {
+          return `
 import { defineNuxtPlugin } from '#app'
 import FishtVue from "fishtvue/config"
 export default defineNuxtPlugin((nuxtApp) => {
@@ -71,11 +70,18 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.use(FishtVue, options)
 })
 `
-      },
-      options: fieldsOmit<FishtVueOptions>(options, MODULE_OPTIONS)
-    })
-  }
-})
+        },
+        options: fieldsOmit<FishtVueOptions>(options, MODULE_OPTIONS)
+      })
+    }
+  })
+}
+
+const fishtvueModule: NuxtModule<FishtVueOptions> = async (options, nuxt) => (await createModule(nuxt))(options, nuxt)
+fishtvueModule.getMeta = async () => meta
+fishtvueModule.getOptions = async (options, nuxt) => (await createModule(nuxt)).getOptions!(options, nuxt)
+
+export default fishtvueModule
 
 const MODULE_OPTIONS = ["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]
 const FISHT_VUE_COMPONENTS = [
