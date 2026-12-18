@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [1.0.2](https://github.com/Egoka/FishtVue/compare/v1.0.1...v1.0.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **module:** @nuxt/kit в dependencies и exports ./module на реальный index.mjs ([c5833b5](https://github.com/Egoka/FishtVue/commit/c5833b533f082411f02eb59e8ebf6a04305b652b))
+* **ci:** harden issue labeling and stabilize release test ([1625733](https://github.com/Egoka/FishtVue/commit/1625733bd48e1487abdbac2f6de1271fe9734f99))
+
 ## [1.0.1](https://github.com/Egoka/FishtVue/compare/v0.2.11...v1.0.1) (2026-09-14)
 
 > **How to read this release.** The auto-generated `v1.0.0...v1.0.1` diff shows two fixes — that is an artifact of a bookkeeping tag, not the scope of the work. Version `1.0.0` was unpublished from npm long ago and the registry reserves that number forever, so the 1.x line opens at `1.0.1`.
