@@ -48,20 +48,20 @@ Source: [lib/package.json](../lib/package.json), [lib/rollup.config.js](../lib/r
 
 | Пакет                        | Версия      | Optional | Нужен для                                          |
 | ---------------------------- | ----------- | -------- | -------------------------------------------------- |
-| `vue`                        | `^3.5.0`    | **нет**  | Runtime (обязателен).                              |
+| `vue`                        | `^3.5.42`    | **нет**  | Runtime (обязателен).                              |
 | `v-calendar`                 | `^3.0.0`    | да       | `Calendar`.                                        |
-| `@vueup/vue-quill` + `quill` | `^1.2.0` / `^2.0.0` | да | `TextEditor`.                                      |
+| `@vueup/vue-quill` + `quill` | `^1.5.5` / `2.0.2 \|\| ^2.0.4` | да | `TextEditor`.                                      |
 | `gsap`                       | `^3.12.0`   | да       | Анимация раскрытия списка `Select` (опционально).  |
 | `@nuxt/schema`               | `>=3.0.0`   | да       | Типы Nuxt module (Nuxt 3 и 4).                     |
 | `nuxt`                       | `>=3.0.0`   | да       | Nuxt module.                                       |
 
 > **Nuxt Kit поставляет Nuxt.** При подключении `fishtvue/module` использует [Kit установленного Nuxt](../lib/module/nuxtKit.ts#L6). Приложение на Vue может установить FishtVue без Nuxt-зависимостей.
 
-> **Wave 2.1 — vue как peer, тяжёлые deps как optional peer.** `vue` переведён из `dependencies` в **required `peerDependencies` (`^3.5.0`)**: иначе npm мог поставить вторую копию Vue → ломались `provide/inject`, reactivity-контексты и plugin-дубли. Тяжёлые single-purpose deps (`v-calendar`, `@vueup/vue-quill`, `quill`, `gsap`) переведены в **optional `peerDependencies`** — они больше не тянутся ко ВСЕМ потребителям, а грузятся lazy теми компонентами, что их используют (`Calendar`/`TextEditor` — `defineAsyncComponent`/dynamic `import()` + CSS в `onMounted`; `Select` деградирует на мгновенную анимацию без `gsap`). **Поэтому при использовании `Calendar`/`TextEditor` установи соответствующий peer вручную:**
+> **Wave 2.1 — vue как peer, тяжёлые deps как optional peer.** `vue` переведён из `dependencies` в **required `peerDependencies`**: иначе npm мог поставить вторую копию Vue → ломались `provide/inject`, reactivity-контексты и plugin-дубли. Тяжёлые single-purpose deps (`v-calendar`, `@vueup/vue-quill`, `quill`, `gsap`) переведены в **optional `peerDependencies`** — они больше не тянутся ко ВСЕМ потребителям, а грузятся lazy теми компонентами, что их используют (`Calendar`/`TextEditor` — `defineAsyncComponent`/dynamic `import()` + CSS в `onMounted`; `Select` деградирует на мгновенную анимацию без `gsap`). **Поэтому при использовании `Calendar`/`TextEditor` установи соответствующий peer вручную:**
 >
 > ```bash
 > pnpm add v-calendar                  # для Calendar
-> pnpm add @vueup/vue-quill quill      # для TextEditor
+> pnpm add @vueup/vue-quill@^1.5.5 quill@2.0.2      # для TextEditor
 > pnpm add gsap                        # опционально — плавная анимация списка Select
 > ```
 >
@@ -309,7 +309,7 @@ export default defineNuxtConfig({
 
 ## 14. Compatibility & Stability
 
-- **Vue:** `^3.5.0` — **required `peerDependency`** (Wave 2.1; раньше была в `dependencies`). Приложение поставляет свою копию Vue; дубль runtime'а исключён.
+- **Vue:** `^3.5.42` — **required `peerDependency`** (Wave 2.1; раньше была в `dependencies`). Приложение поставляет свою копию Vue; дубль runtime'а исключён.
 - **Nuxt:** `>=3.0.0` (включая Nuxt 4). Модуль использует Kit из зависимостей Nuxt. `@nuxt/schema` остаётся optional peer `>=3.0.0` для типов.
 - **Node:** `>=18` (декларирован в `engines`, [lib/package.json](../lib/package.json)). Пакет **ESM-only** (`.mjs`) — для чистых CJS-проектов нужен bundler/ESM-loader. Публикуемый контракт (sideEffects, files-whitelist, sourcemaps) — см. §2.5.
 - **Браузеры:** evergreen (Chrome, Firefox, Safari, Edge — последние 2 версии). IE не поддерживается.
@@ -350,8 +350,8 @@ describe("Button after install", () => {
 | Auto-import не работает в Nuxt                             | `autoImport: false` или конфликт `prefix` с другим модулем.                                                           | Проверь `nuxt.config.ts#fishtvue.autoImport`.                                           |
 | Компонент рендерится без стилей                            | Не подключён `app.use(FishtVue, {})` (Vite) или `disableGlobalStyles: true` (Nuxt).                                   | Подключи плагин или сними флаг.                                                         |
 | Tailwind override не побеждает стили компонента            | Стили в `@layer fishtvue` имеют тот же приоритет, что и другие layers, но проигрывают стилям вне layers.              | См. §10.4 / [01-getting-started §10.4](./01-getting-started.md#104-css-layer-override). |
-| Конфликт версии `vue`                                      | `vue` теперь **required peer (`^3.5.0`)** — копию ставит приложение. Дубль runtime'а исключён, но при Vue < 3.5 — peer-warning.   | Используй Vue `^3.5`.                                                                   |
-| `Cannot find module 'v-calendar'` / `'@vueup/vue-quill'` при использовании Calendar/TextEditor | Они теперь **optional peers** — не ставятся автоматически. | `pnpm add v-calendar` (Calendar) / `pnpm add @vueup/vue-quill quill` (TextEditor). |
+| Конфликт версии `vue`                                      | `vue` теперь **required peer (`^3.5.42`)** — копию ставит приложение. Дубль runtime'а исключён, но при Vue < 3.5.42 — peer-warning.   | Используй Vue `^3.5.42`.                                                                   |
+| `Cannot find module 'v-calendar'` / `'@vueup/vue-quill'` при использовании Calendar/TextEditor | Они теперь **optional peers** — не ставятся автоматически. | `pnpm add v-calendar` (Calendar) / `pnpm add @vueup/vue-quill@^1.5.5 quill@2.0.2` (TextEditor). |
 | Список `Select` открывается без анимации                   | `gsap` — optional peer, не установлен. Анимация = progressive enhancement; функционально список работает.            | `pnpm add gsap` для плавного раскрытия.                                                 |
 | `@vueup/vue-quill` тянет CSS, который ломает styles в Vite | TextEditor импортирует CSS quill, который не layered.                                                                 | Импортируй TextEditor только там, где он нужен; либо оборачивай в свой layer.           |
 | Build падает с `gsap` warning                              | GSAP — ESM-only в новых версиях.                                                                                      | Убедись, что bundler поддерживает ESM (Vite ≥ 4).                                       |

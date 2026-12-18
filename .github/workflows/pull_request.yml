@@ -106,3 +106,29 @@ jobs:
         env:
           CONSUMER: ${{ matrix.consumer }}
         run: npm exec --yes --package pnpm@10.32.1 -- node scripts/check-package-consumer.mjs "$CONSUMER" "$RUNNER_TEMP/fishtvue.tgz"
+  nuxt-applications:
+    name: Build ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [docs, sandbox-nuxt]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ matrix.app }}/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: ${{ matrix.app }}/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build Nuxt application
+        env:
+          NUXT_TELEMETRY_DISABLED: '1'
+        run: pnpm build

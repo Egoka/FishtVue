@@ -52,7 +52,7 @@ lib/plugins/
 
 При вызове модуля [loadNuxtKit](../../lib/module/nuxtKit.ts#L6) резолвит `nuxt/package.json` от каталога приложения, затем находит `@nuxt/kit` относительно этого манифеста. Поэтому модуль получает версию Kit самого Nuxt даже при изоляции pnpm. При импорте `fishtvue/module` без запуска Nuxt Kit не загружается. История решений описана в [Issue 9 и Issue 11](../issues/nuxt-module.md).
 
-Bundle: `dist/module/index.mjs` (entry `fishtvue/module`, [rollup.config.js:523](../../lib/rollup.config.js#L523)), `dist/plugins/plugins.mjs`. До 1.0.2 `exports["./module"]` указывал на несуществующий `module/nuxt.mjs` — см. [issues/nuxt-module.md Issue 10](../issues/nuxt-module.md).
+Bundle: `dist/module/index.mjs` (entry `fishtvue/module`, [rollup.config.js:524](../../lib/rollup.config.js#L524)), `dist/plugins/plugins.mjs`. До 1.0.2 `exports["./module"]` указывал на несуществующий `module/nuxt.mjs` — см. [issues/nuxt-module.md Issue 10](../issues/nuxt-module.md).
 
 ## 3. How it works
 

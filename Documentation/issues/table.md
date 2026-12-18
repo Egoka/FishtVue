@@ -410,7 +410,7 @@ Cross-cutting. См. [button.md](./button.md).
 
 - **Категория:** K51 (source maps)
 - **Severity:** ~~high~~ → resolved
-- **Где:** [lib/rollup.config.js:371](../../lib/rollup.config.js#L371)
+- **Где:** [lib/rollup.config.js:372](../../lib/rollup.config.js#L372)
 
 > **Resolution (2026-06-07).** В [lib/package.json](../../lib/package.json) добавлен `files`-whitelist, включающий `**/*.map` — он пробрасывается в `dist/package.json` через `addPackageJson()` и применяется относительно `dist/` при публикации (`@semantic-release/npm` → `pkgRoot: "dist"`). Проверено `npm pack --dry-run` из `dist/`: **174 `.mjs` + 174 парных `.mjs.map`** (1:1), sourcemaps теперь гарантированно в tarball. Контракт зафиксирован тестом [lib/package.test.ts](../../lib/package.test.ts) (`files` обязан содержать `**/*.map`).
 
@@ -420,7 +420,7 @@ Cross-cutting. См. [button.md](./button.md).
 output: [{ format: "es", file: `${output}${isMinify ? ".min" : ""}.mjs`, sourcemap: true, exports }]
 ```
 
-Sourcemaps генерируются ✅. Но `addPackageJson()` ([rollup.config.js:608](../../lib/rollup.config.js#L608)) копирует только `package.json` — не указано `files` whitelist. Нужно проверить, что `.map` файлы публикуются на npm и что `files` field включает их.
+Sourcemaps генерируются ✅. Но `addPackageJson()` ([rollup.config.js:609](../../lib/rollup.config.js#L609)) копирует только `package.json` — не указано `files` whitelist. Нужно проверить, что `.map` файлы публикуются на npm и что `files` field включает их.
 
 ### Что нужно сделать
 
@@ -435,7 +435,7 @@ Sourcemaps генерируются ✅. Но `addPackageJson()` ([rollup.config
 
 - **Категория:** K52
 - **Severity:** ~~medium~~ → resolved
-- **Где:** [lib/rollup.config.js:532](../../lib/rollup.config.js#L532) (copyDependencies)
+- **Где:** [lib/rollup.config.js:533](../../lib/rollup.config.js#L533) (copyDependencies)
 
 > **Resolution (2026-06-07).** Двойная защита: (1) `files`-whitelist в [lib/package.json](../../lib/package.json) перечисляет только дистрибутивные паттерны (`**/*.mjs`, `**/*.map`, `**/*.d.ts`, `**/package.json`, README/LICENSE/CHANGELOG) — всё остальное в tarball не попадает; (2) `copyDependencies()` ([rollup.config.js](../../lib/rollup.config.js)) теперь пропускает любые `*.test.*` артефакты (`if (file.includes(".test.")) return`). Проверено `npm pack --dry-run`: **0** файлов `*.test.*`, **0** не-`.d.ts` `.ts`, **0** `.vue`, **0** sandbox/docs; tarball = 427 файлов / 2.14 MB.
 

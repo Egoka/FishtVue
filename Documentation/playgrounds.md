@@ -1,7 +1,7 @@
 ---
 title: Playgrounds (sandbox & sandbox-nuxt)
 summary: Назначение и workflow двух песочниц для экспериментов и regression-репро.
-updated: 2026-09-14
+updated: 2026-12-18
 ---
 
 # Playgrounds (sandbox & sandbox-nuxt)
@@ -27,7 +27,7 @@ updated: 2026-09-14
   - Тестирования модуля `fishtvue/module` и плагина `fishtvue/plugins/nuxt`.
   - Воспроизведения SSR/hydration-багов.
 
-Если нужно проверить behavior в Nuxt 3 (а не 4) — установи `nuxt: "^3.x"` в `sandbox-nuxt/package.json` локально и не коммить change.
+Проверка tarball на Nuxt 3 и 4 описана в [тестовых сценариях модуля](./architecture/nuxt-module.md#15-testing-recipes).
 
 ## 3. How to run
 
@@ -35,11 +35,13 @@ updated: 2026-09-14
 # Vite-песочница
 pnpm sandbox:dev
 
-# Nuxt 4 песочница
-pnpm --filter sandbox-nuxt dev
+# Nuxt 4 песочница на Node 24.15+
+cd sandbox-nuxt
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Обе песочницы импортируют `fishtvue` через workspace-link — изменения в `lib/` подхватываются hot-reload без отдельной сборки.
+`sandbox` подхватывает изменения в `lib/` через Vite alias. `sandbox-nuxt` и `docs` используют опубликованный FishtVue 1.x из собственных lockfile. PR workflow собирает оба Nuxt-приложения на Node 24 и pnpm, указанном в их `package.json`. Для сайта при установке выполняется разрешённый install-скрипт `better-sqlite3`. [PR workflow](../.github/workflows/pull_request.yml)
 
 ## 4. Workflow
 
@@ -54,7 +56,7 @@ pnpm --filter sandbox-nuxt dev
 - `sandbox-nuxt` использует Nuxt 4 — поведение auto-import и layers может отличаться от:
   - публичного сайта `docs/` (Nuxt 3),
   - Nuxt 3 проекта пользователя.
-- Версии `fishtvue` в песочницах могут отставать от `lib/` — это **допустимо** (workspace-link обычно подхватывает актуальную версию, но при ручной правке `package.json` песочницы возможны рассинхроны).
+- Публичные demo могут требовать обновления после изменения API FishtVue. Проверка Nuxt build подтверждает сборку и prerender маршрутов.
 - README'ы внутри песочниц минимальны — этот документ единственный источник истины об их назначении.
 
 ## 6. Known issues

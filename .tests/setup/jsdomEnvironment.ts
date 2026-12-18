@@ -1,5 +1,5 @@
 import { VirtualConsole } from "jsdom"
-import { builtinEnvironments, type Environment } from "vitest/environments"
+import { builtinEnvironments, type Environment } from "vitest/runtime"
 
 const jsdomEnvironment = builtinEnvironments.jsdom
 

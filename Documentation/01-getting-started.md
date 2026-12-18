@@ -253,7 +253,7 @@ fv?.getOptions("Button")?.mode
 
 ## 14. Compatibility & Stability
 
-- **Vue:** `^3.5.25` (см. [package.json](../package.json)).
+- **Vue:** `^3.5.42` (см. [манифест пакета](../lib/package.json)).
 - **TypeScript:** `5.9.3` для разработки. На стороне приложения — `5.x`.
 - **Node:** npm-манифест FishtVue объявляет `>=18`. Vue SSR проверяется в чистых установках на Node 18, 22 и 24.
 - **Nuxt:** модуль поддерживает Nuxt 3 и 4. Требования Node зависят от хоста. Версии smoke-проверок указаны в [матрице](./architecture/nuxt-module.md#14-compatibility--stability).

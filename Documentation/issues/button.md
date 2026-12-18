@@ -325,7 +325,7 @@ import FixWindow from "fishtvue/fixwindow/FixWindow.vue"
 }
 ```
 
-Нет `exports` map с условиями `import`/`require`/`types`/`default`. Нет `module` поля. CJS вариант собран в [lib/rollup.config.js:379–395](../../lib/rollup.config.js#L379-L395) через `get_CJS_ESM`, но **закомментирован** на [строке 414](../../lib/rollup.config.js#L414). Subpath imports `fishtvue/button` работают только через filesystem resolution.
+Нет `exports` map с условиями `import`/`require`/`types`/`default`. Нет `module` поля. CJS вариант собран в [lib/rollup.config.js:380–396](../../lib/rollup.config.js#L380-L396) через `get_CJS_ESM`, но **закомментирован** на [строке 415](../../lib/rollup.config.js#L415). Subpath imports `fishtvue/button` работают только через filesystem resolution.
 
 ### Почему это проблема
 
@@ -360,7 +360,7 @@ import FixWindow from "fishtvue/fixwindow/FixWindow.vue"
      "./plugins/nuxt": "./plugins/nuxt.mjs"
    }
    ```
-2. Раскомментировать `get_CJS_ESM()` в [rollup.config.js:414](../../lib/rollup.config.js#L414) или явно решить «ESM-only» и опубликовать через npm с `"type": "module"`.
+2. Раскомментировать `get_CJS_ESM()` в [rollup.config.js:415](../../lib/rollup.config.js#L415) или явно решить «ESM-only» и опубликовать через npm с `"type": "module"`.
 3. Если ESM-only — добавить engines `"engines": { "node": ">=18" }` и явно задокументировать в README.
 
 ### Acceptance criteria

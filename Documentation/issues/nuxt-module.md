@@ -220,7 +220,7 @@ Plugins.ts 6 lines, nuxt.ts 22 lines — coverage 0%. Server plugin критич
 
 - **Категория:** A4-5 (exports map)
 - **Severity:** ~~medium~~ — Nuxt обходил дефект, pure Node — нет
-- **Где:** [module/package.json](../../lib/module/package.json), [rollup.config.js:523](../../lib/rollup.config.js#L523), [buildRootExports](../../lib/rollup.config.js#L596-L604)
+- **Где:** [module/package.json](../../lib/module/package.json), [rollup.config.js:524](../../lib/rollup.config.js#L524), [buildRootExports](../../lib/rollup.config.js#L597-L605)
 
 ### Что найдено
 
