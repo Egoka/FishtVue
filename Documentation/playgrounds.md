@@ -62,6 +62,6 @@ Playwright запускает собственные серверы на пор�
 
 ## Known issues & limitations
 
-- В 1.0.2 известны расхождения hydration у Split в обоих режимах и у Select в local. Для строгого прогона используйте `FISHTVUE_STRICT_HYDRATION=1 pnpm test:e2e:all --grep 'Split|Select'`.
+- В 1.0.2 известны расхождения hydration у Split в npm и у Select в local. Для строгого прогона используйте `FISHTVUE_STRICT_HYDRATION=1 pnpm test:e2e:all --grep 'Split|Select'`.
 - Local проверяет живой код. Содержимое публикации проверяйте после `pnpm lib:build` командой `pnpm exec vitest run lib/package.test.ts --coverage.enabled=false`.
 - Песочницы предназначены для экспериментов. Источник соглашений библиотеки — [lib/](../lib/).

@@ -154,7 +154,7 @@ function selectListMismatch(messages) {
   )
 }
 
-function splitMismatch(messages) {
+function publishedSplitMismatch(messages) {
   const details = messages.filter((m) => m !== "Hydration completed but contains mismatches.")
   return (
     details.length > 0 &&
@@ -204,10 +204,11 @@ for (const [name, check] of Object.entries(scenarios))
     for (const url of configRequests) expect(url.includes("/lib/config/index.ts"), url).toBe(source === "local")
     if (
       app === "nuxt" &&
+      source === "npm" &&
       name === "Split" &&
       version === "1.0.2" &&
       !process.env.FISHTVUE_STRICT_HYDRATION &&
-      splitMismatch(hydration)
+      publishedSplitMismatch(hydration)
     ) {
       test.fail(true, "Известное расхождение hydration в " + name + " 1.0.2")
     }
