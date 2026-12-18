@@ -148,6 +148,7 @@
       "absolute block text-red-600 dark:text-red-400 text-sm truncate ml-1 data-[invalid=true]:visible invisible"
     )
   )
+  const classAction = InputLayout.setStyle("inline-flex cursor-pointer")
   const classIconBody = computed(() => InputLayout.setStyle("relative mr-2"))
   const classHelp = computed(() => cls("help", "relative mr-2"))
   const classIconContent = computed(() =>
@@ -373,7 +374,7 @@
       <div v-if="help?.length" data-input-layout-help :class="classHelp">
         <Icons
           type="QuestionMarkCircle"
-          stile-icon="solid"
+          variant="solid"
           class="text-surface-400 dark:text-surface-600 hover:text-yellow-500 motion-safe:transition cursor-help" />
         <FixWindow
           :mode="mode"
@@ -398,7 +399,7 @@
         <div v-if="isInvalid && messageInvalid" data-input-layout-invalid :class="classIconBody">
           <Icons
             type="ExclamationCircle"
-            stile-icon="solid"
+            variant="solid"
             class="text-red-500 dark:text-red-500 motion-safe:transition cursor-pointer" />
           <FixWindow
             :mode="mode"
@@ -433,12 +434,17 @@
           enter-from-class="opacity-0"
           enter-to-class="opacity-100">
           <div v-if="isClearable && (value?.length || value > 0)" data-input-layout-clear :class="classIconBody">
-            <Icons
-              type="XCircle"
-              stile-icon="solid"
-              class="text-surface-400 dark:text-surface-600 hover:text-red-600 hover:dark:text-red-500 motion-safe:transition-all motion-safe:duration-300 cursor-pointer"
-              @click.stop="emit('clear')" />
-            <FixWindow v-if="slots.default" mode="filled" :delay="1000" :padding-window="40">
+            <button
+              type="button"
+              :class="classAction"
+              :aria-label="InputLayout.t('clear') ?? 'Clear'"
+              @click.stop="emit('clear')">
+              <Icons
+                type="XCircle"
+                variant="solid"
+                class="text-surface-400 dark:text-surface-600 hover:text-red-600 hover:dark:text-red-500 motion-safe:transition-all motion-safe:duration-300" />
+            </button>
+            <FixWindow v-if="slots.default" mode="filled" :open-delay="1000" :padding-window="40">
               {{ InputLayout.t("clear") ?? "Clear" }}
             </FixWindow>
           </div>
@@ -446,22 +452,23 @@
       </template>
       <template v-else-if="value?.length">
         <div v-if="!isCopy" data-input-layout-copy :class="classIconBody">
-          <Icons
-            type="square-2-stack"
-            stile-icon="solid"
-            class="mr-2 text-surface-400 dark:text-surface-600 hover:text-surface-600 hover:dark:text-surface-400 motion-safe:transition"
-            @click.stop="copy" />
-          <FixWindow :mode="mode" :delay="1000" :padding-window="40">
+          <button type="button" :class="classAction" :aria-label="InputLayout.t('copy') ?? 'Copy'" @click.stop="copy">
+            <Icons
+              type="square-2-stack"
+              variant="solid"
+              class="mr-2 text-surface-400 dark:text-surface-600 hover:text-surface-600 hover:dark:text-surface-400 motion-safe:transition" />
+          </button>
+          <FixWindow :mode="mode" :open-delay="1000" :padding-window="40">
             {{ InputLayout.t("copy") ?? "Copy" }}
           </FixWindow>
         </div>
         <div v-else data-input-layout-copied :class="classIconBody">
           <Icons
             type="Check"
-            stile-icon="solid"
+            variant="solid"
             class="mr-2 text-emerald-400 dark:text-emerald-600"
-            :aria-label="InputLayout.t('inputLayout.copied') ?? 'Copied'" />
-          <FixWindow :mode="mode" :delay="0" :padding-window="40">
+            :label="InputLayout.t('inputLayout.copied') ?? 'Copied'" />
+          <FixWindow :mode="mode" :open-delay="0" :padding-window="40">
             {{ InputLayout.t("inputLayout.copied") ?? "Copied" }}
           </FixWindow>
         </div>

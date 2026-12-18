@@ -92,6 +92,9 @@ export declare type LabelProps = {
    * @type {boolean | undefined}
    */
   animated?: boolean
+
+  /** ID самого label для ссылок через aria-labelledby. */
+  id?: string
 }
 
 /**
