@@ -1,5 +1,8 @@
 <script setup lang="ts">
+  import { useI18n } from "vue-i18n"
   import { groupsMenuMini } from "~/components/demo/menu/dataForExamples"
+
+  const { t } = useI18n()
 
   const user = ref({
     name: "Emma Wilson",
@@ -8,7 +11,7 @@
 </script>
 
 <template>
-  <Menu :groups="groupsMenuMini()">
+  <Menu :groups="groupsMenuMini(t)">
     <template #title>
       <div class="flex items-center gap-3 p-2">
         <div class="relative">

@@ -6,7 +6,7 @@
 </script>
 
 <template>
-  <Menu :groups="groupsMenuMini()">
+  <Menu :groups="groupsMenuMini(t)">
     <template #footer>
       <div class="p-2 text-center">{{ t("title.footerContent") }}</div>
     </template>

@@ -39,7 +39,7 @@ const classes = reactive({
   <Separator class="w-full"></Separator>
   <Menu
       :title="t('title.myAccount')"
-      :groups="groupHorizontal()"
+      :groups="groupHorizontal(t)"
       :separator="{gradient:[10,50], icon: 'gala:add'}"
       :styles="{
         width: '200px',

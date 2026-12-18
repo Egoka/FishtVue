@@ -39,7 +39,7 @@ const styles = reactive<MenuStyles>({})
   </div>
   <Menu
       :title="t('title.myAccount')"
-      :groups="groupHorizontal()"
+      :groups="groupHorizontal(t)"
       :separator="{gradient:[10,50], icon: 'gala:add'}"
       :styles="{
         width: styles.width,

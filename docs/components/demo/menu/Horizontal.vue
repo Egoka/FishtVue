@@ -34,7 +34,7 @@
     <div class="col-span-full my-5">
       <Menu
         :title="t('title.myAccount')"
-        :groups="groupsMenuMini()"
+        :groups="groupsMenuMini(t)"
         :separator="{ gradient: [10, 50] }"
         horizontal
         class="max-w-xl"
@@ -43,7 +43,7 @@
     <div class="col-span-full my-5">
       <Menu
         :title="t('title.myAccount')"
-        :groups="groupHorizontal()"
+        :groups="groupHorizontal(t)"
         :separator="{ gradient: [10, 50] }"
         horizontal
         class="max-w-xl"
@@ -52,7 +52,7 @@
     <div class="col-span-full my-5">
       <Menu
         :title="t('title.myAccount')"
-        :groups="groupHorizontal()"
+        :groups="groupHorizontal(t)"
         :separator="{ gradient: [10, 50] }"
         horizontal
         only-icons
@@ -62,7 +62,7 @@
     <div class="col-span-full my-5">
       <Menu
         :separator="{ gradient: [20, 20] }"
-        :groups="groupsMenu()"
+        :groups="groupsMenu(t)"
         horizontal
         class="max-w-xl"
         @on-click="(_, item) => open(item.title)" />
