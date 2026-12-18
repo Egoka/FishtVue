@@ -1,6 +1,6 @@
 ---
 title: Issues — Select
-summary: 14/14 issues закрыты (2026-05-11 wave + 2026-06-13 — Issue 3 compound API, Issue 9 RTL, Issue 4 inherited SSR/exports; 2026-07-02 — Issue 12 ms-[undefinedpx] guard; 2026-07-04 — B10 миграция на semantic-токен `surface`; 2026-09-06 — Issue 7 виртуализация списка опций). Открытых позиций нет. Wave 4.3 keyboard (Home/End/typeahead) ✅ 2026-06-20.
+summary: Все issues закрыты (2026-05-11 wave + 2026-06-13 — Issue 3 compound API, Issue 9 RTL, Issue 4 inherited SSR/exports; 2026-07-02 — Issue 12 ms-[undefinedpx] guard; 2026-07-04 — B10 миграция на semantic-токен `surface`; 2026-09-06 — Issue 7 виртуализация списка опций, 2026-12-18 — Issue 13 hydration списка). Открытых позиций нет. Wave 4.3 keyboard (Home/End/typeahead) ✅ 2026-06-20.
 updated: 2026-12-18
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/select/
@@ -18,9 +18,9 @@ related-doc: ../components/select.md
 | medium   | 0            | —                                                                   |
 | low      | 0            | ~~B10 (colors → semantic tokens, deferred)~~ ✅ resolved 2026-07-04 |
 
-> ✅ **Открытых позиций нет** (2026-09-06). Последним закрылся Issue 7: виртуализация списка опций реализована на собственном `useVirtualScroll` — том же ядре, что и у [VirtualScroller](../components/virtualscroller.md). Файл остаётся в `active/` как трекер cross-cutting волн.
+> ✅ **Открытых позиций нет** (2026-12-18). Исправление hydration списка описано в Issue 13.
 
-> **Wave 4.3 keyboard (✅ 2026-06-20):** в [keydownSelect](../../lib/select/Select.vue#L586) добавлены **Home/End** (`focusItemAt`) и **first-char typeahead** для `noQuery`-listbox (`typeaheadFocus`, APG-циклирование). Это roadmap-only пункт ([issues/README.md Wave 4.3](./README.md)) без numbered issue — **матрица severity не меняется**. См. [components/select.md §12](../components/select.md).
+> **Wave 4.3 keyboard (✅ 2026-06-20):** в [keydownSelect](../../lib/select/Select.vue#L718) добавлены **Home/End** (`focusItemAt`) и **first-char typeahead** для `noQuery`-listbox (`typeaheadFocus`, APG-циклирование). Это roadmap-only пункт ([issues/README.md Wave 4.3](./README.md)) без numbered issue — **матрица severity не меняется**. См. [components/select.md §12](../components/select.md).
 
 ## ~~Issue 1: CRITICAL — XSS через `v-html` в `marker` и `noData`~~ ✅ resolved 2026-05-11
 
@@ -69,7 +69,7 @@ related-doc: ../components/select.md
 
 **Опция A — slot вместо v-html (рекомендуется):**
 
-1. В [Select.vue:553](../../lib/select/Select.vue#L553) заменить `v-html="item?.marker"` на:
+1. В [Select.vue:1034](../../lib/select/Select.vue#L1034) заменить `v-html="item?.marker"` на:
    ```vue
    <slot name="marker" :item="item" :query="query" :class="classItemSelectValue">
      <span :class="classItemSelectValue">{{ item.marker || item[valueSelect] }}</span>
@@ -153,7 +153,7 @@ watch(isOpenList, (value) => {
 
 ### Что нужно сделать
 
-1. В [Select.vue:276](../../lib/select/Select.vue#L276) сохранить observer в ref:
+1. В [Select.vue:520](../../lib/select/Select.vue#L520) сохранить observer в ref:
    ```ts
    const resizeObserver = ref<ResizeObserver>()
    onMounted(() => {
@@ -431,15 +431,15 @@ Custom rendering каждого option возможен только через 
 
 **Что сделано в Select (2026-07-04):** все структурные `gray-*`/`stone-*` классы в [Select.vue](../../lib/select/Select.vue) переименованы в family `surface-*` с **той же числовой тональностью** (не value change, а family rename):
 
-- Border дропдауна: `border-gray-300 dark:border-gray-600` (outlined) / `border-gray-300 dark:border-gray-700` (underlined) → `border-surface-300 dark:border-surface-600` / `border-surface-300 dark:border-surface-700` — [Select.vue:329, 331](../../lib/select/Select.vue#L329).
-- Background дропдауна: `bg-stone-50 dark:bg-stone-950` (underlined) / `bg-stone-100 dark:bg-stone-900` (filled) → `bg-surface-50 dark:bg-surface-950` / `bg-surface-100 dark:bg-surface-900` — [Select.vue:331, 333](../../lib/select/Select.vue#L331).
-- No-data текст (`classDataListNoData`/`classNoData`): `text-gray-500` → `text-surface-500` — [Select.vue:344-345](../../lib/select/Select.vue#L344-L345).
-- Gradient-overlay (`classGradientSelectList`): `from-stone-50 dark:from-stone-950 via-stone-50 dark:via-stone-950` / `from-stone-100 dark:from-stone-900 via-stone-100 dark:via-stone-900` → `from-surface-*`/`via-surface-*` эквиваленты — [Select.vue:350-351](../../lib/select/Select.vue#L350-L351).
-- Текст опции (`classLiItem`): `text-gray-900 dark:text-gray-100` → `text-surface-900 dark:text-surface-100` — [Select.vue:369](../../lib/select/Select.vue#L369).
-- Sublabel опции (`classItemSelectValue`): `text-gray-600 dark:text-gray-300` → `text-surface-600 dark:text-surface-300` — [Select.vue:380](../../lib/select/Select.vue#L380).
-- Group-header (`classGroupHeader`, Issue 3): `text-gray-500` → `text-surface-500` — [Select.vue:385](../../lib/select/Select.vue#L385).
-- Search-input ring (`class-body` на вложенный `Input`): `ring-stone-200` (outlined/underlined) / `ring-stone-100` (filled) → `ring-surface-200`/`ring-surface-100` — [Select.vue:835-837](../../lib/select/Select.vue#L835-L837). **Не тронуто:** `dark:ring-black` (outlined) — литеральный специальный цвет `black`, не тон `stone`, вне скоупа этой миграции.
-- Search-иконка: `text-gray-400 dark:text-gray-600` → `text-surface-400 dark:text-surface-600` — [Select.vue:842](../../lib/select/Select.vue#L842).
+- Border дропдауна: `border-gray-300 dark:border-gray-600` (outlined) / `border-gray-300 dark:border-gray-700` (underlined) → `border-surface-300 dark:border-surface-600` / `border-surface-300 dark:border-surface-700` — [Select.vue:378, 380](../../lib/select/Select.vue#L378).
+- Background дропдауна: `bg-stone-50 dark:bg-stone-950` (underlined) / `bg-stone-100 dark:bg-stone-900` (filled) → `bg-surface-50 dark:bg-surface-950` / `bg-surface-100 dark:bg-surface-900` — [Select.vue:380, 381](../../lib/select/Select.vue#L380).
+- No-data текст (`classDataListNoData`/`classNoData`): `text-gray-500` → `text-surface-500` — [Select.vue:390-391](../../lib/select/Select.vue#L390-L391).
+- Gradient-overlay (`classGradientSelectList`): `from-stone-50 dark:from-stone-950 via-stone-50 dark:via-stone-950` / `from-stone-100 dark:from-stone-900 via-stone-100 dark:via-stone-900` → `from-surface-*`/`via-surface-*` эквиваленты — [Select.vue:396-397](../../lib/select/Select.vue#L396-L397).
+- Текст опции (`classLiItem`): `text-gray-900 dark:text-gray-100` → `text-surface-900 dark:text-surface-100` — [Select.vue:416](../../lib/select/Select.vue#L416).
+- Sublabel опции (`classItemSelectValue`): `text-gray-600 dark:text-gray-300` → `text-surface-600 dark:text-surface-300` — [Select.vue:427](../../lib/select/Select.vue#L427).
+- Group-header (`classGroupHeader`, Issue 3): `text-gray-500` → `text-surface-500` — [Select.vue:432](../../lib/select/Select.vue#L432).
+- Search-input ring (`class-body` на вложенный `Input`): `ring-stone-200` (outlined/underlined) / `ring-stone-100` (filled) → `ring-surface-200`/`ring-surface-100` — [Select.vue:974-976](../../lib/select/Select.vue#L974-L976). **Не тронуто:** `dark:ring-black` (outlined) — литеральный специальный цвет `black`, не тон `stone`, вне скоупа этой миграции.
+- Search-иконка: `text-gray-400 dark:text-gray-600` → `text-surface-400 dark:text-surface-600` — [Select.vue:981](../../lib/select/Select.vue#L981).
 
 **Не тронуто намеренно (литеральные специальные цвета, не часть B10):** `bg-white dark:bg-black` (outlined mode background), `from-white dark:from-black via-white dark:via-black` (outlined gradient), `ring-black/5` (dropdown shadow-ring), `dark:ring-black` (search-ring в outlined mode).
 
@@ -451,7 +451,7 @@ Custom rendering каждого option возможен только через 
 
 - **Категория:** correctness (styling)
 - **Severity:** ~~medium~~ → resolved
-- **Где (was):** [Select.vue:811](../../lib/select/Select.vue#L811)
+- **Где (was):** [Select.vue:950](../../lib/select/Select.vue#L950)
 
 ### Что найдено
 
@@ -460,6 +460,14 @@ Custom rendering каждого option возможен только через 
 ### Что сделано
 
 Guard по образцу [InputLayout.vue:131](../../lib/inputlayout/InputLayout.vue#L131): `layout?.beforeWidth != null ? ... : ""` — `undefined`/`null` отсекаются, `0` сохраняет `ms-[0px]` (контракт RTL-теста Issue 9). Regression-тест — [Select.test.ts](../../lib/select/Select.test.ts) («не рендерит ms-[undefinedpx] до готовности layout.beforeWidth»).
+
+## ~~Issue 13: C15 — hydration списка опций в Nuxt~~ ✅ resolved 2026-12-18
+
+При SSR из исходного SFC компилятор Vue обрабатывал тег `<TransitionGroup>` отдельно. Внутри `ul` оставались комментарии от `v-if` и границы фрагментов вложенного `v-for`. На клиенте `TransitionGroup` разворачивал фрагменты и отбрасывал комментарии. При одинаковых данных Vue ожидал `li` на месте служебного узла.
+
+[Импорт под именем SelectListTransition](../../lib/select/Select.vue#L6-L8) заставляет SSR использовать Vue-компонент с той же обработкой дочерних узлов, что и на клиенте. [Список](../../lib/select/Select.vue#L984-L1061) сохраняет SSR, анимацию и виртуализацию.
+
+[Nuxt E2E](../../e2e/components.spec.mjs#L187-L198) проверяет HTML групп, опций из `options` и slot `#empty` в ответе сервера. После hydration [сценарий Select](../../e2e/components.spec.mjs#L78-L86) проверяет выбор опций и обновление `v-model`. Любое сообщение о hydration mismatch в local приводит к падению теста.
 
 ## Cross-cutting: Configuration support
 

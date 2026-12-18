@@ -200,7 +200,7 @@ export default defineNuxtConfig({
 })
 ```
 
-Передача всего, кроме module-only-полей (`global`, `mode`, `prefix`, `autoImport`, `disableGlobalStyles`), пробрасывается в `app.use(FishtVue, …)` через generated plugin ([module/nuxt.ts:74](../lib/module/nuxt.ts#L74)).
+Передача всего, кроме module-only-полей (`global`, `mode`, `prefix`, `autoImport`, `disableGlobalStyles`), пробрасывается в `app.use(FishtVue, …)` через generated plugin ([module/runtime.ts:75](../lib/module/runtime.ts#L75)).
 
 ### 9.3 Точечный импорт без auto-import (Nuxt)
 
@@ -370,7 +370,7 @@ describe("Button after install", () => {
 
 На момент ревизии (2026-05-09) комментариев `TODO/FIXME/HACK/XXX` в [module/nuxt.ts](../lib/module/nuxt.ts) и [plugins/Plugins.ts](../lib/plugins/Plugins.ts) не зафиксировано.
 
-### Incomplete or stubbed behavior
+### Проверка установки
 
 - Опции и auto-import проверяются в минимальных приложениях. Layered-проекты стоит отдельно проверять с настройками их хоста.
 
@@ -381,7 +381,7 @@ describe("Button after install", () => {
 ### API inconsistencies
 
 - `FishtVueOptions` (Nuxt) расширяет `FishtVueConfiguration`, но поле `componentsStyle` не используется на уровне модуля — оно прокидывается в плагин и читается уже компонентами.
-- `MODULE_OPTIONS` ([module/nuxt.ts:86](../lib/module/nuxt.ts#L86)) перечисляет поля для отсечения от plugin-конфига: `["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]`. Если в `ModuleOptions` ([module/index.d.ts:8–36](../lib/module/index.d.ts#L8-L36)) появятся новые поля — список нужно обновить вручную. Само отсечение покрыто тестом ([module/nuxt.test.ts](../lib/module/nuxt.test.ts)), синхронность списка с типом — нет.
+- `MODULE_OPTIONS` ([module/runtime.ts:89](../lib/module/runtime.ts#L89)) перечисляет поля для отсечения от plugin-конфига: `["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]`. Если в `ModuleOptions` ([module/index.d.ts:8–36](../lib/module/index.d.ts#L8-L36)) появятся новые поля — список нужно обновить вручную. Само отсечение покрыто тестом ([module/nuxt.test.ts](../lib/module/nuxt.test.ts)), синхронность списка с типом — нет.
 
 ### Behavioral caveats
 

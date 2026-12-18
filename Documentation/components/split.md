@@ -1,7 +1,7 @@
 ---
 title: Split
 summary: Resizable панели с persistence через localStorage, horizontal/vertical, Pointer Events (mouse+touch+pen), keyboard resize и ARIA separator.
-updated: 2026-09-14
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -12,7 +12,7 @@ since: 0.2.11
 
 `Split` — resizable панели с разделителями (separator). Поддерживает horizontal/vertical направление, persistence размеров через `autoSaveName` (localStorage), `min`/`max`/`disabled`/`hidden` per-panel, единицы `percentages` или `pixels`. Resize — через Pointer Events (mouse + touch + pen) либо с клавиатуры на focused separator. Динамические slots по `panel.name`.
 
-Stability: `stable` — 63 кейса, coverage `Split.vue` 85.1% statements / 72.3% branch.
+Stability: `stable` — 69 кейсов, coverage `Split.vue` 86.4% statements / 73.5% branch.
 
 Source: [Source](../../lib/split/Split.vue), [Split.d.ts](../../lib/split/Split.d.ts), [Split.test.ts](../../lib/split/Split.test.ts).
 
@@ -22,7 +22,7 @@ Source: [Source](../../lib/split/Split.vue), [Split.d.ts](../../lib/split/Split.
 lib/split/
 ├── Split.vue
 ├── Split.d.ts          # 294 строки
-├── Split.test.ts       # 63 кейса
+├── Split.test.ts       # 69 кейсов
 └── package.json        # "sideEffects": false
 ```
 
@@ -30,15 +30,17 @@ lib/split/
 
 ## 3. How it works
 
-- **Lifecycle:** `Component.__hooks()` сам регистрирует `onServerPrefetch + vueOnMounted → initStyle()` — в SFC нет ручного `Split.initStyle()`. `onMounted` инициализирует `ResizeObserver` для отслеживания смены размеров контейнера и восстанавливает сохранённые размеры ([Split.vue:167-176](../../lib/split/Split.vue#L167-L176)).
+- **Lifecycle:** `Component.__hooks()` сам регистрирует `onServerPrefetch + vueOnMounted → initStyle()` — в SFC нет ручного `Split.initStyle()`. Initial sizes считаются в setup — одинаково на сервере и на клиенте ([Split.vue:175](../../lib/split/Split.vue#L175)). `onMounted` восстанавливает сохранённые размеры, досчитывает pixel-размеры по ширине контейнера и инициализирует `ResizeObserver` для отслеживания смены размеров контейнера ([Split.vue:176-185](../../lib/split/Split.vue#L176-L185)).
 - **Поток данных:** `panels` (массив с `name`/`size`/`minSize`/`maxSize`) → reactive `sizePanels` map → CSS `flex-basis` или абсолютные размеры → emits.
-- **Resize:** Pointer Events (`pointerdown/move/up/cancel` + `setPointerCapture`) покрывают mouse + touch + pen; либо стрелки на focused separator (см. §12). Завершение drag (`stopResizePanel`) подстраховано window-листенерами `pointerup`/`pointercancel`, которые ставятся на `startResizePanel` и снимаются на stop/unmount — поэтому отпускание указателя **вне** компонента (или viewport) корректно гасит overlay, а не оставляет курсор-resize залипшим ([startResizePanel/stopResizePanel — Split.vue:632-665](../../lib/split/Split.vue#L632-L665)).
-- **Persistence:** при `autoSaveName: "myKey"` размеры пишутся в `localStorage["fv-split-{key}"]` по окончании resize (pointer и keyboard) и восстанавливаются на mount. Чтение/запись guarded через `isClient()` ([restoreSizes/persistSizes — Split.vue:420-449](../../lib/split/Split.vue#L420-L449)). При повреждённых данных значения игнорируются (остаются initial sizes).
+- **Resize:** Pointer Events (`pointerdown/move/up/cancel` + `setPointerCapture`) покрывают mouse + touch + pen; либо стрелки на focused separator (см. §12). Завершение drag (`stopResizePanel`) подстраховано window-листенерами `pointerup`/`pointercancel`, которые ставятся на `startResizePanel` и снимаются на stop/unmount — поэтому отпускание указателя **вне** компонента (или viewport) корректно гасит overlay, а не оставляет курсор-resize залипшим ([startResizePanel/stopResizePanel — Split.vue:649-682](../../lib/split/Split.vue#L649-L682)).
+- **Persistence:** при `autoSaveName: "myKey"` размеры пишутся в `localStorage["fv-split-{key}"]` по окончании resize (pointer и keyboard) и восстанавливаются на mount. Чтение/запись guarded через `isClient()` ([restoreSizes/persistSizes — Split.vue:437-464](../../lib/split/Split.vue#L437-L464)). При повреждённых данных значения игнорируются (остаются initial sizes).
 - **Классы:** карта `classes` резолвится через `Split.resolveClasses<SplitClassKey>(props)` ([Split.vue:74](../../lib/split/Split.vue#L74)). Порядок склейки фиксирован helper'ом — `база → options.classes[k] → props.classes[k] → (root) options.class → props.class`; у панели самый частный сегмент — `Panel.class`, он идёт после `classes.panel`. Все ключи **element**-вида (аддитивные, конфликт решает twMerge); aspect-ключей у Split нет.
-- **Стили:** через `setStyle`. Курсор во время drag задаётся overlay-элементом `<div data-split-drag-overlay class="fixed inset-0">` ([Split.vue:104-106](../../lib/split/Split.vue#L104-L106), [Split.vue:762](../../lib/split/Split.vue#L762)) — `document.body.classList` **не** мутируется (несколько Split на странице не конфликтуют).
+- **Стили:** через `setStyle`. Курсор во время drag задаётся overlay-элементом `<div data-split-drag-overlay class="fixed inset-0">` ([Split.vue:104-106](../../lib/split/Split.vue#L104-L106), [Split.vue:779](../../lib/split/Split.vue#L779)) — `document.body.classList` **не** мутируется (несколько Split на странице не конфликтуют).
 - **Конфиг:** `componentsOptions.Split` — см. §10.
 - **Локализация:** не использует.
-- **SSR:** `isClient()` guard перед DOM-доступом, `ResizeObserver` и persistence. На сервере панели рендерятся с initial sizes; observer не подключается, localStorage не читается.
+- **SSR:** `isClient()` guard перед DOM-доступом, `ResizeObserver` и persistence. На сервере панели рендерятся с initial sizes; observer не подключается, localStorage не читается. Initial sizes зависят только от props и считаются в setup на обеих сторонах, поэтому первый client render при hydration совпадает с серверной разметкой ([updatePanels — Split.vue:212-220](../../lib/split/Split.vue#L212-L220), [panelFlex — Split.vue:114-118](../../lib/split/Split.vue#L114-L118)):
+  - `units: "percentages"` — `panel.size`, иначе поровну от остатка до 100 (`flex: {size} 1 0px`);
+  - `units: "pixels"` — ширины контейнера до mount нет ни на сервере, ни на клиенте: панели с явным `size` получают `flex: 0 1 {size}px`, панели без `size` делят остаток через `flex: 1 1 0px`. Реальные px считаются в `onMounted`.
 - **Animation:** `motion-safe:transition-all` на корневом контейнере — анимация отключается при `prefers-reduced-motion: reduce`.
 
 ## 4. Quick Start
@@ -231,11 +233,11 @@ Root класс — `fv fishtvue-split`. Селекторы внутренних
 
 ### A11y
 
-- Resize handle — `<div role="separator" tabindex="0">` с `aria-orientation` (= `orientation`), `aria-valuenow`/`aria-valuemin`/`aria-valuemax` (по размеру и `min`/`max` панели) и `aria-controls`, ссылающимся на `id` управляемой панели ([Split.vue:704-720](../../lib/split/Split.vue#L704-L720)). Disabled-разделитель помечается `aria-disabled="true"`.
-- Keyboard для resize на focused separator ([onSeparatorKeydown — Split.vue:475](../../lib/split/Split.vue#L475)): `ArrowRight`/`ArrowLeft` (horizontal) либо `ArrowDown`/`ArrowUp` (vertical) — шаг 10 (с `Shift` — 50); `Home`/`End` — к минимуму/максимуму. В RTL (`dir="rtl"`) стрелки horizontal инвертируются (`ArrowLeft` растит ведущую панель). Размер переносится между смежными панелями с учётом `min`/`max`.
+- Resize handle — `<div role="separator" tabindex="0">` с `aria-orientation` (= `orientation`), `aria-valuenow`/`aria-valuemin`/`aria-valuemax` (по размеру и `min`/`max` панели) и `aria-controls`, ссылающимся на `id` управляемой панели ([Split.vue:721-737](../../lib/split/Split.vue#L721-L737)). Disabled-разделитель помечается `aria-disabled="true"`.
+- Keyboard для resize на focused separator ([onSeparatorKeydown — Split.vue:492](../../lib/split/Split.vue#L492)): `ArrowRight`/`ArrowLeft` (horizontal) либо `ArrowDown`/`ArrowUp` (vertical) — шаг 10 (с `Shift` — 50); `Home`/`End` — к минимуму/максимуму. В RTL (`dir="rtl"`) стрелки horizontal инвертируются (`ArrowLeft` растит ведущую панель). Размер переносится между смежными панелями с учётом `min`/`max`.
 - Resize доступен с touch/pen — через Pointer Events (`touch-none` на разделителе предотвращает scroll-конфликт).
 - `prefers-reduced-motion`: transition корня обёрнут в `motion-safe:` ([Split.vue:100](../../lib/split/Split.vue#L100)) — при `reduce` анимации отключаются (WCAG 2.3.3).
-- **RTL:** для horizontal orientation resize работает в обе стороны — `isRtlHorizontal()` ([Split.vue:408](../../lib/split/Split.vue#L408)) детектит `getComputedStyle(...).direction === "rtl"` и зеркалит pointer-математику и стрелки. Физических `left/right` CSS-offset'ов у Split нет, поэтому логические-классы не требуются.
+- **RTL:** для horizontal orientation resize работает в обе стороны — `isRtlHorizontal()` ([Split.vue:425](../../lib/split/Split.vue#L425)) детектит `getComputedStyle(...).direction === "rtl"` и зеркалит pointer-математику и стрелки. Физических `left/right` CSS-offset'ов у Split нет, поэтому логические-классы не требуются.
 - **forced-colors (high-contrast):** разделитель несёт `forced-colors:outline` ([Split.vue:81](../../lib/split/Split.vue#L81)) — остаётся видимым в Windows high-contrast, где `bg-*` сбрасывается. Структурная divider-линия использует semantic-токен `bg-surface-200 dark:bg-surface-800` (не hardcode `gray-*`, см. [issues/split.md Issue 10](../issues/split.md)).
 
 ### Security
@@ -291,7 +293,7 @@ describe("Split", () => {
 })
 ```
 
-Реальные тесты — [Split.test.ts](../../lib/split/Split.test.ts) (63 кейса).
+Реальные тесты — [Split.test.ts](../../lib/split/Split.test.ts) (69 кейсов). SSR → hydration проверяется в describe «SSR hydration»: `renderToString` при заглушенном `window` (иначе `isClient()` в jsdom вернёт `true` и сервер пойдёт по клиентской ветке) → `createSSRApp().mount()` на готовой разметке → ни одного warn'а с `Hydration` в `app.config.warnHandler`.
 
 ## 16. Troubleshooting / FAQ
 
@@ -303,6 +305,7 @@ describe("Split", () => {
 | Курсор-resize залип после drag | Указатель отпущен вне компонента — раньше `stopResizePanel` ждал `@pointerup` только на separator. | Исправлено: drag завершается window-листенерами `pointerup`/`pointercancel` (ставятся на start, снимаются на stop/unmount). |
 | Sum sizes ≠ 100% (percentages) | Округление + min/max constraints. | Перенормируй на стороне consumer через `updated-panels` event. |
 | Touch resize не работает | Перехвачен браузерным scroll. | Resize идёт через Pointer Events; `touch-none` на разделителе уже отключает scroll-жест. |
+| `Hydration style mismatch … flex: 100 1 0px / flex: 0 1 0px` (Nuxt, воспроизводится в 1.0.1 и 1.0.2) | Сервер считал sizes в setup, клиент — только в `onMounted`. | В исходниках исправлено ([issues/split.md Issue 12](../issues/split.md)). Sizes считаются в setup на обеих сторонах. Обёртка `<ClientOnly>` больше не нужна. |
 
 ## 17. Related
 
@@ -317,7 +320,7 @@ describe("Split", () => {
 
 ### Incomplete or stubbed behavior
 
-- Coverage 85.1% statements / 72.3% branch (2026-09-14, 63 кейса). Часть ветвей геометрии resize (`resizePanel` math) проверяется через mock'и `getBoundingClientRect`/`ResizeObserver` — реальный pixel-perfect resize валидируется только в браузере.
+- Coverage 86.4% statements / 73.5% branch (2026-12-18, 69 кейсов). Часть ветвей геометрии resize (`resizePanel` math) проверяется через mock'и `getBoundingClientRect`/`ResizeObserver` — реальный pixel-perfect resize валидируется только в браузере.
 
 ### Skipped tests
 
@@ -332,7 +335,8 @@ describe("Split", () => {
 
 ### Behavioral caveats
 
-- Persistence isClient-guarded: на SSR localStorage не читается/не пишется (no-op), размеры восстанавливаются после hydration в `onMounted`.
+- Persistence isClient-guarded: на SSR localStorage не читается/не пишется (no-op), размеры восстанавливаются после hydration в `onMounted`. Сервер рендерит `panel.size`/default, поэтому при сохранённом layout после hydration панели один раз перескакивают на сохранённые размеры (без hydration mismatch — это обычный post-mount update).
+- `units: "pixels"` + SSR: до mount панели без явного `size` растягиваются через `flex: 1 1 0px` и не имеют числового размера — slot-prop `size` и `data-size` у них `undefined`, `aria-valuenow` = `0`. Реальные px (и `flex: 0 1 {px}`) появляются в `onMounted`; `min`/`max` к этому fallback не применяются.
 - Сохранённые размеры трактуются в тех же `units`, что были при сохранении; смена `units` между сессиями (percentages ↔ pixels) даст неверные значения — сбрось ключ при смене единиц.
 - `ResizeObserver` отключается в `onUnmounted` (`unobserve` + `disconnect`).
 - При `units: "percentages"` сумма sizes должна быть 100; иначе layout «прыгает».

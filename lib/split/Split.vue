@@ -109,6 +109,14 @@
   const classPanelBody = (panel: Panel) =>
     Split.setStyle(["overflow-hidden w-full relative"], { consumer: [raw("panel"), panel.class] })
 
+  // pixels-панель без размера (SSR / до mount) заполняет остаток через flex-grow — одинаково на сервере
+  // и в первом client render; после mount получает `flex: 0 1 {px}`
+  const panelFlex = (panel: Panel) => {
+    const size = sizePanels[panel.name]
+    if (units.value === "pixels") return size === undefined ? "flex: 1 1 0px" : `flex: 0 1 ${size}px`
+    return `flex: ${size ?? 0} 1 0px`
+  }
+
   const classSeparator = (panel: Panel) =>
     cls("separator", separatorBase, isClient() ? getStyleCursor(cursorPanels[panel.name]) : "", "group")
 
@@ -161,9 +169,10 @@
   })
   // ---MOUNT-UNMOUNT-----------------------
   // initStyle() регистрируется автоматически в Component.__hooks() (dev-patterns §2) — не дублируем здесь
-  // на сервере считаем initial sizes сразу; на клиенте — в onMounted, когда resizableGroup забинжен
-  // (для units="pixels" getDefaultSize требует offsetWidth контейнера — в setup он ещё 0)
-  if (!isClient()) updatePanels()
+  // initial sizes считаем в setup одинаково на сервере и на клиенте — иначе первый client render при hydration
+  // расходится с SSR-разметкой (hydration style mismatch). percentages зависят только от props; для pixels
+  // ширины контейнера ещё нет — берутся только явные panel.size (см. updatePanels), реальные px — в onMounted
+  updatePanels()
   onMounted(() => {
     if (!isClient()) return
     setCursorPanels(panels.value)
@@ -201,6 +210,14 @@
 
   // ---METHODS-----------------------------
   function updatePanels() {
+    if (units.value === "pixels" && !resizableGroup.value) {
+      // SSR / setup до mount: без контейнера getDefaultSize дал бы 0 или отрицательный размер. Панели без size
+      // остаются без размера и делят остаток через flex-grow (см. panelFlex) — до onMounted
+      panels.value.forEach((panel) => {
+        if (sizePanels[panel.name] === undefined && panel.size != null) sizePanels[panel.name] = panel.size
+      })
+      return
+    }
     if (units.value === "pixels" && resizableGroup.value) {
       // Get current container size
       const currentContainerSize =
@@ -698,7 +715,7 @@
         :class="classPanelBody(panel)"
         :data-name="panel.name"
         :data-size="sizePanels[panel.name]"
-        :style="`flex: ${units === 'percentages' ? (sizePanels?.[panel.name] ?? '0') : '0'} 1 ${units === 'pixels' ? sizePanels[panel.name] + 'px' : '0px'}`">
+        :style="panelFlex(panel)">
         <slot :name="panel.name" :size="sizePanels[panel.name]" :panel="panel" />
       </div>
       <div

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import FixWindow from "fishtvue/fixwindow/FixWindow.vue"
+  import FixWindow from "fishtvue/fixwindow"
   import { cn } from "@/composables/tailwindHandler"
   import { ref } from "vue"
 
@@ -33,8 +33,7 @@
       :classes="{ content: classWindow }"
       eventOpen="hover"
       eventClose="hover"
-      @open="isOpen = true"
-      @close="isOpen = false">
+      v-on="{ open: () => (isOpen = true), close: () => (isOpen = false) }">
       Opened on hover
     </FixWindow>
   </div>

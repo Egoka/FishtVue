@@ -1,16 +1,11 @@
-<script lang="ts">
-  import type { GroupMenu } from "fishtvue/menu"
-  import type { GeneratedLocale } from "@intlify/core-base"
-
-  type groupLocale = GroupMenu & {
-    code: GeneratedLocale
-  }
-</script>
 <script setup lang="ts">
+  import type { GroupMenu } from "fishtvue/menu"
   import { useI18n } from "vue-i18n"
   import { FishtVueSymbol, type FishtVue } from "fishtvue/config"
 
   const { t, locale, locales, setLocale } = useI18n()
+  type GroupLocale = GroupMenu & { code: Parameters<typeof setLocale>[0] }
+
   const FishtVueInstance = inject<FishtVue>(FishtVueSymbol)
   if (FishtVueInstance) FishtVueInstance.setActiveLocale(locale.value)
   const groupsLocales = computed(() => [
@@ -23,7 +18,7 @@
       }))
     }
   ])
-  function selectLocale(item: groupLocale) {
+  function selectLocale(item: GroupLocale) {
     setLocale(item.code)
   }
 </script>
@@ -40,7 +35,7 @@
       <Menu
         :groups="groupsLocales"
         :styles="{ class: { itemIcon: 'w-6 opacity-100 rounded' } }"
-        @on-click="(_: any, item: groupLocale) => selectLocale(item)" />
+        @on-click="(_: any, item: GroupLocale) => selectLocale(item)" />
     </FixWindow>
   </Button>
 </template>

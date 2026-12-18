@@ -39,13 +39,11 @@
     "@nuxt/image": "^2.2.1",
     "@nuxtjs/color-mode": "^3.5.2",
     "@nuxtjs/i18n": "^10.8.0",
-    "@nuxtjs/sitemap": "^7.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
     "@vueup/vue-quill": "^1.5.5",
     "@vueuse/core": "^12.7.0",
-    "@vueuse/integrations": "^12.8.1",
     "better-sqlite3": "^12.5.0",
     "clsx": "^2.1.1",
     "fishtvue": "^1.0.2",
@@ -63,7 +61,8 @@
     "v-calendar": "^3.1.2",
     "vue": "3.5.47",
     "vue-i18n": "^11.5.2",
-    "vue-router": "^4.6.4"
+    "vue-router": "^4.6.4",
+    "ufo": "^1.6.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -88,7 +87,7 @@
     "shiki": "^3.2.1"
   },
   "engines": {
-    "node": ">=24.15 <25"
+    "node": "^22.22.3 || ^24.15.0"
   },
   "packageManager": "pnpm@10.32.1"
 }

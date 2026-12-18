@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import Loading from "fishtvue/loading/Loading.vue"
+  import Loading from "fishtvue/loading"
 </script>
 <template>
   <div class="flex flex-col justify-center items-center bg-neutral-100 dark:bg-neutral-800 rounded-lg p-5 size-20">

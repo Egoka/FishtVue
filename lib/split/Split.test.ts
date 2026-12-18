@@ -1,8 +1,10 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest"
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { mount } from "@vue/test-utils"
+import { createSSRApp, h, nextTick, type App } from "vue"
+import { renderToString } from "vue/server-renderer"
 import FishtVue from "fishtvue/config"
 import Split from "fishtvue/split/Split.vue"
-import { SplitOption } from "fishtvue/split/Split"
+import { SplitOption, SplitProps } from "fishtvue/split/Split"
 
 describe("Split Component", () => {
   beforeEach(() => {
@@ -1125,6 +1127,135 @@ describe("Split Component", () => {
       const cls = wrapper.find("[data-split-separator]").attributes("class") ?? ""
       expect(cls).not.toContain("ring-ring")
       expect(cls).toContain("focus-visible:ring-theme-600")
+    })
+  })
+
+  // ---SSR → hydration---------------------------------------------------
+  // Регрессия (Altera, fishtvue 1.0.1): сервер считал sizePanels в setup, клиент — только в onMounted,
+  // поэтому первый client render при hydration давал `flex: 0 1 0px` против серверного `flex: 100 1 0px`.
+  describe("SSR hydration — первый client render совпадает с серверной разметкой", () => {
+    const hydrated: { app: App; container: HTMLElement }[] = []
+
+    // props — фабрикой: `panels` computed нормализует объекты панелей in-place, а в реальном SSR у сервера
+    // и клиента свои экземпляры props
+    async function ssrThenHydrate(makeProps: () => SplitProps) {
+      // isClient() смотрит на `window`: без него jsdom-«сервер» пошёл бы по клиентской ветке и баг не ловился
+      vi.stubGlobal("window", undefined)
+      let html: string
+      try {
+        html = await renderToString(createSSRApp({ render: () => h(Split, makeProps()) }))
+      } finally {
+        vi.unstubAllGlobals()
+      }
+
+      const container = document.createElement("div")
+      container.innerHTML = html
+      document.body.appendChild(container)
+
+      const warnings: string[] = []
+      const app = createSSRApp({ render: () => h(Split, makeProps()) })
+      // hydration mismatch Vue сообщает через warn() → app.config.warnHandler; console.error
+      // «Hydration completed but contains mismatches» логируется один раз на модуль — для isolate:false не годится
+      app.config.warnHandler = (msg) => warnings.push(msg)
+      app.mount(container)
+      hydrated.push({ app, container })
+
+      // после client patch jsdom сериализует style с завершающим `;` — нормализуем
+      const panelStyles = () =>
+        Array.from(container.querySelectorAll<HTMLElement>("[data-split-item]")).map((el) =>
+          (el.getAttribute("style") ?? "").replace(/;\s*$/, "")
+        )
+      return { html, container, panelStyles, mismatches: warnings.filter((msg) => /hydration/i.test(msg)) }
+    }
+
+    afterEach(() => {
+      hydrated.splice(0).forEach(({ app, container }) => {
+        app.unmount()
+        container.remove()
+      })
+    })
+
+    it("percentages: одна видимая панель — `flex: 100 1 0px` на сервере и при hydration (кейс Altera)", async () => {
+      const { html, panelStyles, mismatches } = await ssrThenHydrate(() => ({
+        panels: [{ name: "list" }, { name: "details", hidden: true }]
+      }))
+      expect(html).toContain('style="flex: 100 1 0px"')
+      expect(mismatches).toEqual([])
+      expect(panelStyles()).toEqual(["flex: 100 1 0px"])
+    })
+
+    it("percentages: default size делится между панелями без size одинаково на обеих сторонах", async () => {
+      const { html, panelStyles, mismatches } = await ssrThenHydrate(() => ({
+        panels: [{ name: "a", size: 40 }, { name: "b" }, { name: "c" }]
+      }))
+      expect(html).toContain('style="flex: 40 1 0px"')
+      expect(html).toContain('style="flex: 30 1 0px"')
+      expect(mismatches).toEqual([])
+      expect(panelStyles()).toEqual(["flex: 40 1 0px", "flex: 30 1 0px", "flex: 30 1 0px"])
+    })
+
+    it("percentages + autoSaveName: localStorage применяется после hydration, без mismatch", async () => {
+      localStorage.setItem("fv-split-layout", JSON.stringify({ a: 70, b: 30 }))
+      const { html, panelStyles, mismatches } = await ssrThenHydrate(() => ({
+        panels: [
+          { name: "a", size: 50 },
+          { name: "b", size: 50 }
+        ],
+        autoSaveName: "layout"
+      }))
+      // сервер localStorage не видит — рендерит panel.size
+      expect(html).toContain('style="flex: 50 1 0px"')
+      expect(mismatches).toEqual([])
+      await nextTick()
+      expect(panelStyles()).toEqual(["flex: 70 1 0px", "flex: 30 1 0px"])
+    })
+
+    describe("pixels", () => {
+      let offsetWidth: PropertyDescriptor | undefined
+      beforeEach(() => {
+        offsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")
+        Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 800 })
+      })
+      afterEach(() => {
+        if (offsetWidth) Object.defineProperty(HTMLElement.prototype, "offsetWidth", offsetWidth)
+        else delete (HTMLElement.prototype as any).offsetWidth
+      })
+
+      it("без ширины контейнера панели без size заполняют остаток (flex-grow) — одинаково на сервере и клиенте", async () => {
+        const { html, mismatches } = await ssrThenHydrate(() => ({
+          panels: [{ name: "menu", size: 75, minSize: 75, maxSize: 200 }, { name: "main" }],
+          units: "pixels"
+        }))
+        expect(html).toContain('style="flex: 0 1 75px"')
+        expect(html).toContain('style="flex: 1 1 0px"')
+        expect(html).not.toMatch(/-\d+px|undefinedpx|NaN/)
+        expect(mismatches).toEqual([])
+      })
+
+      it("после mount пересчитывает реальные px из ширины контейнера", async () => {
+        const { panelStyles } = await ssrThenHydrate(() => ({
+          panels: [{ name: "menu", size: 75, minSize: 75, maxSize: 200 }, { name: "main" }],
+          units: "pixels"
+        }))
+        await nextTick()
+        // (800 - 75) / 1 = 725
+        expect(panelStyles()).toEqual(["flex: 0 1 75px", "flex: 0 1 725px"])
+      })
+
+      it("все панели с явным size — те же px на сервере и при hydration", async () => {
+        const { html, panelStyles, mismatches } = await ssrThenHydrate(() => ({
+          panels: [
+            { name: "a", size: 200 },
+            { name: "b", size: 300 }
+          ],
+          units: "pixels",
+          orientation: "vertical"
+        }))
+        expect(html).toContain('style="flex: 0 1 200px"')
+        expect(html).toContain('style="flex: 0 1 300px"')
+        expect(mismatches).toEqual([])
+        expect(panelStyles()).toEqual(["flex: 0 1 200px", "flex: 0 1 300px"])
+      })
     })
   })
 })

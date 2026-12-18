@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { openAlert } from "fishtvue/alert/openAlert"
-  import Button from "fishtvue/button/Button.vue"
+  import { openAlert } from "fishtvue/alert"
+  import Button from "fishtvue/button"
 
   const badgesClass =
     "inline-flex items-center rounded-md bg-theme-50 dark:bg-theme-900 px-2 py-0.5 text-xs font-medium text-theme-600 dark:text-theme-400 ring-1 ring-inset ring-theme-500/10"
@@ -18,5 +18,5 @@
   }
 </script>
 <template>
-  <Button @click="open"> With HTML </Button>
+  <Button v-on="{ click: open }"> With HTML </Button>
 </template>

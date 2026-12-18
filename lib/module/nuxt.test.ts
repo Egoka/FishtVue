@@ -205,3 +205,13 @@ describe("Nuxt module — интеграция с nuxt.options", () => {
     expect(nuxt.options.alias["#fishtvue"]).toBeTruthy()
   })
 })
+
+it("использует переданный resolver для исходников компонентов, compound-детей и SSR", async () => {
+  const { createFishtVueModule } = await import("./runtime")
+  const module = createFishtVueModule((name) => "/src/" + name)
+  await module({}, createNuxt() as unknown as Nuxt)
+  const paths = Object.fromEntries(addComponent.mock.calls.map(([arg]) => [arg.name, arg.filePath]))
+  expect(paths.Button).toBe("/src/button")
+  expect(paths.Column).toBe("/src/table")
+  expect(addPlugin.mock.calls[0][0].src).toBe("/src/plugins/nuxt.mjs")
+})

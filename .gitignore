@@ -99,3 +99,7 @@ docs/.vitepress/cache
 
 # Локальные permission-настройки Claude Code — не коммитятся
 /.claude/settings.local.json
+
+!/sandbox-nuxt/pnpm-workspace.yaml
+/playwright-report/
+/test-results/

@@ -1,106 +1,55 @@
-import type { KnipConfig } from "knip";
+import { existsSync, readdirSync } from "node:fs"
+import type { KnipConfig } from "knip"
 
-const config: KnipConfig = {
-  // Entry points: Start tracing from your main TS files
+// До сборки файлы .mjs из package.json ещё не существуют.
+// Повторяем выбор Rollup между index.ts и одноимённым SFC.
+const paths: Record<string, string[]> = {
+  fishtvue: ["./lib/index.ts"],
+  "fishtvue/*": ["./lib/*"],
+  "fishtvue/utils": ["./lib/utils/Utils.ts"],
+  "fishtvue/plugins": ["./lib/plugins/Plugins.ts"],
+  "fishtvue/module": ["./lib/module/nuxt.ts"]
+}
+for (const dir of readdirSync("lib", { withFileTypes: true })) {
+  if (!dir.isDirectory()) continue
+  const root = `./lib/${dir.name}`
+  if (!existsSync(`${root}/package.json`)) continue
+  const file = existsSync(`${root}/index.ts`)
+    ? "index.ts"
+    : readdirSync(root).find((name) => name.toLowerCase() === `${dir.name}.vue`)
+  if (file) paths[`fishtvue/${dir.name}`] = [`${root}/${file}`]
+}
+
+export default {
+  paths,
   entry: [
-    "**/*.ts",
-    "!**/*.test.ts",
-    "!**/*.d.ts",
+    "lib/index{,.d}.ts!",
+    "lib/{component,config,locale,theme}/index.ts!",
+    "lib/{module,plugins}/nuxt.ts!",
+    "lib/plugins/Plugins.ts!",
+    "lib/theme/{primitive,semantic,uno,themes/*}.ts!",
+    "lib/utils/{*Handler,uniqueCollection,Utils}.ts!",
+    "lib/loading/{svg,epic}/*.vue!",
+    "lib/rollup.config.js",
+    ".tests/setup/*.ts"
   ],
-
-  // Project files: ONLY TS files
-  project: [
-    "**/*.ts",
-    "**/*.d.ts",
-  ],
-
-  // Ignore non-code files
-  ignore: [
-    ".claude/**",
-    "backlog/**",
-    "docs/**",
-    "coverage/**",
-    "dist/**",
-    "tests/**",
-    "**/*.js",
-  ],
-
-  // Ignore files that aren't code
-  ignoreFiles: [
-    "**/*.md",
-    "tsconfig*.json",
-    "eslint.config.*",
-    "**/*.config.ts",
-    "**/*.template.*",
-    "node_modules/**",
-  ],
-
-  // CLI tools and config-only dependencies from claude-workflow scaffold
-  // These are never imported in code but are required for tooling
+  project: ["lib/**/*.{ts,vue}!", "!lib/**/*.test.ts!", "!lib/theme/unoStyle/test-helpers*.ts!", ".tests/**/*.ts"],
+  // Читаем импорты Rollup статически через entry. Выполнение конфига изменяет dist.
+  rollup: false,
+  // Корень содержит библиотеку. Nuxt-приложения устанавливают зависимости отдельно.
+  nuxt: false,
+  eslint: { config: ["eslint.config.js"] },
+  // Команды из pnpm --dir docs и pnpm --dir sandbox.
+  ignoreBinaries: ["build", "dev", "preview", "generate"],
+  // Имена плагинов заданы строками в lib/rollup.config.js и release.config.cjs.
   ignoreDependencies: [
-    // Task management CLI
-    "backlog.md",
-
-    // TypeScript execution/compilation (CLI tools)
-    "tsx",
-    "ts-node",
-    "typescript",
-    "esbuild",
-    "jiti",
-
-    // Testing framework (CLI, config-based)
-    "vitest",
-    "@vitest/coverage-v8",
-    "@vitest/ui",
-
-    // Linting (CLI, config-based)
-    "eslint",
-    "@eslint/compat",
-    "@typescript-eslint/eslint-plugin",
-    "@typescript-eslint/parser",
-    "typescript-eslint",
-    "eslint-import-resolver-typescript",
-    "eslint-plugin-import",
-    "eslint-plugin-perfectionist",
-    "eslint-plugin-react",
-    "eslint-plugin-react-hooks",
-    "eslint-plugin-unicorn",
-    "eslint-plugin-unused-imports",
-    "eslint-plugin-vitest",
-    "globals",
-
-    // Unused code detection (CLI)
-    "knip",
-
-    // CSS tooling (config-based)
-    "autoprefixer",
-
-    // .claude/lib/ dependencies (validation, LSP)
-    // Used by claude-workflow hooks/scripts but in ignored directory
-    "ajv",
-    "ajv-formats",
-    "typescript-language-server",
+    "@babel/preset-env",
+    // Совмещаем peer компилятора в Nuxt с версией Vue из корневого lockfile.
+    "@vue/compiler-sfc",
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    "@semantic-release/npm",
+    "@semantic-release/github"
   ],
-
-  // Ignore exports that are used within the same file (interface composition)
-  ignoreExportsUsedInFile: true,
-
-  // Aggressive: ALL rules enabled at "error" level
-  rules: {
-    files: "error",
-    exports: "error",
-    types: "error",
-    duplicates: "error",
-    binaries: "error",
-    dependencies: "error",
-    devDependencies: "error",
-    unlisted: "error",
-  },
-
-  // Use TypeScript plugin with tsconfig
-  typescript: {
-    config: ["tsconfig.json"],
-  },
-};
-
-export default config;
+  ignoreExportsUsedInFile: true
+} satisfies KnipConfig

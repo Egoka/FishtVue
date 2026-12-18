@@ -5,7 +5,7 @@ import type { InputProps } from "#fishtvue/input"
 import type { SelectProps } from "#fishtvue/select"
 import type { CalendarProps } from "#fishtvue/calendar"
 import type { SwitchProps } from "#fishtvue/switch"
-import type { AriaProps } from "#fishtvue/aria"
+import type { TextareaProps } from "#fishtvue/textarea"
 import type { ButtonProps } from "#fishtvue/button"
 import type { BadgeProps } from "#fishtvue/badge"
 import type { PaginationProps } from "#fishtvue/pagination"
@@ -18,7 +18,7 @@ import { colorsObj } from "~/components/demo/select/dataForExample"
 
 export const dataSelectMode = ["filled", "outlined", "underlined"]
 export const dataSelectLabelMode = ["offsetDynamic", "offsetStatic", "dynamic", "static", "vanishing", "none"]
-export const dataSelectAnimation = [
+const dataSelectAnimation = [
   { id: "transition-none", value: "None" },
   { id: "transition-all duration-0", value: "0" },
   { id: "transition-all duration-100", value: "100" },
@@ -385,14 +385,14 @@ export const layoutConfigOptions = <
     {
       nameComp: "wrap",
       typeComp: "select",
-      modelValue: (optionsValues as AriaProps)["wrap"],
+      modelValue: (optionsValues as TextareaProps)["wrap"],
       label: t("label.wrap"),
       help: t("help.wrap"),
       dataSelect: ["soft", "hard", "off"]
     },
     {
       nameComp: "rows",
-      modelValue: (optionsValues as AriaProps)["rows"],
+      modelValue: (optionsValues as TextareaProps)["rows"],
       label: t("label.rows"),
       help: t("help.rows"),
       typeComp: "input",
@@ -401,7 +401,7 @@ export const layoutConfigOptions = <
     },
     {
       nameComp: "maxLength",
-      modelValue: (optionsValues as AriaProps)["maxLength"],
+      modelValue: (optionsValues as TextareaProps)["maxLength"],
       label: t("label.maxLength"),
       help: t("help.maxLength"),
       typeComp: "input",

@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import type { DemoOption } from "~/components/demo/index.vue"
-  import type { AriaProps } from "#fishtvue/aria"
+  import type { TextareaProps } from "#fishtvue/textarea"
   import { layoutConfigOptions } from "~/components/demo/configOptions"
 
-  const optionsValues = ref<AriaProps>({})
+  const optionsValues = ref<TextareaProps>({})
   const options = computed<DemoOption[]>(() =>
-    layoutConfigOptions<AriaProps>(optionsValues.value, [
+    layoutConfigOptions<TextareaProps>(optionsValues.value, [
       "mode",
       "label",
       "labelMode",
@@ -32,7 +32,7 @@
 </script>
 
 <template>
-  <Demo v-model="optionsValues" title="Aria" :options="options">
-    <Aria v-bind="optionsValues" />
+  <Demo v-model="optionsValues" title="Textarea" :options="options">
+    <Textarea v-bind="optionsValues" />
   </Demo>
 </template>

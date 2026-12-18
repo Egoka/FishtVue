@@ -2,14 +2,14 @@
   import type { InputProps } from "#fishtvue/input"
   import type { SelectProps } from "#fishtvue/select"
   import type { SwitchProps } from "#fishtvue/switch"
-  import type { AriaProps } from "#fishtvue/aria"
+  import type { TextareaProps } from "#fishtvue/textarea"
 
   type BaseOption = { nameComp: string }
   type OptionInput = BaseOption & { typeComp: "input" } & InputProps
   type OptionSelect = BaseOption & { typeComp: "select" } & SelectProps
   type OptionSwitch = BaseOption & { typeComp: "switch" } & SwitchProps
-  type OptionAria = BaseOption & { typeComp: "aria" } & AriaProps
-  export type DemoOption = OptionInput | OptionSelect | OptionSwitch | OptionAria
+  type OptionTextarea = BaseOption & { typeComp: "aria" } & TextareaProps
+  export type DemoOption = OptionInput | OptionSelect | OptionSwitch | OptionTextarea
   export type DemoEmits = {
     (event: "update:modelValue", payload: any): void
   }
@@ -190,7 +190,7 @@
                 v-bind="option"
                 switchingType="switch"
                 @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
-              <Aria
+              <Textarea
                 v-if="option.typeComp === 'aria'"
                 v-bind="option"
                 mode="filled"

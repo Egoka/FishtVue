@@ -1,9 +1,17 @@
 name: Run Tests
 
 on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Источник FishtVue для E2E
+        type: choice
+        options: [local, npm, all]
+        default: all
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
+      - up
       - lib
       - library/next
       - library/beta
@@ -21,6 +29,11 @@ jobs:
         with:
           node-version: '22'
           cache: "pnpm"
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            docs/pnpm-lock.yaml
+            sandbox/pnpm-lock.yaml
+            sandbox-nuxt/pnpm-lock.yaml
       - name: Allow whitelisted build scripts (pnpm 11)
         # pnpm-workspace.yaml is gitignored to keep Vercel docs/ deploy
         # working (Root Directory = docs). Generate it on CI so pnpm 11
@@ -43,6 +56,14 @@ jobs:
         run: pnpm lint:check
       - name: Type check
         run: pnpm typecheck
+      - name: Check unused code and imports
+        run: pnpm knip:ci
+      # Сохраняем проверки в job test, который GitHub уже требует для merge в lib.
+      - name: Knip (docs)
+        run: |
+          pnpm --dir docs --ignore-workspace install --frozen-lockfile --ignore-scripts
+          pnpm --dir docs --ignore-workspace exec nuxt prepare
+          pnpm knip:docs --treat-config-hints-as-errors
       - name: Test library
         run: pnpm test
       - name: Build library
@@ -63,18 +84,34 @@ jobs:
           path: ${{ runner.temp }}/fishtvue.tgz
           if-no-files-found: error
           compression-level: 0
-      - name: Build sandbox
-        # Песочница — единственный потребитель в репозитории, который собирается против живой
-        # lib/, и до 1.0.0 её не проверял никто: корневой tsconfig держит её в exclude, а
-        # `sandbox:build` не запускался вовсе (фильтр не матчил ни одного проекта). Из-за этого
-        # она незаметно отстала от API за восемь волн редизайна props.
-        #
-        # Свой install-root и свой лок-файл, поэтому корневой `pnpm install` её не ставит.
-        # `sandbox:build` = `vue-tsc --noEmit` (со strictTemplates) + `vite build`: голый
-        # vite build проходит и на полностью устаревшем API, типовая проверка — нет.
+      - name: Install playgrounds
         run: |
           pnpm --dir sandbox install --frozen-lockfile
+          pnpm --dir sandbox-nuxt install --frozen-lockfile
+      - name: Knip (sandbox)
+        run: pnpm knip:sandbox --treat-config-hints-as-errors
+      - name: Knip (sandbox-nuxt)
+        run: pnpm knip:sandbox-nuxt --treat-config-hints-as-errors
+      - name: Check public imports and build playgrounds
+        run: |
+          pnpm test:playgrounds
           pnpm sandbox:build
+          pnpm sandbox-nuxt:typecheck
+          pnpm sandbox-nuxt:build
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run browser tests
+        env:
+          E2E_MODE: ${{ inputs.source || 'local' }}
+        run: pnpm test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
   package-consumers:
     name: Package smoke (${{ matrix.consumer }}, Node ${{ matrix.node }})
     needs: test

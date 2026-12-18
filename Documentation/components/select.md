@@ -1,7 +1,7 @@
 ---
 title: Select
 summary: Single/multiple select с фильтрацией (Intl.Collator), schema (`options`) + compound API (<SelectItem>/<SelectGroup>), виртуализацией списка опций, RTL (logical props), keyboard nav (Arrow/Home/End/typeahead), slot'ами values/item/marker/empty. С 1.0.0: `class` — корень `[data-select]`, внутренние элементы — карта `classes` (`control`/`list`/`option`/aspect `mark`), `searchable`/`emptyText`/`badgeCloseButton`/`fixWindowProps`.
-updated: 2026-09-14
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -12,7 +12,7 @@ since: 0.2.11
 
 `Select` — выпадающий список одиночного или multiple-выбора. Поддерживает кастомные ключи `keySelect`/`valueSelect` для произвольной формы данных, поиск по списку (`searchable`), `badgeCloseButton` для multiple через [Badge](./badge.md), позиционирование через `fixWindowProps`. Реализует v-model contract FishtVue.
 
-Stability: `stable` (88 кейсов; coverage `Select.vue` 81.81%).
+Stability: `stable` (89 тестов, coverage `Select.vue` 81.67%).
 
 Source: [Source](../../lib/select/Select.vue), [Select.d.ts](../../lib/select/Select.d.ts), [Select.test.ts](../../lib/select/Select.test.ts).
 
@@ -26,6 +26,7 @@ lib/select/
 ├── index.ts           # runtime barrel (default Select + named SelectItem/SelectGroup)
 ├── Select.d.ts
 ├── Select.test.ts
+├── SelectVirtual.test.ts
 └── package.json
 ```
 
@@ -43,7 +44,7 @@ lib/select/
 - **Стили:** `Select.setStyle()` в computed. При `app.use(FishtVue, { unstyled: true })` все стили отключены (см. [Component class](../architecture/component-class.md)).
 - **Конфиг:** `componentsOptions.Select` + global `componentsStyle` fallback chain (`props ?? options ?? Select.componentsStyle() ?? "outlined"`) — см. §10.
 - **Локализация:** `emptyText` prop — сообщение, когда массив пуст. Live-region для filtered results count берёт один pluralized-ключ `select.resultsCount` через `Select.t("select.resultsCount", { count })` (Wave 3.5: CLDR-формы активной локали, `Intl.PluralRules`; `=0`/`one`/`other` для en, 4 формы для ru). Старые `resultsCountOne` / `resultsCountNone` — `@deprecated` (формы кодируются в `resultsCount`).
-- **SSR:** `isClient()` guard перед DOM-работой [FixWindow](./fix-window.md). Hydration mismatch нет — initial state совпадает.
+- **SSR.** Опции, заголовки групп и содержимое `#empty` входят в серверный HTML. [SelectListTransition](../../lib/select/Select.vue#L984) — локальное имя Vue `TransitionGroup`. Оно сохраняет одинаковую обработку дочерних узлов списка на сервере и при hydration. DOM-операции [FixWindow](./fix-window.md) защищены через `isClient()`.
 - **Animation:** Tailwind-переходы обёрнуты в `motion-safe:` префикс (CSS variant `@media (prefers-reduced-motion: no-preference)`). GSAP-анимация раскрытия списка пока не учитывает `prefers-reduced-motion` — см. §18.
 - **Виртуализация списка опций (2026-09-06):** окно рендера считает headless-ядро [`useVirtualScroll`](../../lib/virtualscroller/useVirtualScroll.ts) — то же, на котором работает [VirtualScroller](./virtualscroller.md). Подключено **безусловно**, отдельного prop'а нет: пока опций не больше внутреннего порога (100), ядро отдаёт полный диапазон, spacer'ы нулевые, и разметка не отличается от довиртуальной ни одним узлом. Выше порога в DOM живёт только видимое окно плюс overscan, а место остального списка занимают два `li[data-select-virtual-pad]`. Подробности и границы применимости — §3.1.
 
@@ -346,7 +347,7 @@ sel.value?.openSelect()
 ## 14. Compatibility & Stability
 
 - **Vue:** `^3.5.x`.
-- **Stability flag:** `stable` — 88 кейсов (включая XSS-guard, memory-leak cleanup, Intl.Collator, aria-live, unstyled, componentsStyle fallback, блок props 1.0), coverage 79.65% statements / 67.55% branch.
+- **Stability flag:** `stable` — 89 тестов (включая XSS-guard, memory-leak cleanup, Intl.Collator, aria-live, unstyled, componentsStyle fallback, блок props 1.0), coverage 81.67% statements / 71.17% branch.
 - **Breaking changes (1.0.0, редизайн props):**
   - `dataSelect` → `options`, `noData` → `emptyText`, `closeButtonBadge` → `badgeCloseButton`, `paramsFixWindow` → `fixWindowProps`.
   - `noQuery: true` → `searchable: false` (инверсия смысла, default `searchable: true`).
@@ -377,7 +378,7 @@ describe("Select", () => {
 })
 ```
 
-Реальные тесты — [Select.test.ts](../../lib/select/Select.test.ts) (88 кейсов: базовые, audit-fix набор, compound-API, RTL, keyboard, B10-токены и блок «props 1.0») + [SelectVirtual.test.ts](../../lib/select/SelectVirtual.test.ts).
+В [Select.test.ts](../../lib/select/Select.test.ts) 79 тестов, в [SelectVirtual.test.ts](../../lib/select/SelectVirtual.test.ts) ещё 10. Для проверки hydration запустите `pnpm test:e2e:nuxt --grep Select`. Этот сценарий использует SSR-компилятор Nuxt и Chromium.
 
 ## 16. Troubleshooting / FAQ
 
@@ -405,7 +406,8 @@ describe("Select", () => {
 
 ### Incomplete or stubbed behavior
 
-- Coverage 79.65% statements / 67.55% branch — несколько ветвей в interaction-логике (keydown nav) не покрыты.
+- Coverage 81.67% statements / 71.17% branch — несколько ветвей в interaction-логике (keydown nav) не покрыты.
+- ~~При SSR из исходного SFC Vue сообщал о несовпадении узлов списка при hydration.~~ ✅ resolved 2026-12-18 — [Issue 13](../issues/select.md). Nuxt E2E проверяет серверный HTML и выбор опций после hydration.
 - ~~**Виртуализация dropdown** не реализована — при `options.length > 500` рендер всех items в DOM ощутимо лагает. Roadmap: Wave 7 (`@tanstack/vue-virtual`)~~ ✅ resolved 2026-09-06 — реализована на собственном `useVirtualScroll`, без `@tanstack/vue-virtual` и любых других внешних пакетов. См. [§3.1](#31-виртуализация-списка-опций) и [issues/select.md Issue 7](../issues/select.md).
 - **Полная APG-обвязка combobox не реализована.** Список получил `role="listbox"` и `role="option"` (2026-09-06), но `aria-controls` с trigger'а на список и `aria-activedescendant` вместо roving tabindex — нет. Навигация работает через реальный фокус на опции, что для скринридеров корректно, но отличается от эталонного APG-паттерна.
 - ~~**Compound `<Select><SelectItem>` API** отсутствует — только schema-driven~~ ✅ resolved 2026-06-13 — реализовано через VNode-walk, см. [§9.5](#95-compound-api-selectoption--selectgroup) выше и [issues/select.md Issue 3](../issues/select.md). Строка противоречила собственному §9.5 этого же документа; исправлено doc-sync'ом 2026-09-05.

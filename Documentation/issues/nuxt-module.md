@@ -243,7 +243,7 @@ Rollup выпускает модуль как `module/index.mjs` (`addEntry("mod
 
 - **Категория:** A3 (классификация зависимостей)
 - **Severity:** ~~high~~
-- **Где:** [резолв Kit](../../lib/module/nuxtKit.ts#L6), [публичный модуль](../../lib/module/nuxt.ts#L80-L84).
+- **Где:** [резолв Kit](../../lib/module/nuxtKit.ts#L6), [публичный модуль](../../lib/module/nuxt.ts#L3).
 
 Чистая установка npm-версии 1.0.2 на Node 18.20.8 с `engine-strict` падала на `@nuxt/kit@4.7.1` даже без Nuxt в приложении. Выбор Kit 3.21.11 не восстанавливал совместимость из-за транзитивного `chokidar@5`, которому нужен Node 20.19.
 

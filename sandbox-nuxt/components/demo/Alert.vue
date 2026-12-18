@@ -1,12 +1,12 @@
 <script setup lang="ts">
-  import { openAlert } from "#fishtvue/alert"
+  import { openAlert } from "fishtvue/alert"
 
   const badgesClass =
     "inline-flex items-center rounded-md bg-theme-50 dark:bg-theme-900 px-2 py-0.5 text-xs font-medium text-theme-600 dark:text-theme-400 ring-1 ring-inset ring-theme-500/10"
 
   function open() {
     openAlert({
-      position: "top-right",
+      position: "top-end",
       type: "neutral",
       size: "xs",
       displayTime: 5000,

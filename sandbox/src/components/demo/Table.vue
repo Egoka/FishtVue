@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import Table from "fishtvue/table/Table.vue"
-  import Badge from "fishtvue/badge/Badge.vue"
-  import Button from "fishtvue/button/Button.vue"
+  import Table from "fishtvue/table"
+  import Badge from "fishtvue/badge"
+  import Button from "fishtvue/button"
   import type { TableColumn, TableAsyncDataParams, TableAsyncDataResult } from "fishtvue/table"
   import { shallowRef, ref } from "vue"
 
@@ -194,7 +194,7 @@
 
   // Тестирование asyncData режимов
   const activeMode = ref<"default" | "mode1" | "mode2" | "mode3" | "mode4">("default")
-  const tableRef = ref<InstanceType<typeof Table>>()
+  const tableRef = ref<import("fishtvue/table").TableExpose>()
 
   // Режим 1: asyncData = true
   // `asyncData` принимает `true` как литерал (режим «данные обновляет потребитель по событиям»),
@@ -307,19 +307,21 @@
   <div class="space-y-4">
     <!-- Переключатель режимов -->
     <div class="flex gap-2 flex-wrap">
-      <Button :variant="activeMode === 'default' ? 'primary' : 'outline'" @click="activeMode = 'default'">
+      <Button
+        :variant="activeMode === 'default' ? 'primary' : 'outline'"
+        v-on="{ click: () => (activeMode = 'default') }">
         Обычный режим
       </Button>
-      <Button :variant="activeMode === 'mode1' ? 'primary' : 'outline'" @click="activeMode = 'mode1'">
+      <Button :variant="activeMode === 'mode1' ? 'primary' : 'outline'" v-on="{ click: () => (activeMode = 'mode1') }">
         Режим 1: asyncData = true
       </Button>
-      <Button :variant="activeMode === 'mode2' ? 'primary' : 'outline'" @click="activeMode = 'mode2'">
+      <Button :variant="activeMode === 'mode2' ? 'primary' : 'outline'" v-on="{ click: () => (activeMode = 'mode2') }">
         Режим 2: asyncData = URL
       </Button>
-      <Button :variant="activeMode === 'mode3' ? 'primary' : 'outline'" @click="activeMode = 'mode3'">
+      <Button :variant="activeMode === 'mode3' ? 'primary' : 'outline'" v-on="{ click: () => (activeMode = 'mode3') }">
         Режим 3: asyncData = Config
       </Button>
-      <Button :variant="activeMode === 'mode4' ? 'primary' : 'outline'" @click="activeMode = 'mode4'">
+      <Button :variant="activeMode === 'mode4' ? 'primary' : 'outline'" v-on="{ click: () => (activeMode = 'mode4') }">
         Режим 4: asyncData = Function
       </Button>
     </div>
@@ -394,11 +396,13 @@
           tfoot: 'bg-zinc-100 dark:bg-zinc-900',
           pagination: 'bg-zinc-100 dark:bg-zinc-900'
         }"
-        @sort="handleSort"
-        @filter="handleFilter"
-        @search="handleSearch"
-        @switch-page="handleSwitchPage"
-        @switch-page-size="handleSwitchSizePage">
+        v-on="{
+          sort: handleSort,
+          filter: handleFilter,
+          search: handleSearch,
+          switchPage: handleSwitchPage,
+          switchPageSize: handleSwitchSizePage
+        }">
         <template #toolbar>
           <div class="flex items-start gap-2 justify-between my-2.5 ml-5 text-xs sm:text-base">
             <div class="">
@@ -519,7 +523,7 @@
     <div v-if="activeMode === 'mode4'" class="space-y-2">
       <div class="flex items-center gap-2 flex-wrap">
         <h3 class="text-lg font-semibold">Режим 4: asyncData = Function</h3>
-        <Button @click="tableRef?.reloadData()">Перезагрузить данные</Button>
+        <Button v-on="{ click: () => tableRef?.reloadData() }">Перезагрузить данные</Button>
         <p class="text-sm text-gray-500">
           Данные загружаются через функцию. Обновляется при изменениях фильтров/сортировки/поиска/пагинации
         </p>
