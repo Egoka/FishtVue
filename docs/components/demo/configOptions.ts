@@ -18,7 +18,7 @@ import { colorsObj } from "~/components/demo/select/dataForExample"
 
 export const dataSelectMode = ["filled", "outlined", "underlined"]
 export const dataSelectLabelMode = ["offsetDynamic", "offsetStatic", "dynamic", "static", "vanishing", "none"]
-export const dataSelectAnimation = [
+const dataSelectAnimation = [
   { id: "transition-none", value: "None" },
   { id: "transition-all duration-0", value: "0" },
   { id: "transition-all duration-100", value: "100" },

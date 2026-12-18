@@ -103,10 +103,6 @@ const COMMA = 0x2c
 const SPACE = 0x20
 const PERCENT = 0x25
 
-export function hasMathFn(input: string) {
-  return input.indexOf("(") !== -1 && MATH_FUNCTIONS.some((fn) => input.includes(`${fn}(`))
-}
-
 export function formatMathFunctions(input: string): string {
   if (!MATH_FUNCTIONS.some((fn) => input.includes(fn))) {
     return input

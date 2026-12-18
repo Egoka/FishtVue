@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "suppressions": {
+    "lib/locale/TypesLocale.d.ts": {
+      "duplicates": {
+        "Locales|default": {}
+      }
+    }
+  }
+}

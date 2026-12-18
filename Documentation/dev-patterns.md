@@ -370,6 +370,26 @@ since: <версия fishtvue>
 - [ ] Язык: русский с английскими техническими терминами, без переведённых API.
 - [ ] Никаких `::preview`, никаких упоминаний `/sandbox/*` как примера, никаких ссылок на `/docs/content/*`.
 
+## Проверка неиспользуемого кода
+
+`pnpm knip` проверяет библиотеку, тесты и зависимости инструментов. `pnpm knip:prod` проверяет библиотеку без тестов. Используй `pnpm knip:files`, `pnpm knip:exports`, `pnpm knip:deps` и `pnpm knip:cycles` для просмотра отдельных категорий.
+
+При добавлении публичного subpath сверь его со списком точек входа в [knip.config.ts](../knip.config.ts) и с выходами Rollup. Использование API внешними потребителями npm-пакета не отражается в локальном графе. Для просмотра всех находок по экспортам используй `pnpm knip:exports --no-suppressions`.
+
+`pnpm knip:ci` запускает оба режима и проверяет, что подавления всё ещё нужны. В [общем списке подавлений](../.knip-suppressions.json) сохранена зависимость `typescript-eslint` из конфигурации scaffold. Совместимые named и default экспорты `Locales` подавлены в обоих режимах. Если находка устранена, запусти `pnpm exec knip --prune-suppressions` и `pnpm exec knip --production --prune-suppressions`.
+
+Для отдельного анализа приложений установи их зависимости через `pnpm --dir <каталог> install --frozen-lockfile --ignore-scripts` и запусти соответствующую команду из корня.
+
+| Приложение   | Команда                  |
+| ------------ | ------------------------ |
+| Документация | `pnpm knip:docs`         |
+| Vite sandbox | `pnpm knip:sandbox`      |
+| Nuxt sandbox | `pnpm knip:sandbox-nuxt` |
+
+Для `docs` и `sandbox-nuxt` после установки выполни `pnpm --dir <каталог> exec nuxt prepare`, чтобы создать `.nuxt/tsconfig.json`. Nuxt и Nuxt Content подключают компоненты и composables по соглашению, поэтому они объявлены точками входа.
+
+В [workflow pull request](../.github/workflows/pull_request.yml) все три команды входят в job `test`. Ошибки Knip и замечания к конфигурации приводят к падению этого job.
+
 ## 12. Known deviations from this pattern
 
 Список мест, где канон не соблюдается на 2026-05-09. Это входной материал для cleanup PR'ов.

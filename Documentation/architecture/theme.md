@@ -1,7 +1,7 @@
 ---
 title: Theme
 summary: Token-инфраструктура, primitive/semantic, темы Aurora/Harmony/Sapphire, uno-engine. Runtime theme API (usePreset/updatePreset/updatePrimaryPalette/updateSurfacePalette/$dt) через CSS-variable indirection — Wave 3.3 (2026-07-02). Диалект-контракт uno-engine (§3.1) — v3.4 + v4-расширения (arbitrary properties, space-*, modern transform properties) — волна 2 (2026-07-02). Структурный слот `surface` — 23-й именованный цвет в `primitive.ts` (Wave 9, 2026-07-04); первый батч из 11 компонентов потребляет его, residual — issues/README.md.
-updated: 2026-09-06
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -385,7 +385,6 @@ describe("Theme helpers", () => {
 ### Incomplete or stubbed behavior
 
 - `theme.primitive.colors.theme` ([primitive.ts:4–16](../../lib/theme/primitive.ts#L4-L16)) — единственный цвет, использующий `var(--theme)`. Остальные 21 имя цвета — статические HEX. Если консумер хочет иметь второй динамический цвет (например, secondary), приходится дублировать механизм самостоятельно.
-- `unoStyle/test-helpers-advanced.ts` ([unoStyle/test-helpers-advanced.ts](../../lib/theme/unoStyle/test-helpers-advanced.ts)) — coverage 0% (не подключён в тестах).
 - `lib/theme/themes/{Aurora,Harmony,Sapphire}.ts` — coverage 0%, тестируется косвенно через config.
 - `optionsTheme.lightModeSelector` ([OptionsTheme](../../lib/config/FishtVue.d.ts#L179)) — типизирован, но НЕ транслируется в движок (в отличие от `darkModeSelector`). Light — дефолтное состояние, dark — override через `darkModeSelector`; отдельный `light:`-вариант не реализован.
 - Runtime-смена `darkModeSelector` НЕ регенерирует уже сгенерированные `dark:*` — дедуп `listOfStyledComponents` не инвалидируется. Палитры это больше не касается (Wave 3.3: цвета идут через `var(--fv-…)` и перекрашиваются перезаписью tokens-тега), ограничение осталось только для самого dark-СЕЛЕКТОРА — задавайте `darkModeSelector` на install.
