@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type { Panel } from "fishtvue/split"
-  import Split from "fishtvue/split/Split.vue"
+  import Split from "fishtvue/split"
   import { ref } from "vue"
 
   const isOnlyIcons = ref(true)
@@ -26,7 +26,7 @@
     units="pixels"
     :classes="{ separator: 'bg-transparent dark:bg-transparent' }"
     class="overflow-auto bg-white dark:bg-zinc-800 sm:p-3"
-    @updated-panels="updateSize">
+    v-on="{ updatedPanels: updateSize }">
     <template #menu><div class="bg-red-600">test</div></template>
     <template #main><div class="bg-blue-600">item</div></template>
   </Split>

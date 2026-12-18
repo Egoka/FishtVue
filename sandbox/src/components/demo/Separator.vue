@@ -1,7 +1,7 @@
 <script lang="ts" setup>
   import { ref } from "vue"
-  import Switch from "fishtvue/switch/Switch.vue"
-  import Separator from "fishtvue/separator/Separator.vue"
+  import Switch from "fishtvue/switch"
+  import Separator from "fishtvue/separator"
   // const { t } = useI18n()
   // Имена совпадают с ключами `SeparatorClassKey` (props 1.0): плоские `classBodyLine*`/`classLine*`
   // схлопнуты в одну карту `classes`, а `left`/`right` стали логическими `start`/`end`.

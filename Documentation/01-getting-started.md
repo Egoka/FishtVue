@@ -1,7 +1,7 @@
 ---
 title: Getting started
 summary: Знакомство с пакетом fishtvue, инициализация плагина, минимальный запуск.
-updated: 2026-09-27
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -256,7 +256,7 @@ fv?.getOptions("Button")?.mode
 - **Vue:** `^3.5.25` (см. [package.json](../package.json)).
 - **TypeScript:** `5.9.3` для разработки. На стороне приложения — `5.x`.
 - **Node:** не зафиксировано в `engines`. Тестируется на актуальных LTS.
-- **Nuxt:** через `lib/module/nuxt.ts` поддерживается Nuxt `>=3.0.0`. Nuxt 4 — поддерживается, ветка кода с детектом `isNuxt4()` существует ([module/nuxt.ts:18](../lib/module/nuxt.ts#L18)).
+- **Nuxt** поддерживается с версии 3.0.0. Общая [регистрация](../lib/module/runtime.ts#L10) проверяется в [песочнице Nuxt 4](./playgrounds.md).
 - **Браузеры:** evergreen (Chrome, Firefox, Safari, Edge — последние 2 версии). IE не поддерживается.
 - **Stability flag:** `stable`. Текущий публичный API стабилен в рамках 0.2.x; breaking changes — см. [CHANGELOG.md](../CHANGELOG.md).
 - **Deprecations:** на момент ревизии (2026-05-09) `@deprecated`-меток в публичных типах getting-started flow не зафиксировано.

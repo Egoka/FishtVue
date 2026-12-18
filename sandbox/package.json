@@ -25,9 +25,9 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/typecheck.mjs && vite build",
+    "build": "node ../scripts/typecheck-playground.mjs && vite build",
     "preview": "vite preview",
-    "typecheck": "node scripts/typecheck.mjs"
+    "typecheck": "node ../scripts/typecheck-playground.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.6",
@@ -36,7 +36,12 @@
     "pinia": "^3.0.2",
     "tailwindcss": "^4.1.6",
     "vue": "^3.5.42",
-    "vue-router": "^4.5.1"
+    "vue-router": "^4.5.1",
+    "fishtvue": "^1.0.2",
+    "v-calendar": "^3.1.2",
+    "@vueup/vue-quill": "^1.2.0",
+    "quill": "^2.0.2",
+    "gsap": "^3.12.5"
   },
   "devDependencies": {
     "@types/node": "^20.16.11",

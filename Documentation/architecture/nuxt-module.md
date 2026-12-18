@@ -1,7 +1,7 @@
 ---
 title: Nuxt module + plugin
 summary: fishtvue/module — defineNuxtModule с auto-import; fishtvue/plugins/nuxt — SSR-инжекция CSS. 2026-09-05 — disableGlobalStyles реализован, version-detection удалён, заведён nuxt.test.ts. 2026-09-27 — @nuxt/kit в dependencies, exports `./module` → `module/index.mjs`.
-updated: 2026-09-27
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -12,7 +12,7 @@ since: 0.2.11
 
 Два пакета внутри `fishtvue/`, обеспечивающие интеграцию с Nuxt:
 
-- `fishtvue/module` — Nuxt module: добавляет 22 компонента в auto-import, регистрирует SSR-plugin, генерирует runtime-plugin, который вызывает `nuxtApp.vueApp.use(FishtVue, options)`.
+- `fishtvue/module` — Nuxt module: добавляет 23 компонента в auto-import, регистрирует SSR-plugin, генерирует runtime-plugin, который вызывает `nuxtApp.vueApp.use(FishtVue, options)`.
 - `fishtvue/plugins/nuxt` — Server plugin: на хуке `app:rendered` пушит накопленный в `cssComponents` CSS в `ssrContext.head`.
 
 Stability: `stable` (Nuxt 3); Nuxt 4 — экспериментально (детект `isNuxt4()` существует, но реальное поведение требует проверки в production).
@@ -23,7 +23,8 @@ Source: [lib/module/nuxt.ts](../../lib/module/nuxt.ts), [lib/module/index.d.ts](
 
 ```
 lib/module/
-├── nuxt.ts             # defineNuxtModule({ name: "fishtvue", ... })
+├── nuxt.ts             # точка входа для Rollup
+├── runtime.ts          # createFishtVueModule и регистрация
 ├── index.d.ts          # ModuleOptions, FishtVueOptions = FishtVueConfiguration & ModuleOptions
 └── package.json        # entry для "fishtvue/module": main → ./index.mjs (выход rollup)
 
@@ -58,15 +59,17 @@ Bundle: `dist/module/index.mjs` (entry `fishtvue/module`, [rollup.config.js:522]
 
 ## 3. How it works
 
-**Module pipeline** ([module/nuxt.ts:10–79](../../lib/module/nuxt.ts#L10-L79)):
+[Точка входа](../../lib/module/nuxt.ts#L3) создаёт модуль с путями собранного пакета. В [песочнице](../playgrounds.md) режим local передаёт в ту же функцию resolver для SFC, index.ts и SSR-плагина plugins/nuxt.ts. В режиме npm подключается установленный fishtvue/module.
+
+**Module pipeline** ([module/runtime.ts:10–81](../../lib/module/runtime.ts#L10-L81)):
 
 1. `defineNuxtModule<FishtVueOptions>({ meta: { name: "fishtvue", configKey: "fishtvue", compatibility: { nuxt: ">=3.0.0" } } })` — регистрация.
 2. `defaults: { prefix: "", autoImport: true, disableGlobalStyles: false }` — module-only поля.
 3. `setup(options, nuxt)`:
-   - `parentDir = join(dirname(__filename), "..")` — выходим в корень `lib/`.
-   - `runtimeDir` добавляется в `nuxt.options.build.transpile` (для корректной обработки SFC) и алиас `#fishtvue` ([module/nuxt.ts:42–43](../../lib/module/nuxt.ts#L42-L43)).
-   - При `autoImport: true` все 23 имени из `FISHT_VUE_COMPONENTS` ([module/nuxt.ts:79–103](../../lib/module/nuxt.ts#L79-L103)) регистрируются через `addComponent({ name: prefix + componentName, filePath: join(runtimeDir, toFlatCase(componentName)), global, mode })`, следом — 9 compound-детей из `FISHT_VUE_SUBCOMPONENTS` ([module/nuxt.ts:106–116](../../lib/module/nuxt.ts#L106-L116)) с общим `filePath` родителя и полем `export`.
-   - `addPlugin({ src: "./plugins/nuxt.mjs", mode: "server" })` — server plugin. **Пропускается при `disableGlobalStyles: true`** ([module/nuxt.ts:56](../../lib/module/nuxt.ts#L56)).
+   - `parentDir` вычисляется по `import.meta.url` и указывает на корень пакета или исходников.
+   - `runtimeDir` добавляется в `nuxt.options.build.transpile` (для корректной обработки SFC) и алиас `#fishtvue` ([module/runtime.ts:31–32](../../lib/module/runtime.ts#L31-L32)).
+   - При `autoImport: true` все 23 имени из `FISHT_VUE_COMPONENTS` ([module/runtime.ts:84–108](../../lib/module/runtime.ts#L84-L108)) регистрируются через `addComponent({ name: prefix + componentName, filePath: resolveEntry(toFlatCase(componentName)), global, mode })`, следом — 9 compound-детей из `FISHT_VUE_SUBCOMPONENTS` ([module/runtime.ts:111–121](../../lib/module/runtime.ts#L111-L121)) с общим `filePath` родителя и полем `export`.
+   - `addPlugin({ src: "./plugins/nuxt.mjs", mode: "server" })` — server plugin. **Пропускается при `disableGlobalStyles: true`** ([module/runtime.ts:59](../../lib/module/runtime.ts#L59)).
    - `addPluginTemplate({ filename: "fishtvue.all.mjs", mode: "all", getContents })` — generated plugin, который импортирует `FishtVue` из `fishtvue/config` и вызывает `nuxtApp.vueApp.use(FishtVue, JSON.parse(<options>))`.
 4. `MODULE_OPTIONS = ["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]` — список ключей, отсекаемых при передаче в plugin (через `fieldsOmit`).
 
@@ -268,7 +271,7 @@ import Button from "fishtvue/button"
 
 ### Security
 
-- Generated plugin сериализует `options` через `JSON.stringify(options)` ([module/nuxt.ts:68](../../lib/module/nuxt.ts#L68)). Строки в опциях не должны содержать `</script>` или подобных escape-патернов — рендерятся как литерал в `.mjs`.
+- Generated plugin сериализует `options` через `JSON.stringify(options)` ([module/runtime.ts:72](../../lib/module/runtime.ts#L72)). Строки в опциях не должны содержать `</script>` или подобных escape-патернов — рендерятся как литерал в `.mjs`.
 - Server plugin пушит CSS в head через `innerHTML` ([plugins/nuxt.ts:14](../../lib/plugins/nuxt.ts#L14)) — содержимое `cssComponents` собирается изнутри библиотеки, не от пользовательского input. Risk surface ограничен.
 - `runtimeDir` добавляется в `transpile` — Nuxt прогонит SFC через свой компилятор. Корректность зависит от Nuxt версии.
 
@@ -321,7 +324,7 @@ await setup({
 | `Cannot find module "fishtvue/module"` | Pre-install: модуль перечислен в `nuxt.config.ts`, но `fishtvue` ещё не в `node_modules`. | `pnpm add fishtvue` затем перезапусти `nuxi`. |
 | `Error while importing module fishtvue/module: Cannot find module '@nuxt/kit'` | fishtvue ≤ 1.0.1: `@nuxt/kit` был optional peer и не ставился. Чаще всего проявляется при `npm install` внутри pnpm-монорепозитория. | Обнови fishtvue до ≥ 1.0.2 (`@nuxt/kit` в `dependencies`). На 1.0.1 — поставь `@nuxt/kit` в приложение явно или устанавливай тем же менеджером, что и весь репозиторий. |
 | CSS не появляется в HTML на сервере | Server plugin не запустился — возможно, проблема `(process as any).server` детекта в Nuxt 4 (у Nuxt 4 рекомендуется `import.meta.server`). | Проверь head-вывод: `view-source:`; см. Known issues. |
-| Опции не применяются | Передаются через `fishtvue:` ключ, но не доходят до plugin'а. | Проверь, что `MODULE_OPTIONS` ([module/nuxt.ts:78](../../lib/module/nuxt.ts#L78)) не содержит твой ключ — иначе он отфильтруется. |
+| Опции не применяются | Передаются через `fishtvue:` ключ, но не доходят до plugin'а. | Проверь, что `MODULE_OPTIONS` ([module/runtime.ts:83](../../lib/module/runtime.ts#L83)) не содержит твой ключ — иначе он отфильтруется. |
 | Конфликт двух SSR-инжекций | Server plugin + клиентский `useStyle` дают два `<style>`-блока. | Браузер дедупит идентичные правила; визуально разницы нет. |
 | Nuxt v3 vs v4 — поведение auto-import | В Nuxt 4 поведение `addComponent` слегка отличается, особенно для layered проектов. | Тестируй в reference-app. См. Known issues. |
 
@@ -348,12 +351,12 @@ await setup({
 
 ### Skipped tests
 
-~~В пакете нет собственных тест-файлов.~~ 2026-09-05 — заведён [module/nuxt.test.ts](../../lib/module/nuxt.test.ts) (11 тестов, `lib/module` 100% stmts / 75% branch): auto-import, `prefix`, `autoImport: false`, обе ветки `disableGlobalStyles`, отсечение `MODULE_OPTIONS`, инвариант compound-детей. `lib/plugins/` остаётся без тестов — SSR-инжекция проверяется только косвенно.
+~~В пакете нет собственных тест-файлов.~~ 2026-09-05 — заведён [module/nuxt.test.ts](../../lib/module/nuxt.test.ts) (11 тестов, `lib/module` 100% stmts / 75% branch): auto-import, `prefix`, `autoImport: false`, обе ветки `disableGlobalStyles`, отсечение `MODULE_OPTIONS`, инвариант compound-детей. SSR-инжекцию проверяет Playwright по атрибуту `data-fishtvue-style-id` в HTML ответа Nuxt.
 
 ### API inconsistencies
 
 - `MODULE_OPTIONS = ["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]` — захардкоженный массив. При добавлении нового поля в `ModuleOptions` нужно обновлять вручную. Контракт отсечения покрыт тестом, но сам список — нет.
-- `FISHT_VUE_COMPONENTS` заполняется вручную и не сверяется с [lib/index.ts](../../lib/index.ts). Для `FISHT_VUE_SUBCOMPONENTS` инвариант против compound-баррелей заведён 2026-09-05 — именно он вскрыл отсутствие `MenuItem`/`MenuGroup`/`AccordionItem`.
+- `FISHT_VUE_COMPONENTS` заполняется вручную и сверяется тестом с [lib/index.ts](../../lib/index.ts). Для `FISHT_VUE_SUBCOMPONENTS` инвариант против compound-баррелей заведён 2026-09-05 — именно он вскрыл отсутствие `MenuItem`/`MenuGroup`/`AccordionItem`.
 - `(process as any).server` в [plugins/nuxt.ts:6](../../lib/plugins/nuxt.ts#L6) — устаревший подход. Канон Nuxt 3.10+: `import.meta.server`. В Nuxt 4 `process` тоже работает, но не гарантировано.
 - `@ts-ignore` в [plugins/Plugins.d.ts:4](../../lib/plugins/Plugins.d.ts#L4) и [plugins/nuxt.ts:12](../../lib/plugins/nuxt.ts#L12) скрывают типовые расхождения с `@nuxt/schema`.
 - `prefix: ""` (пустая строка) — техника для отсутствия префикса; type не запрещает `undefined`. Defaults считают, что `prefix` всегда присутствует.

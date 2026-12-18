@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from "vue"
-  import Calendar from "fishtvue/calendar/Calendar.vue"
+  import Calendar from "fishtvue/calendar"
   const selectedDate = ref()
 </script>
 

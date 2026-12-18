@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from "vue"
-  import Switch from "fishtvue/switch/Switch.vue"
+  import Switch from "fishtvue/switch"
   const isChecked = ref(false)
 </script>
 

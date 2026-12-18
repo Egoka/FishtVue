@@ -121,14 +121,16 @@ describe("lib/package.json dependency contract (Wave 2.1)", () => {
     // Модуль исполняется в Node на этапе сборки Nuxt: всё, что он импортирует не из `node:` и не из
     // самого fishtvue, обязано приехать вместе с пакетом. Type-only импорты в рантайм не попадают;
     // `#app` — строка шаблона generated-плагина (alias Nuxt-приложения), а не импорт модуля.
-    const src = readFileSync(resolve(process.cwd(), "lib/module/nuxt.ts"), "utf-8")
+    const src = ["nuxt.ts", "runtime.ts"]
+      .map((file) => readFileSync(resolve(process.cwd(), "lib/module", file), "utf-8"))
+      .join("\n")
     const external = [...src.matchAll(/^import\s+(?!type\b)[^"']*from\s+["']([^"']+)["']/gm)]
       .map((m) => m[1])
       .filter((s) => !/^(node:|fishtvue\/|\.|#)/.test(s))
     expect(external.length).toBeGreaterThan(0)
     for (const specifier of external) {
       const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0]
-      expect(deps[name], `${name} is imported by lib/module/nuxt.ts`).toBeDefined()
+      expect(deps[name], `${name} is imported by lib/module`).toBeDefined()
     }
   })
 

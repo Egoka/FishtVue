@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import Input from "fishtvue/input/Input.vue"
-  import Button from "fishtvue/button/Button.vue"
+  import Input from "fishtvue/input"
+  import Button from "fishtvue/button"
 </script>
 <template>
   <div class="about">

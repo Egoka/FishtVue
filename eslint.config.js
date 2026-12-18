@@ -202,6 +202,8 @@ export default defineConfig([
     "dist/**/*",
     "node_modules/**/*",
     "coverage/**/*",
+    "playwright-report/**/*",
+    "test-results/**/*",
     "**/dist/**/*",
     "**/node_modules/**/*",
     "**/.nuxt/**/*",

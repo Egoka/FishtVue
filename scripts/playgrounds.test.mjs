@@ -1,0 +1,47 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { join } from "node:path"
+import { playground, sourceEntry, lib, repo } from "./playgrounds.mjs"
+
+test("локальные entry и опубликованный пакет не смешиваются", () => {
+  assert.throws(() => playground("vue", "unknown"), /FISHTVUE_SOURCE/)
+  const ports = new Set()
+  for (const app of ["vue", "nuxt"]) {
+    const local = playground(app, "local")
+    const npm = playground(app, "npm")
+    assert.equal(local.root, lib)
+    assert.match(npm.root, /node_modules/)
+    assert.equal(local.otherPort, npm.port)
+    assert.equal(npm.otherPort, local.port)
+    assert.equal(npm.alias.length, 0)
+    ports.add(npm.port)
+    ports.add(local.port)
+  }
+  assert.equal(ports.size, 4)
+  assert.equal(sourceEntry("table"), join(lib, "table/index.ts"))
+  assert.equal(sourceEntry("button"), join(lib, "button/Button.vue"))
+  assert.equal(sourceEntry("plugins/nuxt.mjs"), join(lib, "plugins/nuxt.ts"))
+  for (const [, name] of readFileSync(join(lib, "index.ts"), "utf8").matchAll(/default as (\w+)/g)) {
+    assert.ok(existsSync(sourceEntry(name.toLowerCase())), name)
+  }
+})
+
+test("песочницы используют только публичные импорты", () => {
+  for (const app of ["vue", "nuxt"]) {
+    const { dir, manifest } = playground(app, "npm")
+    const folders = app === "vue" ? ["src"] : ["components", "pages", "layouts", "composables"]
+    const files = folders.flatMap((folder) =>
+      readdirSync(join(dir, folder), { recursive: true }).map((file) => join(dir, folder, file))
+    )
+    if (app === "nuxt") files.push(join(dir, "app.vue"))
+    files.push(join(repo, "e2e", "ComponentCase.vue"))
+    for (const file of files.filter((file) => /\.(ts|vue)$/.test(file))) {
+      const code = readFileSync(file, "utf8")
+      assert.doesNotMatch(code, /["'](?:\.\.\/)+lib\//, file)
+      for (const [, name] of code.matchAll(/["']#?fishtvue\/([^"']+)["']/g)) {
+        assert.ok(manifest.exports["./" + name], file + " → " + name)
+      }
+    }
+  }
+})

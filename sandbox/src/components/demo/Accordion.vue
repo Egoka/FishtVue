@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from "vue"
-  import Accordion from "fishtvue/accordion/Accordion.vue"
+  import Accordion from "fishtvue/accordion"
 
   const items = ref([
     {
