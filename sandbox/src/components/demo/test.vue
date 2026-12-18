@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import type { TableColumn } from "fishtvue/table"
   import type { Panel } from "fishtvue/split"
-  import Split from "fishtvue/split/Split.vue"
-  import Table from "fishtvue/table/Table.vue"
-  import Badge from "fishtvue/badge/Badge.vue"
-  import Button from "fishtvue/button/Button.vue"
-  import Form from "fishtvue/form/Form.vue"
+  import Split from "fishtvue/split"
+  import Table from "fishtvue/table"
+  import Badge from "fishtvue/badge"
+  import Button from "fishtvue/button"
+  import Form from "fishtvue/form"
   import type { FormProps } from "fishtvue/form"
   import { ref, shallowRef } from "vue"
 
@@ -420,7 +420,7 @@
           toolbar: 'flex-col md:flex-row'
         }"
         pagination
-        @click-row="open">
+        v-on="{ clickRow: open }">
         <template #toolbar>
           <div class="flex items-start gap-2 justify-between my-2.5 ml-5 text-xs sm:text-base">
             <div class="">
@@ -445,9 +445,9 @@
         <Button
           class="absolute -top-1 -right-1 z-10"
           type="icon"
-          :mode="'primary'"
+          variant="primary"
           icon="x-mark"
-          @click="close"></Button>
+          v-on="{ click: close }"></Button>
         <div class="px-4 py-6">
           <div class="mb-6">
             <h2 class="text-xl font-semibold text-black dark:text-zinc-300 mb-2">Редактирование пользователя</h2>
@@ -461,7 +461,7 @@
             :structure="formStructure"
             modeValidate="onChange"
             submitButton="Сохранить"
-            @submit="handleSubmit" />
+            v-on="{ submit: handleSubmit }" />
         </div>
       </div>
     </template>

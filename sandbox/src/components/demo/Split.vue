@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import Split from "fishtvue/split/Split.vue"
+  import Split from "fishtvue/split"
 </script>
 <template>
   <div

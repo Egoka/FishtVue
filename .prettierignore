@@ -1,6 +1,8 @@
 # Ignore artifacts:
 build
 coverage
+playwright-report
+test-results
 dist
 public
 styles
@@ -21,4 +23,3 @@ node_modules
 scripts/update-project-structure.js
 scripts/validate-task.js
 eslint.config.ts
-knip.config.ts

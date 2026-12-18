@@ -1,7 +1,7 @@
 ---
 title: Issues — Nuxt module + plugins
 summary: Аудит lib/module + lib/plugins. Issue 4 (peer range @nuxt/kit) закрыт 2026-06-19 (Wave 2.1); Issues 1 (частично), 2, 5 закрыты 2026-09-05 — заведён nuxt.test.ts (lib/module 0% → 100% stmts), удалено мёртвое version-detection через require, реализован disableGlobalStyles. 2026-09-27 — найдены и закрыты два дефекта упаковки 1.0.1 — @nuxt/kit переехал из optional peer в dependencies (Issue 9), exports `./module` указывал на несуществующий `module/nuxt.mjs` (Issue 10).
-updated: 2026-09-27
+updated: 2026-12-18
 audit-checklist: 60-point + Configuration support
 source: lib/module/, lib/plugins/
 related-doc: ../architecture/nuxt-module.md
@@ -201,7 +201,7 @@ Plugins.ts 6 lines, nuxt.ts 22 lines — coverage 0%. Server plugin критич
 
 - **Категория:** A3 (классификация зависимостей)
 - **Severity:** ~~high~~
-- **Где:** [lib/package.json:73](../../lib/package.json#L73), [module/nuxt.ts:1](../../lib/module/nuxt.ts#L1)
+- **Где:** [lib/package.json:73](../../lib/package.json#L73), [module/runtime.ts:1](../../lib/module/runtime.ts#L1)
 
 ### Что найдено
 

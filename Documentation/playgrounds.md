@@ -1,64 +1,76 @@
 ---
-title: Playgrounds (sandbox & sandbox-nuxt)
-summary: Назначение и workflow двух песочниц для экспериментов и regression-репро.
-updated: 2026-09-14
+title: Песочницы Vue и Nuxt
+summary: Переключение между lib/ и npm, параллельное сравнение и браузерные тесты.
+updated: 2026-12-18
 ---
 
-# Playgrounds (sandbox & sandbox-nuxt)
+# Песочницы Vue и Nuxt
 
-## 1. Purpose
+## Первый запуск
 
-Два пакета в монорепе — `sandbox` и `sandbox-nuxt` — это **чёрные ящики для экспериментов**: ручная проверка нового компонента, воспроизведение багов, изоляция проблемы перед написанием регрессионного теста.
-
-Они **НЕ являются источником паттернов** для библиотеки и **НЕ копируются в документацию** в качестве примеров. Канон — только [lib/](../lib). Внутренняя документация в [Documentation/](.) использует только fenced code blocks с компилируемыми против реального публичного API сниппетами.
-
-## 2. When to use which
-
-- **`sandbox`** ([sandbox/](../sandbox)) — Vite + Vue 3, TypeScript, без SSR. Единственный потребитель в репозитории, который собирается против живой `lib/` (alias `fishtvue` → `../lib`), поэтому он же и проверяет публичный API на вменяемость. Подходит для:
-  - Быстрой пробы новой идеи.
-  - Проверки UX-сценария на реальном компоненте.
-  - Воспроизведения SPA-бага.
-
-  `pnpm sandbox:build` = `vue-tsc --noEmit` + `vite build`, и типовая проверка идёт со **`strictTemplates`** ([sandbox/tsconfig.json](../sandbox/tsconfig.json)): незнакомый проп в шаблоне — ошибка, а не молчаливый fallthrough-атрибут. Без этого песочница отстаёт от API незаметно — ровно так она и пропустила восемь волн редизайна props 1.0.0.
-
-  Проверка сужена до файлов песочницы обёрткой [scripts/typecheck.mjs](../sandbox/scripts/typecheck.mjs): SFC библиотеки попадают в программу TypeScript (импорт идёт raw-путём `fishtvue/{name}/{Name}.vue` — конвенция репозитория, `{name}.mjs` существует только в `dist/`), и `strictTemplates` начинает проверять ещё и их шаблоны. Это отдельный долг `lib/`, к песочнице отношения не имеющий.
-- **`sandbox-nuxt`** ([sandbox-nuxt/](../sandbox-nuxt)) — Nuxt 4 проект. Подходит для:
-  - Проверки интеграции с Nuxt — auto-import, layers, server routes, SSR.
-  - Тестирования модуля `fishtvue/module` и плагина `fishtvue/plugins/nuxt`.
-  - Воспроизведения SSR/hydration-багов.
-
-Если нужно проверить behavior в Nuxt 3 (а не 4) — установи `nuxt: "^3.x"` в `sandbox-nuxt/package.json` локально и не коммить change.
-
-## 3. How to run
+Работайте из корня репозитория с Node 22 или 24 и pnpm 11.23.0. Для чистого checkout установите зависимости корня, затем обеих песочниц и Chromium.
 
 ```bash
-# Vite-песочница
-pnpm sandbox:dev
-
-# Nuxt 4 песочница
-pnpm --filter sandbox-nuxt dev
+pnpm install --frozen-lockfile
+pnpm playgrounds:install
+pnpm sandbox:compare
 ```
 
-Обе песочницы импортируют `fishtvue` через workspace-link — изменения в `lib/` подхватываются hot-reload без отдельной сборки.
+Если pnpm 11 сообщает об отключённых build scripts при установке корня, используйте локальный список `allowBuilds` из [CI](../.github/workflows/pull_request.yml). Для каждой песочницы свой список уже сохранён в репозитории. У приложений отдельные lockfile и `node_modules`.
 
-## 4. Workflow
+## Выбор источника
 
-1. Создай файл в `sandbox/src/components/` (или `sandbox-nuxt/components/` для Nuxt). Имя — короткое, описательное.
-2. Импортируй компонент из `fishtvue/{name}` (точечный импорт). Не из barrel `fishtvue` — для tree-shake-проверки в Nuxt.
-3. Воспроизведи сценарий. Минимизируй до 30-50 строк.
-4. Если нашёл проблему — пиши **регрессионный тест** в `lib/{name}/{Name}.test.ts` (Vitest 4 + `@vue/test-utils`).
-5. **Не коммить** experiment-код в качестве документационного примера. Demo для публичного сайта живут в `/docs/components/demo/` (Nuxt Content) — отдельный workflow, не часть `Documentation/`.
+| Окружение | Локальные исходники с HMR | Установленный пакет | Одновременный запуск |
+|---|---|---|---|
+| Vue 3 + Vite | `pnpm sandbox:dev` · [5173](http://localhost:5173) | `pnpm sandbox:dev:npm` · [5174](http://localhost:5174) | `pnpm sandbox:compare` |
+| Nuxt 4 + SSR | `pnpm sandbox-nuxt:dev` · [3000](http://localhost:3000) | `pnpm sandbox-nuxt:dev:npm` · [3001](http://localhost:3001) | `pnpm sandbox-nuxt:compare` |
 
-## 5. Caveats
+Нажмите индикатор **LOCAL** или **NPM** справа вверху, чтобы открыть тот же URL на соседнем порту. Сначала запустите обе версии. Например, сравните [локальный Dialog](http://localhost:5173/e2e/dialog) и [опубликованный Dialog](http://localhost:5174/e2e/dialog). Для остановки пары используйте Ctrl+C.
 
-- `sandbox-nuxt` использует Nuxt 4 — поведение auto-import и layers может отличаться от:
-  - публичного сайта `docs/` (Nuxt 3),
-  - Nuxt 3 проекта пользователя.
-- Версии `fishtvue` в песочницах могут отставать от `lib/` — это **допустимо** (workspace-link обычно подхватывает актуальную версию, но при ручной правке `package.json` песочницы возможны рассинхроны).
-- README'ы внутри песочниц минимальны — этот документ единственный источник истины об их назначении.
+Для проверки типов, сборки и просмотра результата замените `dev` на `typecheck`, `build` или `preview`. Сохраняйте суффикс `:npm`, если он нужен. Например, `pnpm sandbox-nuxt:build:npm` и затем `pnpm sandbox-nuxt:preview:npm`. Корневая команда запуска передаёт `FISHTVUE_SOURCE=local|npm` дочернему процессу. При прямом запуске из папки приложения без переменной выбирается local.
 
-## 6. Known issues
+Версия npm зафиксирована в lockfile. Для согласованного обновления запустите `pnpm fishtvue:update`, затем `pnpm test:e2e:all` и проверьте diff обоих lockfile. Команда обновления может перейти на следующий major. Сайт `docs` остаётся отдельным приложением на 0.2.11.
 
-На момент ревизии (2026-05-09) известных проблем нет.
+## Как устроены импорты
 
-Если найдёшь sandbox-bug, влияющий на воспроизведение, заведи issue на [github.com/Egoka/FishtVue/issues](https://github.com/Egoka/FishtVue/issues) с минимальным repro и тегом `sandbox`.
+Используйте публичные пути в обоих режимах.
+
+```ts
+import Button from "fishtvue/button"
+import Table, { Column } from "fishtvue/table"
+import { openAlert } from "fishtvue/alert"
+```
+
+[Общий resolver](../scripts/playgrounds.mjs) сопоставляет точечные импорты с исходниками. Для compound-компонентов выбирается index.ts. В режиме npm Vite загружает пакет из приложения через exports. Проверка `pnpm test:playgrounds` ловит приватные пути в демо. Nuxt подключает [общую регистрацию](../lib/module/runtime.ts#L10) с локальным resolver или штатный `fishtvue/module` из npm.
+
+Конфигурации используют один Vue runtime на приложение. У каждого режима отдельные Vite cache, каталог сборки и tsconfig. IDE по умолчанию использует локальные типы. Для сверки с пакетом запускайте `typecheck:npm`. При проверке приложений [обёртка vue-tsc](../scripts/typecheck-playground.mjs) отдельно считает диагностику из `../lib/` в local. Саму библиотеку проверяют корневые `pnpm typecheck` и `pnpm test`.
+
+## E2E
+
+| Команда | Проверки |
+|---|---|
+| `pnpm test:e2e` | Обе локальные песочницы |
+| `pnpm test:e2e:npm` | Оба npm-приложения |
+| `pnpm test:e2e:all` | Полная матрица |
+| `pnpm test:e2e:vue` или `pnpm test:e2e:nuxt` | Одно локальное приложение |
+| `pnpm test:e2e:all --grep Button` | Выбранный компонент во всех окружениях |
+| `pnpm test:e2e:ui` или `pnpm test:e2e:report` | Интерактивный запуск или HTML-отчёт |
+
+Playwright запускает собственные серверы на портах 15173, 15174, 13000 и 13001. В Chromium проверяются реальные запросы модуля config, источник на странице, действия пользователя и ошибки браузера. Для Nuxt дополнительно проверяются исходная разметка Button и Select, SSR-стили и hydration. В local любые сообщения о hydration mismatch приводят к падению теста. Для проверки обеих регрессий в Nuxt выполните `pnpm test:e2e:nuxt --grep 'Split|Select'`. На PR запускается local. В GitHub Actions для ручного запуска Run Tests можно выбрать local, npm или all.
+
+### Холодный запуск Nuxt
+
+При первом открытии страницы Nuxt Vite мог обнаружить новые импорты, пересобрать зависимости и вернуть `504 Outdated Optimize Dep` по старым URL. В режиме npm [Nuxt передаёт Vite](../sandbox-nuxt/nuxt.config.ts#L48-L69) сразу `fishtvue/config` и компоненты, которые есть и в локальном списке, и в `exports` установленного пакета. В тот же проход входят зависимости главной страницы и вложенные импорты Heroicons, date-fns и lodash-es. Это позволяет открывать демостраницу одновременно со страницами компонентов. В local Vite сканирует [lib/index.ts](../lib/index.ts#L1), чтобы найти зависимости исходников до открытия страницы и сохранить HMR компонентов.
+
+Чтобы воспроизвести холодный запуск, остановите E2E-серверы и переместите `sandbox-nuxt/node_modules/.vite-e2e-npm` и `sandbox-nuxt/.nuxt/e2e-npm` во временный каталог, если они существуют. Запустите `pnpm test:e2e:npm --retries=0`. [Playwright отслеживает HTTP 504 и повторные загрузки документа](../e2e/components.spec.mjs#L235-L245). Проверка первого открытия заканчивается после mount, до действий пользователя.
+
+### Добавление компонента
+
+При добавлении компонента в [barrel](../lib/index.ts#L1) добавьте сценарий в [спецификацию](../e2e/components.spec.mjs) и страницу в [общий набор примеров](../e2e/ComponentCase.vue). Адрес формируется из имени компонента в нижнем регистре, например `/e2e/virtualscroller`. До первой публикации добавьте имя в `unpublished` и разместите импорт новинки в отдельном локальном примере, чтобы сборка npm не зависела от него. Отсутствие ранее опубликованного компонента считается ошибкой.
+
+## Known issues & limitations
+
+- Выполняйте `pnpm sandbox-nuxt:typecheck` и `pnpm sandbox-nuxt:typecheck:npm` до или после E2E. Встроенный `nuxt prepare` перезаписывает сгенерированный `tsconfig.json`, из-за чего Vite может перезагрузить открытую страницу во время теста.
+- Только для `nuxt-npm` с `fishtvue@1.0.2` Playwright отмечает как ожидаемый сбой известное расхождение `flex` у Split при hydration. Проверки изменения размеров и восстановления после перезагрузки обязательны. Для строгого прогона опубликованной версии выполните `FISHTVUE_STRICT_HYDRATION=1 pnpm test:e2e:npm --grep Split`.
+- Local проверяет живой код. Содержимое публикации проверяйте после `pnpm lib:build` командой `pnpm exec vitest run lib/package.test.ts --coverage.enabled=false`.
+- Песочницы предназначены для экспериментов. Источник соглашений библиотеки — [lib/](../lib/).

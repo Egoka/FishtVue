@@ -202,6 +202,8 @@ export default defineConfig([
     "dist/**/*",
     "node_modules/**/*",
     "coverage/**/*",
+    "playwright-report/**/*",
+    "test-results/**/*",
     "**/dist/**/*",
     "**/node_modules/**/*",
     "**/.nuxt/**/*",
@@ -214,7 +216,6 @@ export default defineConfig([
     ".claude/scripts/**/*",
     "scripts/update-project-structure.js",
     "scripts/validate-task.js",
-    "eslint.config.ts",
-    "knip.config.ts"
+    "eslint.config.ts"
   ])
 ])

@@ -1,0 +1,19 @@
+{
+  // Nuxt и Nuxt Content подключают эти файлы по соглашению и через Markdown.
+  "entry": [
+    "app.vue!",
+    "app.config.ts!",
+    "assets/css/main.css!",
+    "{layouts,pages}/**/*.vue!",
+    "components/**/*.vue!",
+    "composables/**/*.ts!",
+    "content.config.ts!"
+  ],
+  "project": [
+    "{app,components,composables,layouts,pages,server}/**/*.{ts,vue}!",
+    "assets/**/*.css!",
+    "*.{ts,vue}!",
+    "scripts/*.js"
+  ],
+  "paths": { "~/*": ["./*"], "@/*": ["./*"] }
+}

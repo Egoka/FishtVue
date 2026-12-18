@@ -74,5 +74,3 @@ export function resolveLocaleMetadata(code: NameLocale | undefined): LocaleMetad
 export function builtInLocales(): LocaleMetadata[] {
   return Object.values(BUILT_IN).map((meta) => ({ ...meta }))
 }
-
-export default BUILT_IN

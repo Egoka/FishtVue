@@ -35,61 +35,6 @@ export type SizeValue = {
 // ============================================
 
 /**
- * Полная палитра цветов Tailwind
- */
-export const FULL_COLOR_PALETTE: ColorDefinition[] = [
-  // Slate
-  { name: "slate", tone: 50, hex: "#f8fafc" },
-  { name: "slate", tone: 100, hex: "#f1f5f9" },
-  { name: "slate", tone: 200, hex: "#e2e8f0" },
-  { name: "slate", tone: 300, hex: "#cbd5e1" },
-  { name: "slate", tone: 400, hex: "#94a3b8" },
-  { name: "slate", tone: 500, hex: "#64748b" },
-  { name: "slate", tone: 600, hex: "#475569" },
-  { name: "slate", tone: 700, hex: "#334155" },
-  { name: "slate", tone: 800, hex: "#1e293b" },
-  { name: "slate", tone: 900, hex: "#0f172a" },
-  { name: "slate", tone: 950, hex: "#020617" },
-
-  // Gray
-  { name: "gray", tone: 50, hex: "#f9fafb" },
-  { name: "gray", tone: 100, hex: "#f3f4f6" },
-  { name: "gray", tone: 200, hex: "#e5e7eb" },
-  { name: "gray", tone: 300, hex: "#d1d5db" },
-  { name: "gray", tone: 400, hex: "#9ca3af" },
-  { name: "gray", tone: 500, hex: "#6b7280" },
-  { name: "gray", tone: 600, hex: "#4b5563" },
-  { name: "gray", tone: 700, hex: "#374151" },
-  { name: "gray", tone: 800, hex: "#1f2937" },
-  { name: "gray", tone: 900, hex: "#111827" },
-  { name: "gray", tone: 950, hex: "#030712" },
-
-  // Red
-  { name: "red", tone: 50, hex: "#fef2f2" },
-  { name: "red", tone: 100, hex: "#fee2e2" },
-  { name: "red", tone: 200, hex: "#fecaca" },
-  { name: "red", tone: 300, hex: "#fca5a5" },
-  { name: "red", tone: 400, hex: "#f87171" },
-  { name: "red", tone: 500, hex: "#ef4444" },
-  { name: "red", tone: 600, hex: "#dc2626" },
-  { name: "red", tone: 700, hex: "#b91c1c" },
-  { name: "red", tone: 800, hex: "#991b1b" },
-  { name: "red", tone: 900, hex: "#7f1d1d" },
-  { name: "red", tone: 950, hex: "#450a0a" },
-
-  // Продолжение для других цветов...
-  { name: "emerald", tone: 100, hex: "#d1fae5" },
-  { name: "green", tone: 200, hex: "#bbf7d0" },
-  { name: "lime", tone: 300, hex: "#bef264" },
-  { name: "orange", tone: 500, hex: "#f97316" },
-  { name: "amber", tone: 600, hex: "#d97706" },
-  { name: "yellow", tone: 700, hex: "#a16207" },
-  { name: "teal", tone: 800, hex: "#115e59" },
-  { name: "cyan", tone: 900, hex: "#164e63" },
-  { name: "sky", tone: 950, hex: "#082f49" }
-]
-
-/**
  * Упрощенная палитра для быстрых тестов
  */
 export const COMMON_COLOR_PALETTE: ColorDefinition[] = [
@@ -474,62 +419,6 @@ export const BREAKPOINTS: MediaQuery[] = [
   { name: "2xl", query: "(min-width: 1536px)", width: "1536px" }
 ]
 
-/**
- * Генерирует тесты для медиа-запросов с произвольными условиями
- */
-export function generateMediaQueryTests(
-  mediaQueries: MediaQuery[],
-  baseClass = "p-0",
-  baseStyle = "padding: 0px"
-): TestCase[] {
-  return mediaQueries.map(({ name, query }) => ({
-    classValue: `${name}:${baseClass}`,
-    expected: `@media ${query} {\n.${name}\\:${baseClass} {\n  ${baseStyle};\n}\n}`
-  }))
-}
-
-/**
- * Медиа-запросы для предпочтений
- */
-export const PREFERENCE_MEDIA_QUERIES: MediaQuery[] = [
-  { name: "motion-reduce", query: "(prefers-reduced-motion: reduce)" },
-  { name: "motion-safe", query: "(prefers-reduced-motion: no-preference)" },
-  { name: "contrast-more", query: "(prefers-contrast: more)" },
-  { name: "contrast-less", query: "(prefers-contrast: less)" }
-]
-
-// ============================================
-// УТИЛИТЫ
-// ============================================
-
-/**
- * Создает escaped версию класса для CSS селектора
- */
-export function escapeClassName(className: string): string {
+function escapeClassName(className: string): string {
   return className.replace(/[^a-zA-Z0-9-_]/g, "\\$&")
-}
-
-/**
- * Форматирует CSS правило
- */
-export function formatCSSRule(selector: string, properties: string): string {
-  return `${selector} {\n  ${properties}\n}`
-}
-
-/**
- * Оборачивает CSS правило в медиа-запрос
- */
-export function wrapInMedia(cssRule: string, mediaQuery: string): string {
-  return `${mediaQuery} {\n${cssRule}\n}`
-}
-
-/**
- * Создает тест кейс из данных
- */
-export function createTestCase(classValue: string, cssRule: string): TestCase {
-  const escapedClass = escapeClassName(classValue)
-  return {
-    classValue,
-    expected: formatCSSRule(`.${escapedClass}`, cssRule)
-  }
 }

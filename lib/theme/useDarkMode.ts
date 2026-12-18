@@ -20,7 +20,7 @@ import { useFishtVue } from "fishtvue/config"
  * const isDark = useDarkMode()
  * const color = computed(() => (isDark.value ? "theme.600" : "theme.500"))
  */
-export function useDarkMode(): Ref<boolean> {
+export default function useDarkMode(): Ref<boolean> {
   const isDark = ref<boolean>(false)
   if (!isClient()) return isDark
 
@@ -52,5 +52,3 @@ export function useDarkMode(): Ref<boolean> {
 
   return isDark
 }
-
-export default useDarkMode

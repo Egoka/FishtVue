@@ -320,7 +320,7 @@ describe("Split", () => {
 
 ### Incomplete or stubbed behavior
 
-- Coverage 86.4% statements / 73.5% branch (2026-09-27, 69 кейсов). Часть ветвей геометрии resize (`resizePanel` math) проверяется через mock'и `getBoundingClientRect`/`ResizeObserver` — реальный pixel-perfect resize валидируется только в браузере.
+- Coverage 86.4% statements / 73.5% branch (2026-12-18, 69 кейсов). Часть ветвей геометрии resize (`resizePanel` math) проверяется через mock'и `getBoundingClientRect`/`ResizeObserver` — реальный pixel-perfect resize валидируется только в браузере.
 
 ### Skipped tests
 

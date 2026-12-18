@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from "vue"
-  import Select from "fishtvue/select/Select.vue"
+  import Select from "fishtvue/select"
 
   const data = ref([
     "apple",

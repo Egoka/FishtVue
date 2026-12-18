@@ -1,7 +1,7 @@
 ---
 title: Installation
 summary: Установка fishtvue в Vite (Vue 3) и Nuxt 3/4 проектах. §2.5 — publish contract (ESM-only, sideEffects, files-whitelist, sourcemaps). Wave 2.1 — vue → required peer, тяжёлые deps (v-calendar/quill/gsap) → optional peer. 1.0.2 — @nuxt/kit из optional peer в dependencies.
-updated: 2026-09-27
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -141,7 +141,7 @@ export default defineNuxtConfig({
 
 ### 4.3 Nuxt 4 (экспериментально)
 
-То же самое — модуль определяет Nuxt 4 через `nuxt/package.json` ([module/nuxt.ts:18](../lib/module/nuxt.ts#L18)) и работает корректно. Однако auto-import-поведение Nuxt 4 отличается от Nuxt 3 — рекомендуется явная проверка после установки.
+Используйте ту же регистрацию, что и в Nuxt 3. Для проверки auto-import и SSR предусмотрена [песочница Nuxt 4](./playgrounds.md).
 
 ## 5. Props
 
@@ -200,7 +200,7 @@ export default defineNuxtConfig({
 })
 ```
 
-Передача всего, кроме module-only-полей (`global`, `mode`, `prefix`, `autoImport`, `disableGlobalStyles`), пробрасывается в `app.use(FishtVue, …)` через generated plugin ([module/nuxt.ts:63](../lib/module/nuxt.ts#L63)).
+Передача всего, кроме module-only-полей (`global`, `mode`, `prefix`, `autoImport`, `disableGlobalStyles`), пробрасывается в `app.use(FishtVue, …)` через generated plugin ([module/runtime.ts:64](../lib/module/runtime.ts#L64)).
 
 ### 9.3 Точечный импорт без auto-import (Nuxt)
 
@@ -370,19 +370,14 @@ describe("Button after install", () => {
 
 На момент ревизии (2026-05-09) комментариев `TODO/FIXME/HACK/XXX` в [module/nuxt.ts](../lib/module/nuxt.ts) и [plugins/Plugins.ts](../lib/plugins/Plugins.ts) не зафиксировано.
 
-### Incomplete or stubbed behavior
+### Проверка установки
 
-- `getNuxtVersion()` ([module/nuxt.ts:10–17](../lib/module/nuxt.ts#L10-L17)) при отсутствии `nuxt/package.json` возвращает hardcoded `"4.0.0"`, что обманчиво в окружениях, где Nuxt не установлен. Это не блокирующая проблема — модуль регистрируется только при включенном Nuxt.
-- В [module/nuxt.ts:62](../lib/module/nuxt.ts#L62) переменная `importPath` всегда равна `"#app"` независимо от `isV4`. Текущая логика рабочая, но детект v3/v4 не используется по назначению.
-
-### Skipped tests
-
-В пакете `lib/module/` и `lib/plugins/` тестов нет — установка проверяется интеграционно через `sandbox-nuxt`.
+Регистрацию проверяет [nuxt.test.ts](../lib/module/nuxt.test.ts#L1), а SSR, hydration и установку пакета — [Playwright](./playgrounds.md).
 
 ### API inconsistencies
 
 - `FishtVueOptions` (Nuxt) расширяет `FishtVueConfiguration`, но поле `componentsStyle` не используется на уровне модуля — оно прокидывается в плагин и читается уже компонентами.
-- `MODULE_OPTIONS` ([module/nuxt.ts:78](../lib/module/nuxt.ts#L78)) перечисляет поля для отсечения от plugin-конфига: `["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]`. Если в `ModuleOptions` ([module/index.d.ts:9–37](../lib/module/index.d.ts#L9-L37)) появятся новые поля — список нужно обновить вручную. Само отсечение покрыто тестом ([module/nuxt.test.ts](../lib/module/nuxt.test.ts)), синхронность списка с типом — нет.
+- `MODULE_OPTIONS` ([module/runtime.ts:83](../lib/module/runtime.ts#L83)) перечисляет поля для отсечения от plugin-конфига: `["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]`. Если в `ModuleOptions` ([module/index.d.ts:9–37](../lib/module/index.d.ts#L9-L37)) появятся новые поля — список нужно обновить вручную. Само отсечение покрыто тестом ([module/nuxt.test.ts](../lib/module/nuxt.test.ts)), синхронность списка с типом — нет.
 
 ### Behavioral caveats
 

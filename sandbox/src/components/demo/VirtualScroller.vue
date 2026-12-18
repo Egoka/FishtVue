@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from "vue"
-  import VirtualScroller from "fishtvue/virtualscroller/VirtualScroller.vue"
+  import VirtualScroller from "fishtvue/virtualscroller"
 
   // Большой набор данных, который реально нужно скроллить — рендерится только видимое окно.
   const items = ref(
@@ -12,7 +12,7 @@
   )
 
   const scrollbar = ref<"macos" | "thin">("macos")
-  const vsRef = ref<InstanceType<typeof VirtualScroller> | null>(null)
+  const vsRef = ref<import("fishtvue/virtualscroller").VirtualScrollerExpose | null>(null)
 
   function scrollRandom() {
     vsRef.value?.scrollToIndex(Math.floor(Math.random() * items.value.length), "smooth")

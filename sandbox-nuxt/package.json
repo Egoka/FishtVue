@@ -29,7 +29,8 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "start": "nuxt start",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt prepare && node ../scripts/typecheck-playground.mjs"
   },
   "dependencies": {
     "@iconify/vue": "^5.0.0",
@@ -37,12 +38,23 @@
     "@tailwindcss/vite": "^4.1.4",
     "@vueuse/core": "^13.2.0",
     "clsx": "^2.1.1",
-    "fishtvue": "^0.2.4",
+    "fishtvue": "^1.0.2",
     "nuxt": "^4.1.2",
     "p5i": "^0.6.0",
     "tailwind-merge": "^3.3.0",
     "tailwindcss": "^4.1.4",
     "vue": "latest",
-    "vue-router": "latest"
+    "v-calendar": "^3.1.2",
+    "@vueup/vue-quill": "^1.2.0",
+    "quill": "^2.0.2",
+    "gsap": "^3.12.5"
+  },
+  "packageManager": "pnpm@11.23.0+sha512.f00082e5b283a199b74e079da28d155c008fe232f44c8a06ea7ddfa014ecf719fc362f790ecc67b28106ddac2afb24c49a9a079159da560b2ce7d1e98efd11af",
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vue-tsc": "^3.1.5",
+    "@types/node": "^22.15.3",
+    "@nuxt/kit": "^4.1.2",
+    "jiti": "^2.6.1"
   }
 }
