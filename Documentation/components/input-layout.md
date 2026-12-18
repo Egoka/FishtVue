@@ -1,7 +1,7 @@
 ---
 title: InputLayout
 summary: Контейнер-обёртка для form-controls — label, error, help, clear/copy кнопки. С 1.0.0: `class` — корень, внутренние элементы — карта `classes` (`base`/`label`/`help`/`message`/`before`/`after` + aspect `animation`), positive-булевы `hasValue`/`invalid`/`clearable`.
-updated: 2026-09-14
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -102,7 +102,7 @@ lib/inputlayout/
 
 | Event   | Payload | When fired            |
 | ------- | ------- | --------------------- |
-| `clear` | —       | На клик clear-кнопки. |
+| `clear` | —       | При активации нативной кнопки очистки мышью или клавиатурой. |
 
 v-model: не применимо — InputLayout не имеет собственного value, только отображает.
 
@@ -302,7 +302,7 @@ describe("InputLayout", () => {
 ### Behavioral caveats
 
 - Copy-функционал использует `navigator.clipboard` с feature-detect; при недоступности (HTTP, iframe-sandbox, permission-denied) — fallback на `document.execCommand("copy")` через скрытый `<textarea>`. SSR — no-op без падения.
-- Tooltip'ы для copy/clear через [FixWindow](./fix-window.md) — наследуют все его SSR-проблемы (см. соответствующий документ).
+- Кнопки clear и copy имеют `type="button"` и локализованные доступные имена. Их tooltip открывается через 1000 мс, у подтверждения копирования задержка равна 0.
 - `headerHeight` резолвится из prop `offsetTop` (`number | string | () => number`) — без coupling с разметкой потребителя. По умолчанию `0`.
 - При `clearable: true` без `default-slot` clear-кнопка появляется, но не имеет к чему привязаться.
 - Слоты `help` / `messageInvalid` рендерят пользовательский content «как есть» — потребитель отвечает за санитизацию (DOMPurify и т.п.) при передаче server-данных в slot.

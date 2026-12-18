@@ -247,7 +247,7 @@ Guard разбирает тело `*Emits`-блока целиком, поэто
 6. Зарегистрировать в [lib/rollup.config.js](../lib/rollup.config.js) (entries + `EXTERNAL_CORE_DEPENDENCIES`).
 7. Добавить опции в [lib/config/FishtVue.d.ts](../lib/config/FishtVue.d.ts) (`ComponentsOptions`).
 8. При наличии локализации — ключи в [lib/locale/locales/en.ts](../lib/locale/locales/en.ts) и [ru.ts](../lib/locale/locales/ru.ts).
-9. Зарегистрировать в Nuxt module — массив `FISHT_VUE_COMPONENTS` в [module/runtime.ts:84](../lib/module/runtime.ts#L84).
+9. Зарегистрировать в Nuxt module — массив `FISHT_VUE_COMPONENTS` в [lib/module/runtime.ts:90](../lib/module/runtime.ts#L90).
 10. Внутренняя документация: `Documentation/components/<kebab-name>.md` по Шаблону A (см. `.claude/prompts/documentation.md`).
 11. Обновить [Documentation/README.md](./README.md) — добавить ссылку в секцию Components.
 12. Публичная документация (страница на fisht.org) — отдельной задачей в `/docs/`.

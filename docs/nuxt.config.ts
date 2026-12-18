@@ -30,15 +30,11 @@ export default defineNuxtConfig({
     }
   },
   i18n: {
-    bundle: {
-      optimizeTranslationDirective: false
-    },
     locales: [
-      { code: "en", iso: "en-US", file: "en.json", name: "English", flag: "us" },
-      { code: "ru", iso: "ru-RU", file: "ru.json", name: "Русский", flag: "ru" }
+      { code: "en", language: "en-US", file: "en.json", name: "English", flag: "us" },
+      { code: "ru", language: "ru-RU", file: "ru.json", name: "Русский", flag: "ru" }
     ],
     defaultLocale: "en",
-    lazy: false,
     strategy: "prefix_except_default"
   },
   colorMode: {

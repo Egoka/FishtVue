@@ -1,12 +1,10 @@
 import { config } from "@vue/test-utils"
 import ResizeObserver from "resize-observer-polyfill"
 import { afterEach, vi } from "vitest"
-import { mockFishtvueTheme } from "./mocks/fishtvueThemeMock"
+import "./mocks/fishtvueThemeMock"
 
 global.ResizeObserver = ResizeObserver
 config.global.stubs.transition = false
-
-mockFishtvueTheme()
 
 // NB: `enableAutoUnmount` сюда поставить нельзя — setupFiles переисполняются на каждый тест-файл,
 // а счётчик внутри @vue/test-utils глобальный: со второго файла прогон падает с

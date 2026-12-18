@@ -1,7 +1,7 @@
 ---
 title: utils/tailwindHandler
 summary: cn() — слияние Tailwind-классов через clsx + tailwind-merge; mergeClasses() — по-ключевое слияние карт classes.
-updated: 2026-09-27
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -24,7 +24,7 @@ lib/utils/tailwindHandler.d.ts
 lib/utils/tailwindHandler.test.ts   # 12 кейсов
 ```
 
-Зависимости — `clsx ^2.1.x`, `tailwind-merge ^3.4.0` ([lib/package.json:74, 78](../../lib/package.json#L74)).
+Зависимости — `clsx ^2.1.x`, `tailwind-merge ^3.4.0` ([lib/package.json:73–77](../../lib/package.json#L73-L77)).
 
 ## 3. How it works
 

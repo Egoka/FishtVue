@@ -1,7 +1,7 @@
 ---
 title: Label
 summary: props 1.0 (2026-09-14) — `label`/`required`/`labelMode`/`animated`, `class` = корень `<label data-label>`, текст — `classes.text`. Label с пятью режимами (dynamic/static/offset*/vanishing/none), required-маркером, нативной for-связкой с input, default-слотом для кастомного контента и prop `animated` (mount-tick gate против «переезда» позиции). §10.3 — вертикальные смещения через CSS custom properties (2026-09-05).
-updated: 2026-09-14
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -58,7 +58,7 @@ import Label from "fishtvue/label"
 
 ## 5. Props
 
-`LabelProps` ([Label.d.ts:25-95](../../lib/label/Label.d.ts#L25-L95)):
+`LabelProps` ([Label.d.ts:25-98](../../lib/label/Label.d.ts#L25-L98)):
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -68,6 +68,7 @@ import Label from "fishtvue/label"
 | `mode` | `StyleMode` (`"filled" \| "outlined" \| "underlined"`) | `"outlined"` (или из `Label.componentsStyle()`) | Связь с input-mode. |
 | `translateX` | `number \| string` | `0` | Горизонтальный сдвиг. `number` → `${n}px`; строка передаётся as-is (`"1rem"`, `"50%"`, `"var(--x)"`). |
 | `maxWidth` | `number \| string` | `0` | Макс. ширина. `number` → `${n - 38}px`; строка оборачивается в `calc(<value> - 38px)` (`"100%"`, `"5rem"`, `var()`). |
+| `id` | `string` | — | ID корневого label для ссылок через `aria-labelledby`. |
 | `forId` | `string` | — | `id` целевого form-control. Устанавливает нативный `for` атрибут — клик на label фокусирует input, screen-reader озвучивает связку (WCAG 2.1 SC 1.3.1). |
 | `class` | `StyleClass` | — | Классы корня `<label data-label>` (контейнер с позиционированием). |
 | `classes` | `ClassesMap<LabelClassKey>` | — | Карта классов внутренних элементов, см. §5.1. `root` ≡ `class`. |
@@ -100,7 +101,7 @@ import Label from "fishtvue/label"
 
 ## 8. Exposed methods
 
-`LabelExpose` ([Label.d.ts:113-138](../../lib/label/Label.d.ts#L113-L138)):
+`LabelExpose` ([Label.d.ts:116-141](../../lib/label/Label.d.ts#L116-L141)):
 
 | Name | Type | Description |
 |---|---|---|
@@ -183,7 +184,7 @@ const store = useFormStore()
 
 ### 10.1 Global
 
-`LabelOption = Pick<LabelProps, "labelMode" | "mode" | "translateX" | "maxWidth" | "class" | "classes">` ([Label.d.ts:139](../../lib/label/Label.d.ts#L139)). `class`/`classes` сливаются с per-instance по ключу (dev-patterns §2 C).
+`LabelOption = Pick<LabelProps, "labelMode" | "mode" | "translateX" | "maxWidth" | "class" | "classes">` ([Label.d.ts:142](../../lib/label/Label.d.ts#L142)). `class`/`classes` сливаются с per-instance по ключу (dev-patterns §2 C).
 
 ### 10.2 Per-instance
 

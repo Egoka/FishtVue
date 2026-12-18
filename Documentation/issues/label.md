@@ -1,7 +1,7 @@
 ---
 title: Issues — Label
 summary: Аудит Label — 9 из 11 issues ✅ resolved (for-id, dup initStyle, translateX/maxWidth typing, type-via-options, unstyled cross-cutting, motion-safe, default slot, B10 semantic-token, translate через CSS custom properties). Остаются Issues 3 (packaging, cross-cutting закрыт волной 2) и 9 (RTL).
-updated: 2026-09-14
+updated: 2026-12-18
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/label/
 related-doc: ../components/label.md
@@ -130,8 +130,8 @@ type.value === 'offsetDynamic' ? `peer-focus:-translate-y-[48px] peer-focus:tran
 
 - **Категория:** L53
 - **Severity:** ~~medium~~
-- **Где:** [Label.vue:16-18](../../lib/label/Label.vue#L16-L18), [Label.d.ts:122](../../lib/label/Label.d.ts#L122)
-- **Resolution:** при ревизии 2026-05-11 обнаружено, что `type` уже имеет fallback chain `?? options?.type ?? "dynamic"` ([Label.vue:17](../../lib/label/Label.vue#L17)), а `LabelOption = Pick<LabelProps, "type" | "mode" | ...>` уже включает `type` ([Label.d.ts:122](../../lib/label/Label.d.ts#L122)). Тест `uses global 'type' when not provided locally` существует ([Label.test.ts](../../lib/label/Label.test.ts)). Audit-документ был сформирован до фикса и устарел.
+- **Где:** [Label.vue:16-18](../../lib/label/Label.vue#L16-L18), [Label.d.ts:125](../../lib/label/Label.d.ts#L125)
+- **Resolution:** при ревизии 2026-05-11 обнаружено, что `type` уже имеет fallback chain `?? options?.type ?? "dynamic"` ([Label.vue:17](../../lib/label/Label.vue#L17)), а `LabelOption = Pick<LabelProps, "type" | "mode" | ...>` уже включает `type` ([Label.d.ts:125](../../lib/label/Label.d.ts#L125)). Тест `uses global 'type' when not provided locally` существует ([Label.test.ts](../../lib/label/Label.test.ts)). Audit-документ был сформирован до фикса и устарел.
 
 ### Acceptance criteria
 

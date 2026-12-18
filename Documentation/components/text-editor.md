@@ -1,7 +1,7 @@
 ---
 title: TextEditor
 summary: Quill-редактор внутри Dialog с темами Snow/Bubble и кастомным toolbar. mode-цепочка учитывает глобальный componentsStyle (Wave 3.2, 2026-07-02). Native form submit через скрытое поле и полное покрытие тестами — 2026-09-05.
-updated: 2026-09-14
+updated: 2026-12-18
 stability: experimental
 since: 0.2.11
 ---
@@ -27,8 +27,8 @@ lib/texteditor/
 ```
 
 Зависимости:
-- [@vueup/vue-quill](../../lib/package.json) `^1.2.0` + [quill](../../lib/package.json) `^2.0.0` — Vue 3 wrapper + core editor. **Wave 2.1: optional `peerDependencies` + lazy.** Больше не runtime-deps (~200kb quill не тянулся ко всем потребителям): ставит приложение (`pnpm add @vueup/vue-quill quill`). `QuillEditor` грузится lazy в `onMounted` (`(await import("@vueup/vue-quill")).QuillEditor`); без peer редактор не рендерится (`template v-if="QuillEditor"`).
-- CSS темы Snow/Bubble грузятся lazy в том же `onMounted` (`import("@vueup/vue-quill/dist/vue-quill.snow.css")` + `.bubble.css`), а не top-level side-effect-импортом ([rollup.config.js:59–60](../../lib/rollup.config.js#L59-L60) — external).
+- [@vueup/vue-quill](../../lib/package.json) `^1.5.5` + [quill](../../lib/package.json) `2.0.2 || ^2.0.4` — Vue 3 wrapper + core editor. **Wave 2.1: optional `peerDependencies` + lazy.** Больше не runtime-deps (~200kb quill не тянулся ко всем потребителям): ставит приложение (`pnpm add @vueup/vue-quill@^1.5.5 quill@2.0.2`). `QuillEditor` грузится lazy в `onMounted` (`(await import("@vueup/vue-quill")).QuillEditor`); без peer редактор не рендерится (`template v-if="QuillEditor"`).
+- CSS темы Snow/Bubble грузятся lazy в том же `onMounted` (`import("@vueup/vue-quill/dist/vue-quill.snow.css")` + `.bubble.css`), а не top-level side-effect-импортом ([rollup.config.js:60–61](../../lib/rollup.config.js#L60-L61) — external).
 - [Dialog](./dialog.md), [InputLayout](./input-layout.md).
 
 Лицензия quill — BSD-3, vue-quill — MIT (не копилефт).

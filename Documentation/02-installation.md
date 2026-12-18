@@ -1,6 +1,6 @@
 ---
 title: Installation
-summary: Установка fishtvue в Vite (Vue 3) и Nuxt 3/4 проектах. §2.5 — publish contract (ESM-only, sideEffects, files-whitelist, sourcemaps). Wave 2.1 — vue → required peer, тяжёлые deps (v-calendar/quill/gsap) → optional peer. 1.0.2 — @nuxt/kit из optional peer в dependencies.
+summary: Установка fishtvue в Vite (Vue 3) и Nuxt 3/4 проектах. §2.5 — publish contract (ESM-only, sideEffects, files-whitelist, sourcemaps). Wave 2.1 — vue → required peer, тяжёлые deps (v-calendar/quill/gsap) → optional peer. Nuxt Kit загружается из установленного Nuxt.
 updated: 2026-12-18
 stability: stable
 since: 0.2.11
@@ -10,7 +10,7 @@ since: 0.2.11
 
 ## 1. Overview
 
-`fishtvue` поставляется как один npm-пакет с подкаталогами на каждый компонент (`fishtvue/button`, `fishtvue/input`, …) — это даёт точечный импорт без барреля для tree-shaking. Документ описывает три сценария: Vite (Vue 3 SPA), Nuxt 3, Nuxt 4 (экспериментально через тот же модуль).
+`fishtvue` поставляется как один npm-пакет с подкаталогами на каждый компонент (`fishtvue/button`, `fishtvue/input`, …) — это даёт точечный импорт без барреля для tree-shaking. Документ описывает три сценария: Vite (Vue 3 SPA), Nuxt 3, Nuxt 4.
 
 Stability: `stable`. Описание соответствует версии 0.2.11.
 
@@ -39,7 +39,6 @@ Source: [lib/package.json](../lib/package.json), [lib/rollup.config.js](../lib/r
 | ------------------------- | ------------------- | ------------------------------------ |
 | `@heroicons/vue`          | `^2.1.5`            | Icons компонент.                     |
 | `@iconify/vue`            | `^4.1.2`            | Icons компонент (Iconify backend).   |
-| `@nuxt/kit`               | `>=3.0.0`           | Nuxt module `fishtvue/module`. В Vite-бандл не попадает. |
 | `date-fns`                | `^4.1.0`            | Calendar и `dateHandler`.            |
 | `clsx` + `tailwind-merge` | `^2.1.x` / `^3.4.0` | `tailwindHandler.cn`.                |
 | `lodash-es`               | `^4.18.1`           | Локальные утилиты (Select / Table).  |
@@ -49,20 +48,20 @@ Source: [lib/package.json](../lib/package.json), [lib/rollup.config.js](../lib/r
 
 | Пакет                        | Версия      | Optional | Нужен для                                          |
 | ---------------------------- | ----------- | -------- | -------------------------------------------------- |
-| `vue`                        | `^3.5.0`    | **нет**  | Runtime (обязателен).                              |
+| `vue`                        | `^3.5.42`    | **нет**  | Runtime (обязателен).                              |
 | `v-calendar`                 | `^3.0.0`    | да       | `Calendar`.                                        |
-| `@vueup/vue-quill` + `quill` | `^1.2.0` / `^2.0.0` | да | `TextEditor`.                                      |
+| `@vueup/vue-quill` + `quill` | `^1.5.5` / `2.0.2 \|\| ^2.0.4` | да | `TextEditor`.                                      |
 | `gsap`                       | `^3.12.0`   | да       | Анимация раскрытия списка `Select` (опционально).  |
 | `@nuxt/schema`               | `>=3.0.0`   | да       | Типы Nuxt module (Nuxt 3 и 4).                     |
 | `nuxt`                       | `>=3.0.0`   | да       | Nuxt module.                                       |
 
-> **1.0.2 — `@nuxt/kit` больше не peer.** Модуль импортирует его безусловно, а optional peer не ставят ни npm, ни pnpm; Nuxt-приложение само от `@nuxt/kit` обычно не зависит. В 1.0.1 это давало `Cannot find module '@nuxt/kit'` при строгой резолюции — см. [issues/nuxt-module.md](./issues/nuxt-module.md) Issue 9.
+> **Nuxt Kit поставляет Nuxt.** При подключении `fishtvue/module` использует [Kit установленного Nuxt](../lib/module/nuxtKit.ts#L6). Приложение на Vue может установить FishtVue без Nuxt-зависимостей.
 
-> **Wave 2.1 — vue как peer, тяжёлые deps как optional peer.** `vue` переведён из `dependencies` в **required `peerDependencies` (`^3.5.0`)**: иначе npm мог поставить вторую копию Vue → ломались `provide/inject`, reactivity-контексты и plugin-дубли. Тяжёлые single-purpose deps (`v-calendar`, `@vueup/vue-quill`, `quill`, `gsap`) переведены в **optional `peerDependencies`** — они больше не тянутся ко ВСЕМ потребителям, а грузятся lazy теми компонентами, что их используют (`Calendar`/`TextEditor` — `defineAsyncComponent`/dynamic `import()` + CSS в `onMounted`; `Select` деградирует на мгновенную анимацию без `gsap`). **Поэтому при использовании `Calendar`/`TextEditor` установи соответствующий peer вручную:**
+> **Wave 2.1 — vue как peer, тяжёлые deps как optional peer.** `vue` переведён из `dependencies` в **required `peerDependencies`**: иначе npm мог поставить вторую копию Vue → ломались `provide/inject`, reactivity-контексты и plugin-дубли. Тяжёлые single-purpose deps (`v-calendar`, `@vueup/vue-quill`, `quill`, `gsap`) переведены в **optional `peerDependencies`** — они больше не тянутся ко ВСЕМ потребителям, а грузятся lazy теми компонентами, что их используют (`Calendar`/`TextEditor` — `defineAsyncComponent`/dynamic `import()` + CSS в `onMounted`; `Select` деградирует на мгновенную анимацию без `gsap`). **Поэтому при использовании `Calendar`/`TextEditor` установи соответствующий peer вручную:**
 >
 > ```bash
 > pnpm add v-calendar                  # для Calendar
-> pnpm add @vueup/vue-quill quill      # для TextEditor
+> pnpm add @vueup/vue-quill@^1.5.5 quill@2.0.2      # для TextEditor
 > pnpm add gsap                        # опционально — плавная анимация списка Select
 > ```
 >
@@ -75,6 +74,7 @@ Source: [lib/package.json](../lib/package.json), [lib/rollup.config.js](../lib/r
 Пакет публикуется НЕ из `lib/`, а из собранного `dist/`: `@semantic-release/npm` берёт `pkgRoot: "dist"` ([release.config.cjs](../release.config.cjs)), а `dist/package.json` генерируется из [lib/package.json](../lib/package.json) функцией `addPackageJson()` ([rollup.config.js](../lib/rollup.config.js)) — она удаляет только поле `type`. Поэтому всё, что добавлено в `lib/package.json`, попадает в опубликованный манифест.
 
 - **ESM-only.** Пакет поставляется как `.mjs` (`main: ./index.mjs`). CJS-сборки нет (`get_CJS_ESM()` в rollup выключен сознательно). Декларирован `"engines": { "node": ">=18" }`. Аудитория — bundler-based Vue/Nuxt-приложения, где ESM нативен.
+- **Node при чистой установке.** Vue-потребитель проверяется на Node 18, 22 и 24. Nuxt требует свою версию Node, см. [матрицу](./architecture/nuxt-module.md#14-compatibility--stability). Сбой строгой установки FishtVue 1.0.2 на Node 18 описан в [Issue 11](./issues/nuxt-module.md).
 - **Tree-shaking.** `"sideEffects": false` — на root И в каждом под-пакете `dist/{name}/package.json` (инъектится `copyDependencies()` на build-step). CSS инжектится в рантайме через lifecycle (`onServerPrefetch`/`onMounted`), не на import-time, поэтому модули чисты и неиспользуемые компоненты вырезаются.
 - **`files`-whitelist** контролирует содержимое tarball: `**/*.mjs`, `**/*.map`, `**/*.d.ts`, `**/package.json`, `README.md`, `LICENSE.md`, `CHANGELOG.md`. Это (1) **гарантирует публикацию sourcemaps** (`.mjs.map`, 1:1 к `.mjs`) и (2) **отсекает** тестовые/исходные артефакты — `copyDependencies()` дополнительно пропускает `*.test.*`. Контроль: `pnpm pack` (`cd dist && npm pack`).
 - **Root `exports` map (Issue 5c-b).** `dist/package.json` несёт корневую `exports`-карту, сгенерированную build-step'ом (`buildRootExports()` в [rollup.config.js](../lib/rollup.config.js)) из rollup-выходов + вложенных `package.json`/`.d.ts`: ЯВНЫЙ entry на каждый emitted `.mjs` (identity `*.mjs` + extensionless субпуть) + bare-dir из вложенного package.json (`./table` → `import: ./table/table.mjs`, `types: ./table/Table.d.ts` — обход lowercase/PascalCase) + `./*/package.json`. Без карты пакет резолвился **только в бандлерах**; теперь `fishtvue/{name}` / `fishtvue/utils/{handler}` работают и в pure Node ESM. Verified: `npm pack` → install → `import.meta.resolve` всех публичных субпутей + `tsc` (`bundler`/`nodenext`).
@@ -139,9 +139,9 @@ export default defineNuxtConfig({
 
 После этого все компоненты доступны без импорта: `<Button>`, `<Input>` и т. д.
 
-### 4.3 Nuxt 4 (экспериментально)
+### 4.3 Nuxt 4
 
-Используйте ту же регистрацию, что и в Nuxt 3. Для проверки auto-import и SSR предусмотрена [песочница Nuxt 4](./playgrounds.md).
+Nuxt 4 подключается тем же способом. Требования к версии Node смотри в [матрице совместимости](./architecture/nuxt-module.md#14-compatibility--stability).
 
 ## 5. Props
 
@@ -200,7 +200,7 @@ export default defineNuxtConfig({
 })
 ```
 
-Передача всего, кроме module-only-полей (`global`, `mode`, `prefix`, `autoImport`, `disableGlobalStyles`), пробрасывается в `app.use(FishtVue, …)` через generated plugin ([module/runtime.ts:64](../lib/module/runtime.ts#L64)).
+Передача всего, кроме module-only-полей (`global`, `mode`, `prefix`, `autoImport`, `disableGlobalStyles`), пробрасывается в `app.use(FishtVue, …)` через generated plugin ([module/runtime.ts:75](../lib/module/runtime.ts#L75)).
 
 ### 9.3 Точечный импорт без auto-import (Nuxt)
 
@@ -305,12 +305,12 @@ export default defineNuxtConfig({
 })
 ```
 
-`FishtVueOptions = FishtVueConfiguration & ModuleOptions` ([module/index.d.ts:43](../lib/module/index.d.ts#L43)).
+`FishtVueOptions = FishtVueConfiguration & ModuleOptions` ([module/index.d.ts:42](../lib/module/index.d.ts#L42)).
 
 ## 14. Compatibility & Stability
 
-- **Vue:** `^3.5.0` — **required `peerDependency`** (Wave 2.1; раньше была в `dependencies`). Приложение поставляет свою копию Vue; дубль runtime'а исключён.
-- **Nuxt:** `>=3.0.0` (включая Nuxt 4). `@nuxt/kit` — `dependencies` `>=3.0.0` (с 1.0.2; раньше optional peer). `@nuxt/schema` — optional peer `>=3.0.0` (раньше `^4.1.2` ломал Nuxt 3).
+- **Vue:** `^3.5.42` — **required `peerDependency`** (Wave 2.1; раньше была в `dependencies`). Приложение поставляет свою копию Vue; дубль runtime'а исключён.
+- **Nuxt:** `>=3.0.0` (включая Nuxt 4). Модуль использует Kit из зависимостей Nuxt. `@nuxt/schema` остаётся optional peer `>=3.0.0` для типов.
 - **Node:** `>=18` (декларирован в `engines`, [lib/package.json](../lib/package.json)). Пакет **ESM-only** (`.mjs`) — для чистых CJS-проектов нужен bundler/ESM-loader. Публикуемый контракт (sideEffects, files-whitelist, sourcemaps) — см. §2.5.
 - **Браузеры:** evergreen (Chrome, Firefox, Safari, Edge — последние 2 версии). IE не поддерживается.
 - **Stability flag:** `stable`.
@@ -350,8 +350,8 @@ describe("Button after install", () => {
 | Auto-import не работает в Nuxt                             | `autoImport: false` или конфликт `prefix` с другим модулем.                                                           | Проверь `nuxt.config.ts#fishtvue.autoImport`.                                           |
 | Компонент рендерится без стилей                            | Не подключён `app.use(FishtVue, {})` (Vite) или `disableGlobalStyles: true` (Nuxt).                                   | Подключи плагин или сними флаг.                                                         |
 | Tailwind override не побеждает стили компонента            | Стили в `@layer fishtvue` имеют тот же приоритет, что и другие layers, но проигрывают стилям вне layers.              | См. §10.4 / [01-getting-started §10.4](./01-getting-started.md#104-css-layer-override). |
-| Конфликт версии `vue`                                      | `vue` теперь **required peer (`^3.5.0`)** — копию ставит приложение. Дубль runtime'а исключён, но при Vue < 3.5 — peer-warning.   | Используй Vue `^3.5`.                                                                   |
-| `Cannot find module 'v-calendar'` / `'@vueup/vue-quill'` при использовании Calendar/TextEditor | Они теперь **optional peers** — не ставятся автоматически. | `pnpm add v-calendar` (Calendar) / `pnpm add @vueup/vue-quill quill` (TextEditor). |
+| Конфликт версии `vue`                                      | `vue` теперь **required peer (`^3.5.42`)** — копию ставит приложение. Дубль runtime'а исключён, но при Vue < 3.5.42 — peer-warning.   | Используй Vue `^3.5.42`.                                                                   |
+| `Cannot find module 'v-calendar'` / `'@vueup/vue-quill'` при использовании Calendar/TextEditor | Они теперь **optional peers** — не ставятся автоматически. | `pnpm add v-calendar` (Calendar) / `pnpm add @vueup/vue-quill@^1.5.5 quill@2.0.2` (TextEditor). |
 | Список `Select` открывается без анимации                   | `gsap` — optional peer, не установлен. Анимация = progressive enhancement; функционально список работает.            | `pnpm add gsap` для плавного раскрытия.                                                 |
 | `@vueup/vue-quill` тянет CSS, который ломает styles в Vite | TextEditor импортирует CSS quill, который не layered.                                                                 | Импортируй TextEditor только там, где он нужен; либо оборачивай в свой layer.           |
 | Build падает с `gsap` warning                              | GSAP — ESM-only в новых версиях.                                                                                      | Убедись, что bundler поддерживает ESM (Vite ≥ 4).                                       |
@@ -372,12 +372,16 @@ describe("Button after install", () => {
 
 ### Проверка установки
 
-Регистрацию проверяет [nuxt.test.ts](../lib/module/nuxt.test.ts#L1), а SSR, hydration и установку пакета — [Playwright](./playgrounds.md).
+- Опции и auto-import проверяются в минимальных приложениях. Layered-проекты стоит отдельно проверять с настройками их хоста.
+
+### Skipped tests
+
+Запуск проверок модуля и чистой установки tarball описан в [тестовых сценариях Nuxt](./architecture/nuxt-module.md#15-testing-recipes).
 
 ### API inconsistencies
 
 - `FishtVueOptions` (Nuxt) расширяет `FishtVueConfiguration`, но поле `componentsStyle` не используется на уровне модуля — оно прокидывается в плагин и читается уже компонентами.
-- `MODULE_OPTIONS` ([module/runtime.ts:83](../lib/module/runtime.ts#L83)) перечисляет поля для отсечения от plugin-конфига: `["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]`. Если в `ModuleOptions` ([module/index.d.ts:9–37](../lib/module/index.d.ts#L9-L37)) появятся новые поля — список нужно обновить вручную. Само отсечение покрыто тестом ([module/nuxt.test.ts](../lib/module/nuxt.test.ts)), синхронность списка с типом — нет.
+- `MODULE_OPTIONS` ([module/runtime.ts:89](../lib/module/runtime.ts#L89)) перечисляет поля для отсечения от plugin-конфига: `["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]`. Если в `ModuleOptions` ([module/index.d.ts:8–36](../lib/module/index.d.ts#L8-L36)) появятся новые поля — список нужно обновить вручную. Само отсечение покрыто тестом ([module/nuxt.test.ts](../lib/module/nuxt.test.ts)), синхронность списка с типом — нет.
 
 ### Behavioral caveats
 

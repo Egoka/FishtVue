@@ -1,21 +1,19 @@
-import { addComponent, addPlugin, addPluginTemplate, createResolver, defineNuxtModule } from "@nuxt/kit"
 import { fileURLToPath } from "node:url"
 // Строго `node:path`: в монорепозитории есть legacy-пакет `path@0.12.7`, который перехватывает
 // голый спецификатор `"path"` и падает на современном Node (`util.isString is not a function`).
 import { dirname, join } from "node:path"
 import { toFlatCase } from "fishtvue/utils/stringHandler"
 import { fieldsOmit } from "fishtvue/utils/objectHandler"
+import type { Nuxt, NuxtModule } from "@nuxt/schema"
 import type { FishtVueOptions } from "fishtvue/module"
+import { loadNuxtKit } from "./nuxtKit"
 
-export function createFishtVueModule(entry?: (name: string) => string) {
+const meta = { name: "fishtvue", configKey: "fishtvue", compatibility: { nuxt: ">=3.0.0" } }
+
+async function createModule(nuxt?: Nuxt, entry?: (name: string) => string) {
+  const { addComponent, addPlugin, addPluginTemplate, createResolver, defineNuxtModule } = await loadNuxtKit(nuxt)
   return defineNuxtModule<FishtVueOptions>({
-    meta: {
-      name: "fishtvue",
-      configKey: "fishtvue",
-      compatibility: {
-        nuxt: ">=3.0.0"
-      }
-    },
+    meta,
     defaults: {
       prefix: "",
       autoImport: true,
@@ -78,6 +76,13 @@ export default defineNuxtPlugin((nuxtApp) => {
       })
     }
   })
+}
+
+export function createFishtVueModule(entry?: (name: string) => string): NuxtModule<FishtVueOptions> {
+  const module: NuxtModule<FishtVueOptions> = async (options, nuxt) => (await createModule(nuxt, entry))(options, nuxt)
+  module.getMeta = async () => meta
+  module.getOptions = async (options, nuxt) => (await createModule(nuxt, entry)).getOptions!(options, nuxt)
+  return module
 }
 
 const MODULE_OPTIONS = ["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]

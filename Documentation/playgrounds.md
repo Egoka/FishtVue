@@ -8,7 +8,7 @@ updated: 2026-12-18
 
 ## Первый запуск
 
-Работайте из корня репозитория с Node 22 или 24 и pnpm 11.23.0. Для чистого checkout установите зависимости корня, затем обеих песочниц и Chromium.
+Работайте из корня репозитория с Node 22.22.3+ или 24.15+ и pnpm 11.23.0. Для чистого checkout установите зависимости корня, затем обеих песочниц и Chromium.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -29,7 +29,7 @@ pnpm sandbox:compare
 
 Для проверки типов, сборки и просмотра результата замените `dev` на `typecheck`, `build` или `preview`. Сохраняйте суффикс `:npm`, если он нужен. Например, `pnpm sandbox-nuxt:build:npm` и затем `pnpm sandbox-nuxt:preview:npm`. Корневая команда запуска передаёт `FISHTVUE_SOURCE=local|npm` дочернему процессу. При прямом запуске из папки приложения без переменной выбирается local.
 
-Версия npm зафиксирована в lockfile. Для согласованного обновления запустите `pnpm fishtvue:update`, затем `pnpm test:e2e:all` и проверьте diff обоих lockfile. Команда обновления может перейти на следующий major. Сайт `docs` остаётся отдельным приложением на 0.2.11.
+Версия npm зафиксирована в lockfile. Для согласованного обновления запустите `pnpm fishtvue:update`, затем `pnpm test:e2e:all` и проверьте diff обоих lockfile. Команда обновления может перейти на следующий major. Сайт `docs` собирается отдельно на Nuxt 3 и FishtVue 1.0.2. CI проверяет обе Nuxt-сборки по их lockfile.
 
 ## Как устроены импорты
 
@@ -41,7 +41,7 @@ import Table, { Column } from "fishtvue/table"
 import { openAlert } from "fishtvue/alert"
 ```
 
-[Общий resolver](../scripts/playgrounds.mjs) сопоставляет точечные импорты с исходниками. Для compound-компонентов выбирается index.ts. В режиме npm Vite загружает пакет из приложения через exports. Проверка `pnpm test:playgrounds` ловит приватные пути в демо. Nuxt подключает [общую регистрацию](../lib/module/runtime.ts#L10) с локальным resolver или штатный `fishtvue/module` из npm.
+[Общий resolver](../scripts/playgrounds.mjs) сопоставляет точечные импорты с исходниками. Для compound-компонентов выбирается index.ts. В режиме npm Vite загружает пакет из приложения через exports. Проверка `pnpm test:playgrounds` ловит приватные пути в демо. Nuxt подключает [общую регистрацию](../lib/module/runtime.ts#L81) с локальным resolver или штатный `fishtvue/module` из npm.
 
 Конфигурации используют один Vue runtime на приложение. У каждого режима отдельные Vite cache, каталог сборки и tsconfig. IDE по умолчанию использует локальные типы. Для сверки с пакетом запускайте `typecheck:npm`. При проверке приложений [обёртка vue-tsc](../scripts/typecheck-playground.mjs) отдельно считает диагностику из `../lib/` в local. Саму библиотеку проверяют корневые `pnpm typecheck` и `pnpm test`.
 

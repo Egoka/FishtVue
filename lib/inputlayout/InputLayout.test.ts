@@ -3,6 +3,8 @@ import { h, nextTick } from "vue"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import FishtVue, { setActiveLocale } from "fishtvue/config"
 import InputLayout from "fishtvue/inputlayout/InputLayout.vue"
+import FixWindow from "fishtvue/fixwindow/FixWindow.vue"
+import Icons from "fishtvue/icons/Icons.vue"
 import type { InputLayoutExpose } from "fishtvue/inputlayout"
 import { InputProps } from "fishtvue/input"
 
@@ -14,6 +16,33 @@ const flushHero = async () => {
 }
 
 describe("InputLayout Component", () => {
+  describe("Action bindings", () => {
+    it("uses the solid variant and the configured opening delay on the clear action", () => {
+      const wrapper = mount(InputLayout, {
+        props: { value: "test", clearable: true },
+        slots: { default: () => h("input") }
+      })
+      expect(wrapper.getComponent(Icons).props("variant")).toBe("solid")
+      expect(wrapper.getComponent(FixWindow).props("openDelay")).toBe(1000)
+      wrapper.unmount()
+    })
+
+    it("emits one clear event from a named native button without bubbling", async () => {
+      const onClick = vi.fn()
+      const wrapper = mount(InputLayout, {
+        props: { value: "test", clearable: true },
+        attrs: { onClick }
+      })
+      const button = wrapper.get("[data-input-layout-clear] button")
+      expect(button.attributes("type")).toBe("button")
+      expect(button.attributes("aria-label")).toBeTruthy()
+      await button.trigger("click")
+      expect(wrapper.emitted("clear")).toEqual([[]])
+      expect(onClick).not.toHaveBeenCalled()
+      wrapper.unmount()
+    })
+  })
+
   describe("Without Library Initialization", () => {
     it("renders with default props", () => {
       const wrapper = mount(InputLayout, {

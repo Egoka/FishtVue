@@ -1,6 +1,7 @@
 ---
 title: Icons
-summary: props 1.0 (2026-09-14) — `class` ложится на корень `<i data-icon>` (туда переехала база размера/цвета), svg — `classes.icon` (`<svg data-icon-svg>`). Универсальный icon — Heroicons + Iconify, два variant (outline/solid), wrapper-based a11y, narrow IconType union. Heroicons на tree-shakeable const-реестр explicit named-импортов (2026-06-14, Issue 1): bundler оставляет только curated-набор (37 имён ≈ 11 KB) вместо всех 648 (~94 KB); sync lookup сохранён → prod-Vite/SSR-корректность не теряется. Имя вне набора уходит в Iconify как есть; heroicon без префикса Iconify не находит → иконка пустая (без warning'а, с вводящим в заблуждение `console.error`). Рабочая форма — `heroicons:<name>` / `heroicons:<name>-solid`.
+summary: >-
+  props 1.0 (2026-09-14) — `class` ложится на корень `<i data-icon>` (туда переехала база размера/цвета), svg — `classes.icon` (`<svg data-icon-svg>`). Универсальный icon — Heroicons + Iconify, два variant (outline/solid), wrapper-based a11y, narrow IconType union. Heroicons на tree-shakeable const-реестр explicit named-импортов (2026-06-14, Issue 1): bundler оставляет только curated-набор (37 имён ≈ 11 KB) вместо всех 648 (~94 KB); sync lookup сохранён → prod-Vite/SSR-корректность не теряется. Имя вне набора уходит в Iconify как есть; heroicon без префикса Iconify не находит → иконка пустая (без warning'а, с вводящим в заблуждение `console.error`). Рабочая форма — `heroicons:<name>` / `heroicons:<name>-solid`.
 updated: 2026-12-18
 stability: stable
 since: 0.2.11
@@ -28,7 +29,7 @@ lib/icons/
 
 Зависимости:
 
-- `@heroicons/vue` `^2.1.5` — `outline`/`solid`/`24` варианты ([rollup.config.js:54–57](../../lib/rollup.config.js#L54-L57)).
+- `@heroicons/vue` `^2.1.5` — `outline`/`solid`/`24` варианты ([rollup.config.js:55–58](../../lib/rollup.config.js#L55-L58)).
 - `@iconify/vue` `^4.1.2` — fallback для всего, чего нет в Heroicons.
 
 Лицензии — MIT (Heroicons), MIT (Iconify) — не копилефт.
