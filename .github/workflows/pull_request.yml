@@ -161,8 +161,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: pnpm
-          cache-dependency-path: ${{ matrix.app }}/pnpm-lock.yaml
+      - name: Locate application pnpm store
+        id: pnpm-store
+        # Версии pnpm приложений могут отличаться от версии в корне репозитория.
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-${{ matrix.app }}-${{ hashFiles(format('{0}/pnpm-lock.yaml', matrix.app)) }}
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build Nuxt application
