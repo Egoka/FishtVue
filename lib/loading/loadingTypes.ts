@@ -1,3 +1,5 @@
+import * as simpleLoading from "./svg/simple.vue"
+
 export const componentsMapEpic = {
   AtomSpinner: () => import("./epic/AtomSpinner.vue"),
   BreedingRhombusSpinner: () => import("./epic/BreedingRhombusSpinner.vue"),
@@ -118,7 +120,7 @@ export const componentsMapSvg = {
   "pulse-rings-multiple": () => import("./svg/pulse-rings-multiple.vue"),
   "ring-resize": () => import("./svg/ring-resize.vue"),
   rings: () => import("./svg/rings.vue"),
-  simple: () => import("./svg/simple.vue"),
+  simple: () => Promise.resolve(simpleLoading),
   spinner: () => import("./svg/spinner.vue"),
   "spinner-double": () => import("./svg/spinner-double.vue"),
   "spinner-multiple": () => import("./svg/spinner-multiple.vue"),

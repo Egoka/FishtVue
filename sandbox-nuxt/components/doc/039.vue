@@ -1,142 +1,89 @@
 <script setup lang="ts">
-  import { useEventListener } from "@vueuse/core"
-  import type { P5I } from "p5i"
-  import { p5i } from "p5i"
-  import { onMounted, onUnmounted, ref } from "vue"
+  import { useEventListener, useRafFn } from "@vueuse/core"
+  import { onMounted, ref } from "vue"
+
   const colorMode = useColorMode()
-  const el = ref<HTMLCanvasElement | null>(null)
+  const canvas = ref<HTMLCanvasElement | null>(null)
   const isVisible = ref(false)
+  const spacing = 22
+  const glowDistance = 50
+  const scale = 200
+  const phase = Math.random() * Math.PI * 2
 
-  const {
-    mount,
-    unmount,
-    createCanvas,
-    background,
-    noFill,
-    stroke,
-    noise,
-    noiseSeed,
-    resizeCanvas,
-    cos,
-    sin,
-    TWO_PI,
-    frameRate
-  } = p5i()
-
-  let w = window.innerWidth
-  let h = window.innerHeight
-  let offsetY = window.scrollY
+  let width = 0
+  let height = 0
   let mouseX = 0
   let mouseY = 0
 
-  const SCALE = 200
-  const LENGTH = 10
-  const SPACING = 22
-  const GLOW_DISTANCE = 50
-
-  function getForceOnPoint(x: number, y: number, z: number) {
-    return (noise(x / SCALE, y / SCALE, z) - 0.5) * 2 * TWO_PI
+  function resize() {
+    if (!canvas.value) return
+    width = window.innerWidth
+    height = window.innerHeight
+    const pixelRatio = window.devicePixelRatio || 1
+    canvas.value.width = Math.round(width * pixelRatio)
+    canvas.value.height = Math.round(height * pixelRatio)
+    canvas.value.getContext("2d")?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
   }
 
-  const existingPoints = new Set<string>()
-  const points: { x: number; y: number; opacity: number }[] = []
-
-  function addPoints() {
-    const visibleHeight = h
-    const startY = offsetY - SPACING
-    const endY = offsetY + visibleHeight + SPACING
-
-    for (let x = -SPACING / 2; x < w + SPACING; x += SPACING) {
-      for (let y = startY; y < endY; y += SPACING) {
-        const id = `${Math.round(x / SPACING)}-${Math.round(y / SPACING)}`
-        if (existingPoints.has(id)) continue
-        existingPoints.add(id)
-        points.push({ x, y, opacity: Math.random() * 0.5 + 0.5 })
-      }
-    }
+  function field(x: number, y: number, time: number) {
+    return (Math.sin(x + time) + Math.cos(y - time + Math.sin(x + y + phase))) / 2
   }
 
-  function setup() {
-    createCanvas(w, h)
-    frameRate(30)
-    stroke("#ccc")
-    noFill()
-    noiseSeed(+new Date())
-    addPoints()
-  }
+  const { resume } = useRafFn(
+    ({ timestamp }) => {
+      const ctx = canvas.value?.getContext("2d")
+      if (!ctx) return
+      const offsetY = window.scrollY
+      const time = timestamp / 10000
+      const isLight = colorMode.value === "light"
+      const pointColor = isLight ? "#82b9a5" : "#0f371e"
+      const glowColor = isLight ? "#008200" : "#82c8a0"
 
-  function draw({ circle }: P5I) {
-    background(colorMode.value === "light" ? "#f5f5f5" : "#171717")
-    const t = +new Date() / 10000
+      ctx.globalAlpha = 1
+      ctx.fillStyle = isLight ? "#f5f5f5" : "#171717"
+      ctx.fillRect(0, 0, width, height)
 
-    const visiblePoints = points.filter((p) => p.y >= offsetY - GLOW_DISTANCE && p.y <= offsetY + h + GLOW_DISTANCE)
+      // Привязка сетки к документу сохраняет расположение точек при прокрутке.
+      const firstY = Math.floor((offsetY - glowDistance) / spacing) * spacing
+      for (let x = -spacing / 2; x < width + spacing; x += spacing) {
+        for (let y = firstY; y <= offsetY + height + glowDistance; y += spacing) {
+          const angle = field(x / scale, y / scale, time) * Math.PI * 2
+          const length = (1 + field(x / scale, y / scale, time * 2) / 2) * 10
+          const px = x + Math.cos(angle) * length
+          const py = y - offsetY + Math.sin(angle) * length
+          const distance = Math.hypot(px - mouseX, py - mouseY)
+          const opacity = 0.75 + Math.sin(x * 12.9898 + y * 78.233 + phase) * 0.25
 
-    for (const p of visiblePoints) {
-      const { x, y } = p
-      const rad = getForceOnPoint(x, y, t)
-      const noiseValue = noise(x / SCALE, y / SCALE, t * 2)
-      const length = (noiseValue + 0.5) * LENGTH
-      const nx = x + cos(rad) * length
-      const ny = y + sin(rad) * length
-
-      const mouseCheckRadius = GLOW_DISTANCE * 2
-      const alpha = (Math.abs(cos(rad)) * 0.5 + 0.5) * p.opacity * 255
-
-      if (Math.abs(nx - mouseX) < mouseCheckRadius && Math.abs(ny - offsetY - mouseY) < mouseCheckRadius) {
-        const distToMouse = Math.sqrt((nx - mouseX) ** 2 + (ny - offsetY - mouseY) ** 2)
-        if (distToMouse < GLOW_DISTANCE) {
-          if (colorMode.value === "light") stroke(0, 130, 0, alpha)
-          else stroke(130, 200, 160, alpha)
-        } else {
-          if (colorMode.value === "light") stroke(130, 185, 165, alpha)
-          else stroke(15, 55, 30, alpha)
+          ctx.strokeStyle = distance < glowDistance ? glowColor : pointColor
+          ctx.globalAlpha = (Math.abs(Math.cos(angle)) * 0.5 + 0.5) * opacity
+          ctx.beginPath()
+          ctx.arc(px, py, 0.5, 0, Math.PI * 2)
+          ctx.stroke()
         }
-      } else {
-        if (colorMode.value === "light") stroke(130, 185, 165, alpha)
-        else stroke(15, 55, 30, alpha)
       }
-
-      circle(nx, ny - offsetY, 1)
-    }
-  }
-
-  function restart() {
-    if (el.value) mount(el.value, { setup, draw })
-  }
-
-  onMounted(() => {
-    restart()
-    setTimeout(() => {
       isVisible.value = true
-    }, 50)
+    },
+    { immediate: false, fpsLimit: 30 }
+  )
 
-    useEventListener("mousemove", (event) => {
-      mouseX = event.clientX
-      mouseY = event.clientY
-    })
-
-    useEventListener("resize", () => {
-      w = window.innerWidth
-      h = window.innerHeight
-      resizeCanvas(w, h)
-      addPoints()
-    })
-
-    useEventListener("scroll", () => {
-      offsetY = window.scrollY
-      addPoints() // Обновляем точки при скролле
-    })
+  useEventListener("resize", resize)
+  useEventListener("mousemove", (event) => {
+    mouseX = event.clientX
+    mouseY = event.clientY
   })
 
-  onUnmounted(() => {
-    unmount()
+  onMounted(() => {
+    if (!canvas.value?.getContext("2d")) return
+    resize()
+    resume()
   })
 </script>
 
 <template>
-  <div
-    ref="el"
-    class="pointer-events-none fixed bottom-0 left-0 right-0 top-0 -z-1 fade-canvas"
+  <canvas
+    ref="canvas"
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-0 -z-1 h-full w-full fade-canvas"
     :class="{ visible: isVisible }" />
 </template>
 

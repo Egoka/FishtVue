@@ -476,7 +476,7 @@
   }
 
   @media (max-width: 600px) {
-    :deep(.editor .ql-container) {
+    .editor .ql-container {
       height: calc(100vh - 170px);
     }
   }
