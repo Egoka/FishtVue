@@ -33,6 +33,8 @@ try {
   copyFileSync(resolve(archive), join(workspace, "fishtvue.tgz"))
   const dependencies = { fishtvue: "file:./fishtvue.tgz", vue: versions.vue }
   if (consumer !== "vue") dependencies.nuxt = versions[consumer]
+  // Nuxt 3 и его плагины ожидают Vite как peer при строгой установке.
+  if (consumer === "nuxt3") dependencies.vite = "7.3.8"
   writeFileSync(join(workspace, "package.json"), JSON.stringify({ private: true, type: "module", dependencies }))
   if (consumer === "nuxt3") {
     // Nuxt 3.21.11 ставит CLI 3.37, чей peer-диапазон schema рассчитан на Nuxt 4.
