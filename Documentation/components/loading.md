@@ -1,7 +1,7 @@
 ---
 title: Loading
 summary: props 1.0 (2026-09-14) — `class`/`classes.root` на корне, ключ `"4-dots-gooey"` (typo снят). Лоадер с типами Epic/SVG/simple, configurable size, color, animationDuration; ARIA status-регион, reduced-motion fallback.
-updated: 2026-09-14
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -22,7 +22,7 @@ Source: [Source](../../lib/loading/Loading.vue), [Loading.d.ts](../../lib/loadin
 lib/loading/
 ├── Loading.vue
 ├── Loading.d.ts          # 100 строк
-├── loadingTypes.ts       # 131 строка — componentsMapEpic / componentsMapSvg
+├── loadingTypes.ts       # 133 строки — componentsMapEpic / componentsMapSvg
 └── package.json
 ```
 
@@ -31,7 +31,7 @@ lib/loading/
 ## 3. How it works
 
 - **Lifecycle:** стили инжектит базовый `Component.__hooks()` (`onServerPrefetch + vueOnMounted`) — ручной `onMounted(() => initStyle())` в SFC отсутствует (канон, см. [dev-patterns §2](../dev-patterns.md)).
-- **Поток данных:** `resolvedType` (`props.type ?? options?.type ?? "simple"`) → resolve в один из мап `componentsMapEpic`/`componentsMapSvg` → ленивый `defineAsyncComponent`. `size`/`color`/`animationDuration` управляются как inline-styles.
+- **Поток данных:** `resolvedType` (`props.type ?? options?.type ?? "simple"`) → resolve в один из мап `componentsMapEpic`/`componentsMapSvg` → `defineAsyncComponent`. Вариант `simple` встроен как fallback. Остальные варианты догружаются по мере использования. `size`/`color`/`animationDuration` управляются как inline-styles.
 - **Стили:** все Tailwind-классы (контейнер + `sr-only` visually-hidden-лейбл) — только через `Loading.setStyle()` factory: движок генерирует CSS, у потребителя нет рантайм-зависимости от Tailwind. Литеральных `class="…"` в шаблоне нет. Динамические runtime-значения (`size`/`color` → `width`/`height`/`fill`) — inline `:style` (plain CSS, канон всей либы). CSS-анимации через `animation-duration` inline.
 - **Конфиг:** `componentsOptions.Loading` (включая `type`) — см. §10.
 - **Локализация:** `aria-label` статус-региона через `Loading.t("loading.label")` (ключ `loading.label` в en/ru).

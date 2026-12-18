@@ -1,7 +1,7 @@
 ---
 title: Issues — Loading
 summary: Аудит Loading. Закрыто 2026-06-03 — coverage loadingTypes 3% → 100% (Issue 1), ARIA role="status"+aria-live+sr-only+локализованный aria-label (Issue 3), LoadingOption.type (Issue 4), снят dup initStyle + sideEffects (Issue 5), reduced-motion static fallback (Issue 6), print:hidden (Issue 8); lazy import (Issue 2) уже был. Закрыто 2026-06-14 — root exports map A4-5 (Issue 5, doc-sync inherited из buildRootExports()). Открыто — hardcoded HEX в Epic/SVG (Issue 7, deferred Wave 9). 2026-08-02 — DX-полировка вне numbered-issue: open-union типы props, снят редундантный `"simple"`, dev-warn для неизвестного color-токена и гейт существующего warn.
-updated: 2026-09-06
+updated: 2026-12-18
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/loading/
 related-doc: ../components/loading.md
@@ -57,7 +57,7 @@ lib/loading/loadingTypes.ts: 3.12 / 100 / 1.58 / 3.12
 - **Категория:** I44
 - **Severity:** ~~medium~~
 - **Где:** [loadingTypes.ts](../../lib/loading/loadingTypes.ts), [Loading.vue](../../lib/loading/Loading.vue)
-- **Resolution:** `componentsMapEpic`/`componentsMapSvg` уже были `() => import("./...")` (lazy), а `Loading.vue` использует `defineAsyncComponent` — каждая вариация догружается по требованию. Оставшийся пункт (`sideEffects`) закрыт в рамках Issue 5: `lib/loading/package.json` получил `"sideEffects": ["**/*.css", "**/*.vue"]` (массив, а не `false` — анимации Epic/SVG живут в SFC `<style>`, их нельзя tree-shake'ить).
+- **Resolution:** `Loading.vue` использует `defineAsyncComponent` и догружает варианты из `componentsMapEpic`/`componentsMapSvg` по требованию. Встроенный fallback `simple` резолвится из статического импорта. Оставшийся пункт (`sideEffects`) закрыт в рамках Issue 5: `lib/loading/package.json` получил `"sideEffects": ["**/*.css", "**/*.vue"]` (массив, а не `false` — анимации Epic/SVG живут в SFC `<style>`, их нельзя tree-shake'ить).
 
 ### Что найдено
 
