@@ -11,6 +11,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
+      - up
       - lib
       - library/next
       - library/beta
@@ -28,6 +29,11 @@ jobs:
         with:
           node-version: '22'
           cache: "pnpm"
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            docs/pnpm-lock.yaml
+            sandbox/pnpm-lock.yaml
+            sandbox-nuxt/pnpm-lock.yaml
       - name: Allow whitelisted build scripts (pnpm 11)
         # pnpm-workspace.yaml is gitignored to keep Vercel docs/ deploy
         # working (Root Directory = docs). Generate it on CI so pnpm 11
@@ -50,6 +56,14 @@ jobs:
         run: pnpm lint:check
       - name: Type check
         run: pnpm typecheck
+      - name: Check unused code and imports
+        run: pnpm knip:ci
+      # Сохраняем проверки в job test, который GitHub уже требует для merge в lib.
+      - name: Knip (docs)
+        run: |
+          pnpm --dir docs --ignore-workspace install --frozen-lockfile --ignore-scripts
+          pnpm --dir docs --ignore-workspace exec nuxt prepare
+          pnpm knip:docs --treat-config-hints-as-errors
       - name: Test library
         run: pnpm test
       - name: Build library
@@ -60,17 +74,22 @@ jobs:
         # не уехала бы exports-цель `./module/nuxt.mjs`, которой нет в tarball. Coverage выключен —
         # глобальные пороги рассчитаны на полный прогон.
         run: pnpm vitest run lib/package.test.ts --coverage.enabled=false
-      - name: Install playgrounds and Chromium
+      - name: Install playgrounds
         run: |
           pnpm --dir sandbox install --frozen-lockfile
           pnpm --dir sandbox-nuxt install --frozen-lockfile
-          pnpm exec playwright install --with-deps chromium
+      - name: Knip (sandbox)
+        run: pnpm knip:sandbox --treat-config-hints-as-errors
+      - name: Knip (sandbox-nuxt)
+        run: pnpm knip:sandbox-nuxt --treat-config-hints-as-errors
       - name: Check public imports and build playgrounds
         run: |
           pnpm test:playgrounds
           pnpm sandbox:build
           pnpm sandbox-nuxt:typecheck
           pnpm sandbox-nuxt:build
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
       - name: Run browser tests
         env:
           E2E_MODE: ${{ inputs.source || 'local' }}

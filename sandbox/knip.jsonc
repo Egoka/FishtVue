@@ -1,0 +1,8 @@
+{
+  "entry": ["src/main.ts!"],
+  "project": ["src/**/*.{ts,vue,css}!"],
+  // Общий scripts/typecheck-playground.mjs запускает vue-tsc из node_modules песочницы.
+  "ignoreDependencies": ["vue-tsc"],
+  // Песочница импортирует исходный SFC, а package.json указывает на выход Rollup.
+  "paths": { "fishtvue/split": ["../lib/split/Split.vue"] }
+}
