@@ -16,6 +16,6 @@
 </script>
 
 <template>
-  <Table search filter :countVisibleRows="5" :countDataOnLoading="100" :data-source="data as any[]" :columns="columns">
+  <Table searchable filter :visibleRows="5" :loadingThreshold="100" :data-source="data as any[]" :columns="columns">
   </Table>
 </template>

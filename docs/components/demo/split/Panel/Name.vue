@@ -6,7 +6,7 @@
 <template>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-28 flex justify-center items-center font-semibold text-xl' }"
+    :classes="{ panel: 'h-28 flex justify-center items-center font-semibold text-xl' }"
     :panels="[
       { name: 'text', size: 50 },
       { name: 'options', size: 50 }

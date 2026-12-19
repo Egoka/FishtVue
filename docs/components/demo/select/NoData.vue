@@ -6,5 +6,5 @@
 </script>
 
 <template>
-  <Select :dataSelect="[]" :noData="t('label.noFruitsAvailable')" v-model="selectedItem" />
+  <Select :options="[]" :emptyText="t('label.noFruitsAvailable')" v-model="selectedItem" />
 </template>

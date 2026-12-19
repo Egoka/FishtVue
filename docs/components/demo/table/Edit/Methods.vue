@@ -34,11 +34,11 @@
           name: "role",
           typeComponent: "Select",
           label: t("label.role"),
-          dataSelect: ["admin", "user", "guest"],
+          options: ["admin", "user", "guest"],
           classCol: "sm:col-span-2",
           required: true,
-          paramsFixWindow: {
-            typePosition: "absolute"
+          fixWindowProps: {
+            strategy: "absolute"
           }
         },
         {
@@ -46,8 +46,8 @@
           typeComponent: "Calendar",
           classCol: "sm:col-span-3",
           label: t("label.createdAt"),
-          paramsFixWindow: {
-            typePosition: "absolute"
+          fixWindowProps: {
+            strategy: "absolute"
           }
         },
         {
@@ -55,8 +55,8 @@
           typeComponent: "Calendar",
           classCol: "sm:col-span-3",
           label: t("label.updatedAt"),
-          paramsFixWindow: {
-            typePosition: "absolute"
+          fixWindowProps: {
+            strategy: "absolute"
           }
         }
       ]
@@ -99,39 +99,39 @@
   <Table
     ref="tableEdit"
     :data-source="data as any[]"
-    :count-visible-rows="7"
-    :filter="{ isClearAllFilter: true }"
+    :visibleRows="7"
+    :filter="{ clearAll: true }"
     sort
-    resized-columns
-    search
+    resizableColumns
+    searchable
     :columns="columns"
-    :pagination="{ sizePage: 7, isInfoText: true }"
+    :pagination="{ pageSize: 7, infoText: true }"
     toolbar
-    :count-data-on-loading="100.0"
+    :loadingThreshold="100.0"
     @clickRow="clickRow">
     <template #toolbar>
-      <Button mode="primary" icon="Plus" class="h-9" @click.stop="addRow"> Создать </Button>
+      <Button variant="primary" icon="Plus" class="h-9" @click.stop="addRow"> Создать </Button>
     </template>
     <template #delete="{ key }">
       <div class="bg-stone-50 dark:bg-stone-950 rounded-lg">
-        <Button type="icon" icon="XMark" mode="ghost" class="px-[5px] h-9 w-9 m-0" @click.stop="deleteRow(key)">
+        <Button type="icon" icon="XMark" variant="ghost" class="px-[5px] h-9 w-9 m-0" @click.stop="deleteRow(key)">
         </Button>
       </div>
     </template>
   </Table>
   <Dialog
     v-model:model-value="dialog"
-    notAnimate
-    toTeleport="#__nuxt"
+    :animated="false"
+    teleport="#__nuxt"
     position="center"
     close-button
     class="p-0 sm:max-w-xl">
     <Form class="relative m-5" :structure="structureDialog" :form-fields="formFields" @submit="submit">
       <template #itemTitle="{ structure }">
-        <h2 v-if="structure?.title?.length" class="text-xl font-semibold leading-7 text-gray-900 dark:text-gray-100">
+        <h2 v-if="structure?.title" class="text-xl font-semibold leading-7 text-gray-900 dark:text-gray-100">
           {{ structure?.title }}
         </h2>
-        <p v-if="structure?.subTitle?.length" class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
+        <p v-if="structure?.subTitle" class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
           {{ structure?.subTitle }}
         </p>
       </template>

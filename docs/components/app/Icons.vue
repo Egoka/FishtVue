@@ -30,7 +30,6 @@
   <svg
     v-if="dataIcon && icon"
     xmlns="http://www.w3.org/2000/svg"
-    xmlns:xlink="http://www.w3.org/1999/xlink"
     aria-hidden="true"
     role="img"
     :viewBox="`0 0 ${dataIcon.width} ${dataIcon.height}`"

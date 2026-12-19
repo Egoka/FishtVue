@@ -1,3 +1,3 @@
 <template>
-  <Input loading clear />
+  <Input loading clearable />
 </template>

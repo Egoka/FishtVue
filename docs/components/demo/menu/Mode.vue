@@ -9,5 +9,5 @@
 <template>
   <Menu :mode="modeLabel" :groups="groupsMenuMini(t)"> </Menu>
   <Separator class="w-full"></Separator>
-  <Select :label="t('label.mode')" :help="t('help.mode')" :dataSelect="dataSelectMode" v-model="modeLabel" />
+  <Select :label="t('label.mode')" :help="t('help.mode')" :options="dataSelectMode" v-model="modeLabel" />
 </template>

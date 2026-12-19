@@ -8,5 +8,5 @@
 </script>
 
 <template>
-  <Select :dataSelect="data" noQuery v-model="selectedItem" />
+  <Select :options="data" :searchable="false" v-model="selectedItem" />
 </template>

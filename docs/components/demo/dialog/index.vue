@@ -10,15 +10,13 @@
   })
   const options = computed<DemoOption[]>(() =>
     layoutConfigOptions<DialogProps>(optionsValues.value, [
-      // @ts-ignore
       "sizeDialog",
       "position",
-      "notAnimate",
+      "animated",
       "closeButton",
-      "withoutMargin",
-      "notCloseBackground",
-      "class",
-      "classBody"
+      "margin",
+      "closeOnBackdrop",
+      "class"
     ])
   )
 

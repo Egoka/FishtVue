@@ -6,7 +6,7 @@
 <template>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-28 flex justify-center items-center font-semibold text-xl' }"
+    :classes="{ panel: 'h-28 flex justify-center items-center font-semibold text-xl' }"
     :panels="[{ name: 'panel1', size: 70 }, { name: 'panel2' }]">
     <template #panel1="{ size }">
       <div>{{ t("title.leftPanel") }}</div>

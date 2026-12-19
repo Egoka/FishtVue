@@ -3,13 +3,13 @@
   import { useI18n } from "vue-i18n"
 
   const { t } = useI18n()
-  const position = ref<AlertProps["position"]>("top-right")
+  const position = ref<AlertProps["position"]>("top")
 </script>
 
 <template>
   <div class="flex flex-wrap">
     <Button
-      mode="outline"
+      variant="outline"
       @click="
         openAlert({
           position,
@@ -22,18 +22,18 @@
       {{ t("button.custom") }}
     </Button>
     <Button
-      mode="outline"
+      variant="outline"
       @click="
         openAlert({
           type: 'success',
-          position: 'top-right',
+          position: 'top',
           size: '7xl',
           displayTime: 5000,
           subtitle: `<div class='flex'>
                                 ${t('content.alert.class.subtitle')}
                                 <p class='mt-3 text-sm md:mx-6 md:mt-0'><a href='#' class='whitespace-nowrap font-medium text-green-500 bko'>${t('Discover')}<span aria-hidden='true'> →</span></a></p>
                               <div>`,
-          notAnimate: true,
+          animated: true,
           class: 'border-2 border-green-200 dark:border-green-900 rounded '
         })
       ">
@@ -42,14 +42,14 @@
   </div>
   <div class="flex flex-wrap">
     <Button
-      mode="outline"
+      variant="outline"
       @click="
         openAlert({
           type: 'success',
-          position: 'top-right',
+          position: 'top',
           size: '7xl',
           displayTime: 5000,
-          notAnimate: true,
+          animated: true,
           subtitle: t('content.alert.class.subtitle'),
           class: 'border-2 border-green-200 dark:border-green-900 rounded-full'
         })
@@ -57,14 +57,14 @@
       {{ t("content.alert.class.rounded") }}
     </Button>
     <Button
-      mode="outline"
+      variant="outline"
       @click="
         openAlert({
           type: 'success',
-          position: 'top-right',
+          position: 'top',
           size: '7xl',
           displayTime: 5000,
-          notAnimate: true,
+          animated: true,
           subtitle: t('content.alert.class.subtitle'),
           class:
             'border-2 border-green-200 dark:border-green-900 rounded-full bg-gradient-to-r from-green-100 to-green-400 dark:from-green-800 dark:to-green-950'

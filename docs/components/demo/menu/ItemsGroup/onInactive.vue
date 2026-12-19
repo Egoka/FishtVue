@@ -4,7 +4,7 @@
 
   const { t } = useI18n()
   function open(title: string) {
-    openAlert({ title: title, displayTime: 2000, position: "top-right" })
+    openAlert({ title: title, displayTime: 2000, position: "top" })
   }
 </script>
 

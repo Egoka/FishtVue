@@ -14,7 +14,7 @@
       </h1>
     </div>
     <NuxtLink :to="localePath('/')">
-      <Button mode="outline" class="mt-8">{{ t("GoBackHome") }}</Button>
+      <Button variant="outline" class="mt-8">{{ t("GoBackHome") }}</Button>
     </NuxtLink>
   </div>
 </template>

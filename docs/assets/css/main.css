@@ -46,3 +46,44 @@ html[style*="scroll-behavior: smooth"] {
     scroll-behavior: auto;
   }
 }
+
+/* Длинные имена API переносятся в тексте. Блоки кода сохраняют собственную прокрутку. */
+article :is(p, li, h1, h2, h3, h4, a, :not(pre) > code):not(pre *) {
+  overflow-wrap: anywhere;
+}
+
+/* Палитра сайта с зелёным акцентом. Не меняем пользовательские варианты и цвета библиотеки. */
+article {
+  --docs-label: #4b5563;
+  --docs-action: #08603e;
+  --docs-action-hover: #064e33;
+  --docs-action-text: #ffffff;
+}
+html.dark article {
+  --docs-label: #cbd5e1;
+  --docs-action: #6ee7ad;
+  --docs-action-hover: #a7f3cc;
+  --docs-action-text: #052e20;
+}
+article [data-label-text].text-surface-400,
+article [data-input-layout-help] > .text-surface-400,
+article [data-switch-label].text-surface-400,
+article [data-input-layout] :is(input,textarea):focus::placeholder {
+  color: var(--docs-label);
+}
+article [data-button].bg-theme-500 {
+  background-color: var(--docs-action);
+  color: var(--docs-action-text);
+}
+article [data-button].bg-theme-500:enabled:is(:hover, :active) {
+  background-color: var(--docs-action-hover);
+  color: var(--docs-action-text);
+}
+article [data-button]:is(.text-theme-600,.text-green-600),
+article a.text-theme-600 {
+  color: var(--docs-action);
+}
+article :is(button, a, select, summary):focus-visible {
+  outline: 2px solid var(--docs-action);
+  outline-offset: 2px;
+}

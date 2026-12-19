@@ -23,7 +23,7 @@
   ])
 </script>
 <template>
-  <Accordion :dataSource="dataSourceChevronDown" icon="ChevronDown" />
+  <Accordion :items="dataSourceChevronDown" icon="ChevronDown" />
   <Separator class="h-20"></Separator>
-  <Accordion :dataSource="dataSourceArrowDownCircle" icon="ArrowDownCircle" />
+  <Accordion :items="dataSourceArrowDownCircle" icon="ArrowDownCircle" />
 </template>

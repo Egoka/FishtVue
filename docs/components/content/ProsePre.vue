@@ -58,11 +58,11 @@
       <span :class="classes.headerFilename">{{ filename }}</span>
     </div>
     <Button
+      :classes="{ icon: 'size-4 transition-all duration-300' }"
       type="icon"
       :icon="copied ? 'lucide:check' : 'lucide:copy'"
-      classIcon="size-4 transition-all duration-300"
       color="neutral"
-      mode="outline"
+      variant="outline"
       size="xs"
       :aria-label="t('CopyCode')"
       class="absolute z-1 m-0 top-[11px] right-[11px] opacity-0 group-hover:opacity-100 transition"

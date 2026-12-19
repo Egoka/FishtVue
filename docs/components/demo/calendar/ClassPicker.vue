@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <Calendar classPicker="custom-calendar-picker-class" v-model="date"> </Calendar>
+  <Calendar :classes="{ picker: 'custom-calendar-picker-class' }" v-model="date"> </Calendar>
 </template>
 
 <style scoped>

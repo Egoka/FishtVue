@@ -40,7 +40,7 @@
     :key="position"
     v-model="state[position]"
     size="sm"
-    :withoutMargin="withoutMargin"
+    :margin="!withoutMargin"
     :position="position as any"
     closeButton>
     <template #default="{ closeDialog }">

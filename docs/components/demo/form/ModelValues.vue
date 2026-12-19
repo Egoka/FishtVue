@@ -1,12 +1,13 @@
 <script setup lang="ts">
+  import type { FormValues } from "fishtvue/form"
   import type { FormProps } from "#fishtvue/form"
   import { structureFields } from "~/components/demo/form/dataForExample"
 
-  const formValues = ref({
+  const formValues = ref<FormValues>({
     Input: "",
     Select: "",
     Calendar: "",
-    Aria: "",
+    Textarea: "",
     // TextEditor: "",
     Switch: ""
   })
@@ -16,7 +17,7 @@
         "Input",
         "Select",
         "Calendar",
-        "Aria",
+        "Textarea",
         // "TextEditor",
         "Switch"
       ])
@@ -28,7 +29,7 @@
   <Split
     :panels="[{ name: 'right' }, { name: 'left', size: 50, maxSize: 70, minSize: 25 }]"
     units="percentages"
-    :styles="{ panel: 'p-4 content-center' }">
+    :classes="{ panel: 'p-4 content-center' }">
     <template #right>
       <Form :structure="structure" v-model:formFields="formValues" />
     </template>

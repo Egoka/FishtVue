@@ -11,19 +11,17 @@
   const isOpen = ref(false)
   const options = computed<DemoOption[]>(() =>
     layoutConfigOptions<FixWindowProps>(optionsValues.value, [
-      "typePosition",
-      // @ts-ignore
+      "strategy",
       "positionFixWindow",
       "mode",
       "eventOpen",
       "eventClose",
-      "delay",
+      "openDelay",
       "marginPx",
       "translatePx",
       "paddingWindow",
       "closeButton",
-      "class",
-      "classBody"
+      "class"
     ])
   )
 </script>

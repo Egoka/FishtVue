@@ -6,11 +6,11 @@
   function open() {
     openAlert({
       type: "info",
-      position: "top-right",
+      position: "top",
       size: "md",
       displayTime: 5000,
       closeButton: true,
-      notAnimate: true,
+      animated: true,
       title: t("content.alert.custom.title"),
       subtitle: `
     <div>
@@ -24,7 +24,7 @@
 </script>
 
 <template>
-  <Button mode="outline" @click="open">
+  <Button variant="outline" @click="open">
     {{ t("button.custom") }}
   </Button>
 </template>

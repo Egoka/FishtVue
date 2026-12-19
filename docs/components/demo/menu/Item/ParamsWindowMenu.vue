@@ -1,10 +1,8 @@
 <script setup lang="ts">
-  import { useI18n } from "vue-i18n"
-  import { groupsMenuSubmenuMini } from "~/components/demo/menu/dataForExamples"
-
   const { t } = useI18n()
+  import { groupsMenuSubmenuMini } from "~/components/demo/menu/dataForExamples"
 </script>
 
 <template>
-  <Menu :paramsWindowMenu="{ eventOpen: 'click' }" :groups="groupsMenuSubmenuMini(t)"> </Menu>
+  <Menu :fixWindowProps="{ eventOpen: 'click' }" :groups="groupsMenuSubmenuMini(t)"> </Menu>
 </template>

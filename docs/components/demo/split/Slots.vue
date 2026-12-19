@@ -1,6 +1,5 @@
 <template>
-  <div
-    class="preview flex min-h-[250px] w-full justify-center min-w-[448px] max-w-[448px] mx-auto items-center h-[5rem]">
+  <div class="preview flex min-h-[250px] w-full justify-center min-w-0 max-w-[448px] mx-auto items-center h-[5rem]">
     <Split
       :panels="[{ name: 'right' }, { name: 'left' }]"
       class="relative rounded-lg overflow-auto border dark:border-gray-800"

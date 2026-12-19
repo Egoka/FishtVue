@@ -1,16 +1,18 @@
 <script setup lang="ts">
+  import { useMediaQuery } from "@vueuse/core"
   import { useI18n } from "vue-i18n"
 
   const { t } = useI18n()
+  const narrow = useMediaQuery("(max-width: 767px)")
   const panelsBody = ref([
     { name: "toolbar", size: 50, disabled: true, class: "border-b border-gray-200 dark:border-gray-800" },
     { name: "window", class: "h-[400px]" },
-    { name: "footer", size: 80, minSize: 30, maxSize: 220 }
+    { name: "footer", size: 124, minSize: 100, maxSize: 220 }
   ])
   const panelsWindow = ref([
-    { name: "siteBar", size: 40, minSize: 40, maxSize: 120, class: "p-1" },
+    { name: "siteBar", size: 112, minSize: 84, maxSize: 160, class: "p-1" },
     { name: "workspace", minSize: 40, class: "p-1" },
-    { name: "tools", size: 100, minSize: 30, maxSize: 320 }
+    { name: "tools", size: 132, minSize: 88, maxSize: 320 }
   ])
   const panelsTools = ref([
     { name: "tool1", minSize: 20, class: "p-1" },
@@ -27,14 +29,31 @@
     { name: "detailsCommit", minSize: 20, class: "p-1" }
   ])
   const classBlock = ref(
-    "w-full h-full p-1 flex justify-center items-center overflow-auto border border-gray-200 dark:border-gray-800 rounded-sm"
+    "w-full h-full p-1 flex justify-center items-center overflow-auto text-center wrap-anywhere text-sm border border-gray-200 dark:border-gray-800 rounded-sm"
   )
 </script>
 <template>
   <Split
+    v-if="narrow"
+    orientation="vertical"
+    units="percentages"
+    class="h-72 rounded-lg border"
+    :panels="[
+      { name: 'workspace', minSize: 25 },
+      { name: 'tools', size: 40, minSize: 25 }
+    ]">
+    <template #workspace
+      ><div :class="classBlock">{{ t("title.Workspace") }}</div></template
+    >
+    <template #tools
+      ><div :class="classBlock">{{ t("title.firstTool") }}</div></template
+    >
+  </Split>
+  <Split
+    v-else
     :panels="panelsBody"
     units="pixels"
-    direction="vertical"
+    orientation="vertical"
     class="h-[30rem] border-b rounded-lg border border-gray-200 dark:border-gray-800">
     <template #toolbar>
       <div
@@ -52,7 +71,7 @@
       </div>
     </template>
     <template #window>
-      <Split :panels="panelsWindow" units="pixels" direction="horizontal">
+      <Split :panels="panelsWindow" units="pixels" orientation="horizontal">
         <template #siteBar>
           <div :class="['custom-panel-bar', classBlock, 'text-red-500 dark:text-red-400']">
             {{ t("title.siteBar") }}
@@ -64,7 +83,7 @@
           </div>
         </template>
         <template #tools>
-          <Split :panels="panelsTools" direction="vertical">
+          <Split :panels="panelsTools" orientation="vertical">
             <template #tool1>
               <div :class="['custom-panel-tool', classBlock, 'text-orange-500 dark:text-orange-300']">
                 {{ t("title.firstTool") }}
@@ -87,7 +106,7 @@
     <template #footer>
       <div
         class="h-full rounded-b-lg w-full transition-all duration-500 text-neutral-600 dark:text-neutral-400 bg-background/70 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-        <Split :panels="panelsFooter" units="pixels" direction="horizontal">
+        <Split :panels="panelsFooter" units="pixels" orientation="horizontal">
           <template #listBranches>
             <div :class="['custom-panel-git', classBlock, 'text-blue-500 dark:text-blue-300']">
               {{ t("title.listBranches") }}
@@ -99,7 +118,7 @@
             </div>
           </template>
           <template #infoCommit>
-            <Split :panels="panelsInfoCommit" direction="vertical">
+            <Split :panels="panelsInfoCommit" orientation="vertical">
               <template #messageCommit>
                 <div :class="['custom-panel-git', classBlock, 'text-blue-500 dark:text-blue-300']">
                   {{ t("title.messageCommit") }}

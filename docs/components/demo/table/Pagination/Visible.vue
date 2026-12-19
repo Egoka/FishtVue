@@ -16,5 +16,5 @@
 <template>
   <Switch switchingType="switch" v-model="visible" :label="t('label.visible')" />
   <Separator></Separator>
-  <Table :countVisibleRows="5" :data-source="data as any[]" :pagination="{ visible: visible }"> </Table>
+  <Table :visibleRows="5" :data-source="data as any[]" :pagination="{ visible: visible }"> </Table>
 </template>

@@ -24,6 +24,6 @@
   ])
 </script>
 <template>
-  <Accordion :animationDuration="200" :dataSource="dataSourceFirst" />
-  <Accordion :animationDuration="1000" :dataSource="dataSourceSecond" />
+  <Accordion :animationDuration="200" :items="dataSourceFirst" />
+  <Accordion :animationDuration="1000" :items="dataSourceSecond" />
 </template>

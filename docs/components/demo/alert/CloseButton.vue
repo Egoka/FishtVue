@@ -3,7 +3,7 @@
   import { useI18n } from "vue-i18n"
 
   const { t } = useI18n()
-  const position = ref<AlertProps["position"]>("top-right")
+  const position = ref<AlertProps["position"]>("top")
 </script>
 
 <template>

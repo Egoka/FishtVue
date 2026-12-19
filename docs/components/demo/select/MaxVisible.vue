@@ -8,5 +8,5 @@
 </script>
 
 <template>
-  <Select :dataSelect="data" :maxVisible="3" v-model="selectedValue" />
+  <Select :options="data" :maxVisible="3" v-model="selectedValue" />
 </template>

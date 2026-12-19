@@ -15,5 +15,5 @@
 </script>
 
 <template>
-  <Table edit filter :countVisibleRows="5" :columns="columns" :data-source="data as any[]"> </Table>
+  <Table editable filter :visibleRows="5" :columns="columns" :data-source="data as any[]"> </Table>
 </template>

@@ -94,7 +94,7 @@
         v-for="(item, key) in positions as Position[]"
         :key="key"
         v-model="isOpenFixed"
-        typePosition="fixed"
+        strategy="fixed"
         :position="item.position as any">
         <div class="size-8 bg-theme-600/80 dark:bg-theme-400/80 rounded-sm"></div>
       </FixWindow>
@@ -105,7 +105,7 @@
         v-for="(item, key) in positions as Position[]"
         :key="key"
         v-model="isOpenAbsolute"
-        typePosition="absolute"
+        strategy="absolute"
         :position="item.position as any">
         <div class="size-8 bg-theme-600/80 dark:bg-theme-400/80 rounded-sm"></div>
       </FixWindow>

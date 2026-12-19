@@ -2,7 +2,7 @@
   import { useI18n } from "vue-i18n"
 
   const { t } = useI18n()
-  const dataSource = ref([
+  const items = ref([
     {
       title: t("content.accordion.slot.defaultTitle"),
       subtitle: t("content.accordion.slot.defaultSubtitle")
@@ -14,7 +14,7 @@
   ])
 </script>
 <template>
-  <Accordion :dataSource="dataSource">
+  <Accordion :items="items">
     <template #title="{ title }">
       <span> 🔖 {{ title }} </span>
     </template>

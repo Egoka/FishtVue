@@ -41,11 +41,11 @@ const classes = reactive({
       :title="t('title.myAccount')"
       :groups="groupHorizontal(t)"
       :separator="{gradient:[10,50], icon: 'gala:add'}"
-      :styles="{
+      v-bind="{
         width: '200px',
         height: '380px',
-        class: {
-          body: classes.body ? 'custom-body-class': '',
+        classes: {
+          root: classes.body ? 'custom-body-class': '',
           title: classes.title ? 'custom-title-class': '',
           separator: classes.separator ? 'custom-separator-class': '',
           separatorIcon: classes.separatorIcon ? 'custom-separator-icon-class': '',
@@ -56,7 +56,7 @@ const classes = reactive({
           itemTitle: classes.itemTitle ? 'custom-item-title-class': '',
         }
       }"
-      @on-click="(_:any, item:any) => openAlert({title: item.title, displayTime: 2000})"/>
+      @item-click="(_:any, item:any) => openAlert({title: item.title, displayTime: 2000})"/>
 </template>
 <style scoped>
 .custom-body-class{

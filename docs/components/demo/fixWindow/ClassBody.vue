@@ -8,7 +8,7 @@
 <template>
   <div :class="classDiv">
     {{ t("title.hoverMe") }}
-    <FixWindow classBody="custom-dialog-class border-theme-200 dark:border-theme-800" mode="outlined">
+    <FixWindow :classes="{ content: 'custom-dialog-class border-theme-200 dark:border-theme-800' }" mode="outlined">
       {{ t("title.dynamicWindow") }}
     </FixWindow>
   </div>

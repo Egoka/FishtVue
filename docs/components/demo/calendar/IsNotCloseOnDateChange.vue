@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <Calendar isNotCloseOnDateChange v-model="date"> </Calendar>
+  <Calendar :close-on-select="false" v-model="date"> </Calendar>
 </template>

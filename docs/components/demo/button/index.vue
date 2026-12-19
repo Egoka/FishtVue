@@ -8,20 +8,16 @@
   const optionsValues = ref<ButtonProps>({})
   const options = computed<DemoOption[]>(() =>
     layoutConfigOptions<ButtonProps>(optionsValues.value, [
-      // @ts-ignore
       "typeButton",
-      // @ts-ignore
       "modeButton",
       "size",
-      // @ts-ignore
       "roundedButton",
       "color",
       "icon",
       "iconPosition",
       "disabled",
       "loading",
-      "class",
-      "classIcon"
+      "class"
     ])
   )
 </script>

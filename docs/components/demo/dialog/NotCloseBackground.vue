@@ -5,7 +5,7 @@
 
 <template>
   <Button @click="dialog = true">Dialog</Button>
-  <Dialog v-model="dialog" position="top" not-close-background class="p-0">
+  <Dialog v-model="dialog" position="top" :closeOnBackdrop="false" class="p-0">
     <template #default="{ closeDialog }">
       <div class="bg-gray-100 dark:bg-gray-900 px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
         <div class="sm:flex sm:items-start">

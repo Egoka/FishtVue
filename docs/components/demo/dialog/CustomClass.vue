@@ -7,7 +7,7 @@
 
 <template>
   <Button @click="dialog = true">{{ t("content.dialog.index") }}</Button>
-  <Dialog v-model="dialog" class="custom-dialog-class" classBody="custom-dialog-body-class">
+  <Dialog :classes="{ content: 'custom-dialog-body-class' }" v-model="dialog" class="custom-dialog-class">
     <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-gray-200">
       {{ t("content.dialog.position.title") }}
     </h3>

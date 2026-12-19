@@ -1,3 +1,6 @@
+<script setup lang="ts">
+  import Split from "fishtvue/split"
+</script>
 <template>
   <div
     class="preview flex min-h-[250px] w-full justify-center min-w-[448px] max-w-[448px] mx-auto items-center h-[5rem]">

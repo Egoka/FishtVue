@@ -5,7 +5,7 @@
   import Chat from "@/components/page/start/example/Chat.vue"
   import Inbox from "@/components/page/start/example/Inbox.vue"
   import Customers from "@/components/page/start/example/Customers.vue"
-  import type { ItemMenu, MenuExpose } from "#fishtvue/menu"
+  import type { MenuItemData, MenuExpose } from "#fishtvue/menu"
   const menuApp = ref<MenuExpose>()
   const activePage = ref("")
   const menu = ref(menuGroups())
@@ -20,7 +20,7 @@
     activePage.value = menuApp.value?.listGroups[0]?.items?.[0].to
     menuApp.value?.setSelectedItem(menuApp.value?.listGroups[0]?.items?.[0]["_key"] ?? "")
   })
-  function switchPage(_: any, data: ItemMenu) {
+  function switchPage(_: any, data: MenuItemData) {
     activePage.value = data.to
   }
 </script>
@@ -34,16 +34,16 @@
         :groups="menu"
         only-icons
         class="shadow-none border-0 min-w-[64px]"
-        :styles="{
+        v-bind="{
           height: '100%',
-          class: {
-            body: 'p-3 z-30',
+          classes: {
+            root: 'p-3 z-30',
             title: 'p-0 mb-3',
             item: 'size-10 justify-center mb-3'
           }
         }"
         selected
-        @onClick="switchPage">
+        @item-click="switchPage">
         <template #title>
           <div class="size-10 flex items-center justify-center">
             <AppLogo class="size-6 fill-neutral-500 dark:fill-neutral-400" />

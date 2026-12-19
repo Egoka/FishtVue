@@ -5,7 +5,7 @@
 </script>
 
 <template>
-  <Badge mode="primary" class="rounded-full">
+  <Badge variant="primary" class="rounded-full">
     <slot mdc-unwrap="p" />
   </Badge>
 </template>

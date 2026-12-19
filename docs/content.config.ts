@@ -1,40 +1,7 @@
-import { defineCollection, defineContentConfig, type PageCollectionItemBase, z } from "@nuxt/content"
+import { defineCollection, defineContentConfig, type Collections, z } from "@nuxt/content"
 import type { OgType, RobotsDirective } from "~/composables/seo"
 
-export type PageCollection = PageCollectionItemBase & {
-  name: string
-  description: string
-  icon?: string
-  image?: string
-  ogType?: OgType
-  robots?: RobotsDirective | RobotsDirective[]
-  links?: {
-    label: string
-    icon: string
-    to: string
-    target?: string
-  }[]
-  seo?: {
-    title?: string // SEO заголовок (переопределяет title)
-    description?: string // SEO описание (переопределяет description)
-    keywords?: string[] // Ключевые слова для SEO
-    ogImage?: string // Open Graph изображение
-    ogTitle?: string // Open Graph заголовок
-    ogDescription?: string // Open Graph описание
-    ogType?: OgType // Тип контента (article, website, etc.)
-    twitterCard?: "summary" | "summary_large_image" | "app" | "player" // Тип Twitter Card
-    twitterTitle?: string // Twitter заголовок
-    twitterDescription?: string // Twitter описание
-    twitterImage?: string // Twitter изображение
-    canonical?: string // Канонический URL
-    robots?: RobotsDirective | RobotsDirective[] // Директивы для роботов
-    author?: string // Автор контента
-    publishedTime?: string // Время публикации (ISO 8601)
-    modifiedTime?: string // Время последнего изменения (ISO 8601)
-    section?: string // Секция сайта (для article)
-    tags?: string[] // Теги контента
-  }
-}
+export type PageCollection = Collections["en"] | Collections["ru"]
 
 const schema = z.object({
   name: z.string().optional(),

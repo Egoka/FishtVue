@@ -7,11 +7,13 @@
 
   const { locale } = useI18n()
   const optionsValues = ref<SelectProps>({
-    // dataSelect: [colorsObj[locale.value][1]]
+    options: colorsObj[locale.value],
+    keySelect: "name",
+    valueSelect: "name"
   })
   const options = computed<DemoOption[]>(() =>
     layoutConfigOptions<SelectProps>(optionsValues.value, [
-      "dataSelect",
+      "options",
       "keySelect",
       "valueSelect",
       "mode",
@@ -20,23 +22,18 @@
       "autoFocus",
       "multiple",
       "maxVisible",
-      "closeButtonBadge",
-      "isInvalid",
+      "badgeCloseButton",
+      "invalid",
       "messageInvalid",
       "required",
       "loading",
       "disabled",
-      "clear",
+      "clearable",
       "help",
       "width",
       "height",
-      "animation",
-      "noData",
-      "noQuery",
-      "classSelect",
-      "classSelectList",
-      "classMaskQuery",
-      "classBody",
+      "emptyText",
+      "searchable",
       "class"
     ])
   )

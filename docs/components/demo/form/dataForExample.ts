@@ -10,7 +10,7 @@ type Keys =
   | "Input"
   | "Select"
   | "Calendar"
-  | "Aria"
+  | "Textarea"
   | "TextEditor"
   | "Switch"
   | "Custom"
@@ -41,7 +41,7 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
       rules: { required: true },
       label: t("label.Username"),
       placeholder: t("placeholder.Username"),
-      classCol: "sm:col-span-6"
+      classes: { field: "sm:col-span-6" }
     },
     email: {
       typeComponent: "Input",
@@ -49,7 +49,7 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
       rules: { required: true, email: true },
       label: t("label.Email"),
       placeholder: t("placeholder.Email"),
-      classCol: "sm:col-span-3"
+      classes: { field: "sm:col-span-3" }
     },
     password: {
       typeComponent: "Input",
@@ -58,7 +58,7 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
       rules: { required: true, length: { min: 3, max: 8, message: t("message.lengthRule", { min: 3, max: 8 }) } },
       label: t("label.Password"),
       placeholder: t("placeholder.Password"),
-      classCol: "sm:col-span-3"
+      classes: { field: "sm:col-span-3" }
     },
     additionalInformation: {
       typeComponent: "Switch",
@@ -69,7 +69,7 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
       modelValue: false,
       label: t("label.additionalInformation"),
       required: true,
-      classCol: "sm:col-span-6",
+      classes: { field: "sm:col-span-6" },
       help: t("help.additionalInformation")
     },
     Input: {
@@ -82,17 +82,17 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
       name: "Select",
       label: t("label.Select"),
       //@ts-ignore
-      dataSelect: fruits[locale.value ?? "en"]
+      options: fruits[locale.value ?? "en"]
     },
     Calendar: {
       typeComponent: "Calendar",
       name: "Calendar",
       label: t("label.Calendar")
     },
-    Aria: {
-      typeComponent: "Aria",
-      name: "Aria",
-      label: t("label.Aria")
+    Textarea: {
+      typeComponent: "Textarea",
+      name: "Textarea",
+      label: t("label.Textarea")
     },
     TextEditor: {
       typeComponent: "TextEditor",
@@ -109,7 +109,7 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
       name: "Custom",
       nameTemplate: "custom",
       label: t("label.Custom"),
-      classCol: "col-span-full rounded-md border border-gray-200 dark:border-gray-700 m-1"
+      classes: { field: "col-span-full rounded-md border border-gray-200 dark:border-gray-700 m-1" }
     },
     requiredRule: {
       typeComponent: "Input",
@@ -186,7 +186,7 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
       typeComponent: "Select",
       name: "expires",
       label: t("label.expires"),
-      dataSelect: [
+      options: [
         "January",
         "February",
         "March",
@@ -200,14 +200,14 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
         "November",
         "December"
       ],
-      classCol: "sm:col-span-2"
+      classes: { field: "sm:col-span-2" }
     },
     year: {
       typeComponent: "Select",
       name: "year",
       label: t("label.year"),
-      dataSelect: ["2024", "2025", "2026", "2027", "2028"],
-      classCol: "sm:col-span-2"
+      options: ["2024", "2025", "2026", "2027", "2028"],
+      classes: { field: "sm:col-span-2" }
     },
     CVC: {
       typeComponent: "Input",
@@ -215,7 +215,7 @@ export const structureFields = (namesFields: Keys[]): FormStructure["fields"] =>
       type: "number",
       label: t("label.CVC"),
       maskInput: "number",
-      classCol: "sm:col-span-2",
+      classes: { field: "sm:col-span-2" },
       lengthInteger: 3
     }
   }

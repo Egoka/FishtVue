@@ -9,9 +9,9 @@
     Promise.resolve(generateData(5, "fruits", ["name", "color", "weightGrams"]))
   )
   const columns = ref<TableProps["columns"]>([
-    { dataField: "name", caption: t("caption.name"), class: { colText: "class-th-red" } },
-    { dataField: "color", caption: t("caption.color"), class: { colText: "class-th-orange" } },
-    { dataField: "weightGrams", caption: t("caption.weightGrams"), class: { colText: "class-th-green" } }
+    { dataField: "name", caption: t("caption.name"), classes: { headerText: "class-th-red" } },
+    { dataField: "color", caption: t("caption.color"), classes: { headerText: "class-th-orange" } },
+    { dataField: "weightGrams", caption: t("caption.weightGrams"), classes: { headerText: "class-th-green" } }
   ])
 </script>
 

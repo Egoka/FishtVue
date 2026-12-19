@@ -79,6 +79,8 @@
     "withHtml": "With html"
   },
   "label": {
+    "classPanel": "Panel class",
+    "searchable": "Search options",
     "name": "Name",
     "mode": "Mode",
     "open": "Open",
@@ -226,7 +228,7 @@
     "Input": "Input",
     "Select": "Select",
     "Calendar": "Calendar",
-    "Aria": "Aria",
+    "Textarea": "Textarea",
     "TextEditor": "TextEditor",
     "Switch": "Switch",
     "Custom": "Custom",
@@ -274,6 +276,7 @@
     "point": "Point"
   },
   "help": {
+    "searchable": "Allow filtering the list by typing.",
     "username": "Enter your username",
     "switch": "This switch enables or disables notifications.",
     "mode": "Defines the styling mode for the component. Possible values: 'filled', 'outlined', 'underlined'.",
@@ -719,6 +722,9 @@
     "customerSatisfaction": "Customer Satisfaction:"
   },
   "title": {
+    "fixedShort": "Fixed",
+    "searchHint": "For more than 100 rows, press Enter or leave the field to apply your search.",
+    "paddingHint": "The narrow view shows a 20 px inset. Widen the window to compare several insets.",
     "Main": "Main",
     "Home": "Home",
     "Profile": "Profile",
@@ -784,7 +790,7 @@
     "resizablePanel": "Resizable Panel",
     "styledPanel": "Styled Panel",
     "defaultPanel": "Default Panel",
-    "hoverMe": "Hover Me",
+    "hoverMe": "Hover or tap",
     "rightClickMe": "Right-Click Me",
     "doubleClickMe": "Double-Click Me",
     "dynamicWindow": "This is a dynamic window!",

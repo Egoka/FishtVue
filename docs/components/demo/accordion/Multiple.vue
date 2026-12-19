@@ -2,7 +2,7 @@
   import { useI18n } from "vue-i18n"
 
   const { t } = useI18n()
-  const dataSource = ref([
+  const items = ref([
     {
       title: t("content.accordion.multiple.warmupTitle"),
       subtitle: t("content.accordion.multiple.warmupSubtitle")
@@ -26,5 +26,5 @@
   ])
 </script>
 <template>
-  <Accordion :dataSource="dataSource" :multiple="true" />
+  <Accordion :items="items" :multiple="true" />
 </template>

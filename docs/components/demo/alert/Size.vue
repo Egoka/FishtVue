@@ -12,11 +12,11 @@
       v-for="size in ['xs', 'sm', 'md', 'lg', 'xl'] as Array<AlertProps['size']>"
       :key="size"
       class="m-2"
-      mode="outline"
+      variant="outline"
       @click="
         openAlert({
           type: 'error',
-          position: 'top-right',
+          position: 'top',
           title: String(size).toUpperCase(),
           subtitle: t('content.alert.size.subtitle'),
           size: size,
@@ -31,11 +31,11 @@
       v-for="size in ['2xl', '3xl', '4xl', '5xl', '6xl', '7xl'] as Array<AlertProps['size']>"
       :key="size"
       class="m-2"
-      mode="outline"
+      variant="outline"
       @click="
         openAlert({
           type: 'error',
-          position: 'top-right',
+          position: 'top',
           title: String(size).toUpperCase(),
           subtitle: t('content.alert.size.subtitle'),
           size: size,

@@ -99,19 +99,22 @@
 </script>
 
 <template>
-  <TabsRoot v-model="model" :default-value="defaultValue" :unmount-on-hide="false" :class="classes.root">
-    <TabsList :class="classes.list">
-      <TabsTrigger v-for="(item, index) of items" :key="index" :value="String(index)" :class="classes.trigger">
-        <AppIcons
-          v-if="item.icon || getLanguageIcon(item.component.props.language)"
-          :icon="item.icon ?? getLanguageIcon(item.component.props.language)"
-          :class="classes.icon" />
-        <span v-if="item.label?.length" class="truncate">{{ item.label }}</span>
-      </TabsTrigger>
-    </TabsList>
+  <ClientOnly>
+    <template #fallback><component :is="items[Number(defaultValue)]?.component" /></template>
+    <TabsRoot v-model="model" :default-value="defaultValue" :unmount-on-hide="false" :class="classes.root">
+      <TabsList :class="classes.list">
+        <TabsTrigger v-for="(item, index) of items" :key="index" :value="String(index)" :class="classes.trigger">
+          <AppIcons
+            v-if="item.icon || getLanguageIcon(item.component.props.language)"
+            :icon="item.icon ?? getLanguageIcon(item.component.props.language)"
+            :class="classes.icon" />
+          <span v-if="item.label?.length" class="truncate">{{ item.label }}</span>
+        </TabsTrigger>
+      </TabsList>
 
-    <TabsContent v-for="(item, index) of items" :key="index" :value="String(index)" as-child>
-      <component :is="item.component" hide-header tabindex="-1" />
-    </TabsContent>
-  </TabsRoot>
+      <TabsContent v-for="(item, index) of items" :key="index" :value="String(index)" as-child>
+        <component :is="item.component" hide-header tabindex="-1" />
+      </TabsContent>
+    </TabsRoot>
+  </ClientOnly>
 </template>

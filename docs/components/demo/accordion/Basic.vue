@@ -11,7 +11,7 @@
   ])
 </script>
 <template>
-  <Accordion :dataSource="dataSourceFirst" />
+  <Accordion :items="dataSourceFirst" />
   <Separator class="h-20"></Separator>
-  <Accordion :dataSource="dataSourceSecond" :multiple="true" />
+  <Accordion :items="dataSourceSecond" :multiple="true" />
 </template>

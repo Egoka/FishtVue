@@ -1,8 +1,14 @@
+import { legacyRoutes } from "./utils/legacyRoutes"
 import tailwindcss from "@tailwindcss/vite"
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ["@nuxt/content", "@nuxtjs/i18n", "@nuxtjs/color-mode", "@nuxt/image", "fishtvue/module"],
+  runtimeConfig: {
+    public: {
+      vercelAnalytics: process.env.VERCEL === "1"
+    }
+  },
   fishtvue: {
     prefix: "",
     theme: {
@@ -52,6 +58,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ["~/assets/css/main.css"],
   vite: {
+    define: { __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: process.env.DOCS_CHECK_HYDRATION === "1" },
     // @ts-ignore
     plugins: [tailwindcss()],
     build: {
@@ -60,7 +67,14 @@ export default defineNuxtConfig({
   },
   nitro: {
     prerender: {
-      routes: ["/en", "/ru", "/sitemap.xml", "/components/components", "/ru/components/components"],
+      routes: [
+        "/en",
+        "/ru",
+        "/sitemap.xml",
+        "/components/components",
+        "/ru/components/components",
+        ...legacyRoutes.keys()
+      ],
       crawlLinks: true,
       // Увеличиваем количество одновременных запросов для более быстрого пререндера
       concurrency: 10,

@@ -5,7 +5,7 @@
 </script>
 <template>
   <Menu
-    :useFirstLetter="true"
+    :firstLetter="true"
     :groups="[
       {
         title: t('title.Group'),

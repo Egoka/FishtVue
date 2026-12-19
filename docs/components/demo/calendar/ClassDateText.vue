@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <Calendar classDateText="custom-date-text-class" v-model="date"> </Calendar>
+  <Calendar :classes="{ text: 'custom-date-text-class' }" v-model="date"> </Calendar>
 </template>
 
 <style scoped>
