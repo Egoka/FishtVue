@@ -50,6 +50,24 @@ export declare interface DefaultMessages extends DeepPartial<TypeLocale> {
   invalidLength?: string
   invalidField?: string
   compareMismatch?: string
+  calendar?: {
+    today?: string
+    done?: string
+    start?: string
+    end?: string
+    hours?: string
+    minutes?: string
+    seconds?: string
+    milliseconds?: string
+    choose?: string
+    selected?: string
+    week?: string
+    time?: string
+    invalidTime?: string
+    unavailable?: string
+    month?: string
+    year?: string
+  }
   inputLayout?: {
     copied?: string
   }

@@ -11,8 +11,8 @@
       type: "success",
       title: t("content.badge.closeButton"),
       displayTime: 3000,
-      position: "top-right",
-      toTeleport: ".closeButton"
+      position: "top",
+      teleport: ".closeButton"
     })
     setTimeout(() => (isShow.value = true), 3000)
   }
@@ -27,7 +27,7 @@
       enter-active-class="transition-opacity ease-in-out duration-500"
       enter-from-class="opacity-0"
       enter-to-class="opacity-100">
-      <Badge v-show="isShow" closeButton @delete="handleDelete">Badge</Badge>
+      <Badge v-show="isShow" closeButton @close="handleDelete">Badge</Badge>
     </transition>
   </div>
 </template>

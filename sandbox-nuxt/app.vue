@@ -1,4 +1,7 @@
 <script setup lang="ts">
+  import { useRuntimeConfig } from "#app"
+  import SourceLink from "../e2e/SourceLink.vue"
+  const info = useRuntimeConfig().public.playground
   const classes = ref<string[]>([
     "dark:text-neutral-100 text-neutral-900",
     "bg-neutral-100 dark:bg-neutral-900",
@@ -8,6 +11,7 @@
 </script>
 <template>
   <Body :class="classes">
+    <SourceLink :info="info" />
     <NuxtLoadingIndicator color="var(--color-theme-500)" />
     <NuxtRouteAnnouncer />
     <AppMain>

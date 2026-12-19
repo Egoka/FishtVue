@@ -6,5 +6,5 @@
 </script>
 
 <template>
-  <Calendar :label="t('label.event')" v-model="selectedDate" />
+  <Calendar class="w-full max-w-xs" :label="t('label.event')" v-model="selectedDate" />
 </template>

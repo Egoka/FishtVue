@@ -3,20 +3,20 @@
   import type { SplitProps } from "#fishtvue/split"
 
   const { t } = useI18n()
-  const direction = ref<SplitProps["direction"]>("vertical")
+  const direction = ref<SplitProps["orientation"]>("vertical")
 </script>
 
 <template>
   <Select
-    switchingType="switch"
-    v-model="direction"
-    :dataSelect="['horizontal', 'vertical']"
+    :model-value="direction"
+    @update:model-value="direction = $event === 'vertical' || $event === 'horizontal' ? $event : undefined"
+    :options="['horizontal', 'vertical']"
     :label="t('label.direction')"
     :help="t('help.direction')" />
   <Separator class="w-full" />
   <Split
     class="h-80 relative rounded-lg border dark:border-gray-800"
-    :direction="direction"
+    :orientation="direction"
     :panels="[{ name: 't1' }, { name: 't2' }]"
     units="pixels">
     <template #t1="{ size }">

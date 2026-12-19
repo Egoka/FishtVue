@@ -1,7 +1,7 @@
 ---
 title: VirtualScroller
 summary: Низкоуровневый windowing-примитив (variable-height, lazy, grid) + headless composable useVirtualScroll + enhanced-native macOS-скроллбар.
-updated: 2026-09-14
+updated: 2026-12-19
 stability: stable
 since: 0.2.12
 ---
@@ -34,7 +34,7 @@ since: 0.2.12
 
 - **Lifecycle:** стили инициализируются авто-хуком `Component.__hooks()` ([component/index.ts:79](../../lib/component/index.ts#L79)) — ручного `onMounted(() => initStyle())` в SFC нет. В `onMounted` — измерение viewport, `ResizeObserver`, разовая инъекция скроллбара.
 - **Поток данных:** `props` → resolved computeds (`props ?? options ?? defaults`) → composable `useVirtualScroll` считает `range`/`topPad`/`bottomPad` → `visibleItems` → scoped-slot. Scroll-обработчик ([VirtualScroller.vue:227](../../lib/virtualscroller/VirtualScroller.vue#L227)) пишет `scrollTop`/`scrollLeft`/измеренный viewport в `ref`, остальное реактивно. `watch` на `range` эмитит `scroll-index-change`; `watch` на `items.length` сбрасывает lazy-гейт.
-- **Окно:** O(log n) binary search по prefix-sum `offsets` на каждый scroll; тяжёлая O(n) перестройка `offsets` живёт в computed и **не** триггерится скроллом ([useVirtualScroll.ts:117](../../lib/virtualscroller/useVirtualScroll.ts#L117)).
+- **Окно:** O(log n) binary search по prefix-sum `offsets` на каждый scroll; тяжёлая O(n) перестройка `offsets` живёт в computed и **не** триггерится скроллом ([useVirtualScroll.ts:119](../../lib/virtualscroller/useVirtualScroll.ts#L119)).
 - **Стили:** базовый класс — `VirtualScroller.setStyle(["relative"])` → `@layer fishtvue`. Скроллбар — raw CSS через `useStyle()` (см. §12), не через `setStyle` (псевдоэлементы не выразимы Tailwind-утилитами).
 - **Конфиг (`getOptions`):** `itemSize`, `estimatedItemSize`, `orientation`, `overscan`, `threshold`, `throttle`, `scrollbar`, `class`, `classes`.
 - **Локализация:** `VirtualScroller.t("virtualScroller.loading")` ([VirtualScroller.vue:177](../../lib/virtualscroller/VirtualScroller.vue#L177)) — aria-label loader'а (en `Loading…` / ru `Загрузка…`).

@@ -175,7 +175,7 @@
 </script>
 
 <script setup lang="ts">
-  import { computed, markRaw, ref, watch } from "vue"
+  import { computed, markRaw, onMounted, ref, watch } from "vue"
   import type { IconsClassKey, IconsProps } from "./Icons"
   import { convertToCamelCase } from "fishtvue/utils/stringHandler"
   // ---------------------------------------
@@ -252,15 +252,25 @@
     return false
   }
 
+  const mounted = ref(false)
+  onMounted(() => {
+    mounted.value = true
+  })
   watch(
-    [() => type.value, () => variant.value],
-    async ([value, currentVariant]) => {
+    [type, variant, mounted],
+    async ([value, currentVariant, client], _, onCleanup) => {
       heroIcon.value = undefined
       isViewIcon.value = false
       // sync — heroIcon резолвится до первого await (доступен в SSR-HTML и на первом paint)
       if (resolveHeroIcon(value, currentVariant)) return
       // не heroicon → пробуем Iconify (async: CDN / offline-коллекция)
-      isViewIcon.value = await isIcon(value)
+      if (!client) return
+      let active = true
+      onCleanup(() => {
+        active = false
+      })
+      const loaded = await isIcon(value)
+      if (active) isViewIcon.value = loaded
     },
     { immediate: true }
   )

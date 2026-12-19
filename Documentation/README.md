@@ -1,3 +1,9 @@
+---
+title: FishtVue
+summary: Внутренняя документация библиотеки компонентов.
+updated: 2026-12-18
+---
+
 # FishtVue — внутренняя техническая документация
 
 Этот каталог содержит **внутреннюю** техническую документацию пакета `fishtvue` для контрибьюторов и глубокого технического справочника. Канон извлекается только из [lib/](../lib). Публичное руководство пользователя живёт отдельно — [fisht.org](https://fisht.org) (исходники в [docs/](../docs)).
@@ -23,6 +29,7 @@
 
 - [utilities/arrayHandler.md](./utilities/arrayHandler.md) — `isArray`, `contains`, `sort`/`filter`, `reorderArray`, `findLast*`, `deepCopyArray`, `nestedKeys`.
 - [utilities/colorsHandler.md](./utilities/colorsHandler.md) — `hslToHex`.
+- [utilities/calendarHandler.md](./utilities/calendarHandler.md) — даты календаря, часовые пояса, нормализация и форматирование.
 - [utilities/dateHandler.md](./utilities/dateHandler.md) — `isDate`, `formatDate`, `convertMask` (dayjs → date-fns).
 - [utilities/domHandler.md](./utilities/domHandler.md) — `isClient`, `isElement`, `getParentNode`, `setAttribute(s)`, `minifyCSS`.
 - [utilities/functionHandler.md](./utilities/functionHandler.md) — `isFunction`, `generateUUID`.
@@ -42,7 +49,9 @@
 - [components/switch.md](./components/switch.md) — Switch / checkbox с v-model.
 - [components/input.md](./components/input.md) — Input с masks, focus/blur/clear, валидацией.
 - [components/select.md](./components/select.md) — Select single/multiple с фильтрацией и кастомными slot'ами.
-- [components/calendar.md](./components/calendar.md) — Calendar (v-calendar) — date/dateTime/time, range. **beta**.
+- [components/calendar.md](./components/calendar.md) — поле даты и времени, диапазон и множественный выбор.
+- [components/date-picker.md](./components/date-picker.md) — сетка, навигация, ограничения и отметки.
+- [components/time-picker.md](./components/time-picker.md) — часы, минуты, секунды, миллисекунды и правила.
 - [components/text-editor.md](./components/text-editor.md) — Quill-редактор внутри Dialog. **experimental**.
 
 ### Data display
@@ -79,7 +88,7 @@
 ## Misc
 
 - [dev-patterns.md](./dev-patterns.md) — конституция разработки + регламенты документирования (§11). Прочти перед правкой любого `.md` или нового компонента.
-- [migration-guide.md](./migration-guide.md) — breaking changes major-релиза 1.0.0 и как через них пройти: §1–§8 — закрытие аудит-сводки, §9–§15 — редизайн публичного API props (`class`/`classes`, булевы, имена, события, типы).
+- [migration-guide.md](./migration-guide.md) — breaking changes major-релиза 1.0.0 и как через них пройти: §1–§8 — закрытие аудит-сводки, §9–§15 — редизайн публичного API props (`class`/`classes`, булевы, имена, события, типы), §16 — heroicon-имена вне curated-реестра Icons (тихая поломка, лечится префиксом `heroicons:`).
 - [playgrounds.md](./playgrounds.md) — назначение `sandbox` и `sandbox-nuxt`, workflow для регрессионного репро.
 - [issues/README.md](./issues/README.md) — внутренний аудит компонентов и инфра-модулей по 60-пунктовому чек-листу + Configuration support + Dual-API gap. Файл `{component}.md` появляется только при наличии проблем.
 

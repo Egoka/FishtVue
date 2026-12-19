@@ -6,7 +6,7 @@
 <template>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-28 flex justify-center items-center font-semibold text-xl' }"
+    :classes="{ panel: 'h-28 flex justify-center items-center font-semibold text-xl' }"
     :panels="[
       { name: 'left', size: 50, maxSize: 60 }, // Cannot exceed 60%
       { name: 'right', size: 50, minSize: 40, maxSize: 50 } // `maxSize` will equal `minSize` (40%)

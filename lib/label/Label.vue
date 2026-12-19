@@ -96,7 +96,7 @@
 </script>
 
 <template>
-  <label data-label :for="props.forId || undefined" :class="classBase" :style="translateXStyle">
+  <label data-label :id="props.id" :for="props.forId || undefined" :class="classBase" :style="translateXStyle">
     <span data-label-text :class="classContent" :style="maxWidthStyle">
       <slot>{{ props.label }}</slot>
     </span>

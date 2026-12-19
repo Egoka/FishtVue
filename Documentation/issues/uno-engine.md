@@ -1,7 +1,7 @@
 ---
 title: Issues — Uno engine (tailwind())
 summary: Аудит покрытия Tailwind v4 собственным движком tailwind() (lib/theme/unoStyle). Эмпирический прогон ~360 классов (2026-07-02). Волна 1 — Issues 1, 3, 7 (fail-closed + dev-warn) ✅. Волна 2 (2026-07-02) — Issue 5 и Issue 6 ✅ плюс дешёвые пункты Issues 2/4. Волна 3 (2026-09-06) — Issues 2 и 4 закрыты: container queries, not-/in-/nth-/**-варианты, композиции group×aria/data, important-модификатор, 3D-трансформы, v4 gradient API, text-shadow/inset-shadow/inset-ring и остальные P2-семейства. Вне диалекта осознанно остаётся одно семейство — mask-*.
-updated: 2026-09-06
+updated: 2026-12-19
 audit-checklist: покрытие Tailwind v4 (utilities + variants) — целевой аудит вне 60-пунктового чек-листа
 source: lib/theme/unoStyle/
 related-doc: ../architecture/theme.md
@@ -162,7 +162,7 @@ related-doc: ../architecture/theme.md
 
 - `mask-*`/`perspective-*` — блоклист «чужих» семейств ([unsupportedFamilyReg, tailwind.ts:55](../../lib/theme/unoStyle/tailwind.ts#L55)) → fail-closed + warn; gradient stops больше не портятся.
 - `scale-3d` — `\b` после `\d+` в reg правила `scale` → не матчится как `0.03` (fail-closed).
-- Минус у `-rotate-*` / `-scale-*` / `-hue-rotate-*` / `-order-*` — `(?<negative>-)?` в reg + обёртка `negative()` (зеркало `sizing()`) → `calc(<value> * -1)`. **Side effect — багфикс живого канона:** `rtl:-scale-x-100` в [Menu.vue:212](../../lib/menu/Menu.vue#L212) и [Pagination.vue:182-183](../../lib/pagination/Pagination.vue#L182) генерировал `--fv-scale-x: 1` (RTL-зеркалирование иконок не работало), теперь `calc(1 * -1)`.
+- Минус у `-rotate-*` / `-scale-*` / `-hue-rotate-*` / `-order-*` — `(?<negative>-)?` в reg + обёртка `negative()` (зеркало `sizing()`) → `calc(<value> * -1)`. **Side effect — багфикс живого канона:** `rtl:-scale-x-100` в [Menu.vue:212](../../lib/menu/Menu.vue#L212) и [Pagination.vue:183-184](../../lib/pagination/Pagination.vue#L183) генерировал `--fv-scale-x: 1` (RTL-зеркалирование иконок не работало), теперь `calc(1 * -1)`.
 - Шкалы дозаполнены: `rounded-xs`/`rounded-4xl` (borderSize: 0.125rem/2rem), `blur-xs`/`blur-2xs`/`backdrop-blur-xs` (4px/2px), `object-top-left`-семейство и `bg-top-left`-семейство (двухсловные позиции), `items-baseline-last` → `last baseline`, container scale для `basis-`/`min-w-` (зеркало `w`), viewport-юниты для `min-h`/`max-h`, `min-h-screen` (singleStyles, зеркало `max-h-screen`), `clear-both`.
 - `text-(--brand)`/`bg-(--brand)` (v4-семантика color) — **не менялось**: breaking-решение диалекта, трекается в Issue 5.
 - Тесты: [failClosed.test.ts](../../lib/theme/unoStyle/failClosed.test.ts) («Issue 3 — false positives» + regression-блок).

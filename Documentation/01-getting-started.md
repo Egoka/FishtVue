@@ -1,7 +1,7 @@
 ---
 title: Getting started
 summary: Знакомство с пакетом fishtvue, инициализация плагина, минимальный запуск.
-updated: 2026-09-27
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -10,7 +10,7 @@ since: 0.2.11
 
 ## 1. Overview
 
-`fishtvue` — Vue 3 component library, публикуемая в npm как один пакет. Содержит 22 компонента, инфраструктуру (Component class, Config plugin, theme, locale) и набор utility handlers. Цель документа — провести контрибьютора от установки до первого работающего компонента и описать, что происходит при инициализации.
+`fishtvue` — Vue 3 component library, публикуемая в npm как один пакет. Содержит 25 компонентов, инфраструктуру (Component class, Config plugin, theme, locale) и набор utility handlers. Цель документа — провести контрибьютора от установки до первого работающего компонента и описать, что происходит при инициализации.
 
 Stability: `stable`. Описанный поток инициализации соответствует версии 0.2.11 (см. [lib/package.json:2](../lib/package.json#L2)).
 
@@ -32,7 +32,7 @@ lib/
 ├── utils/              # 11 handlers (array, object, string, number, date, dom, color, function, rules, tailwind, uniqueCollection)
 ├── module/             # Nuxt module
 ├── plugins/            # Nuxt plugin (внутренний)
-├── <component>/        # каталог на каждый из 22 компонентов
+├── <component>/        # каталог на каждый из 25 компонентов
 └── ...
 ```
 
@@ -253,10 +253,10 @@ fv?.getOptions("Button")?.mode
 
 ## 14. Compatibility & Stability
 
-- **Vue:** `^3.5.25` (см. [package.json](../package.json)).
+- **Vue:** `^3.5.42` (см. [манифест пакета](../lib/package.json)).
 - **TypeScript:** `5.9.3` для разработки. На стороне приложения — `5.x`.
-- **Node:** не зафиксировано в `engines`. Тестируется на актуальных LTS.
-- **Nuxt:** через `lib/module/nuxt.ts` поддерживается Nuxt `>=3.0.0`. Nuxt 4 — поддерживается, ветка кода с детектом `isNuxt4()` существует ([module/nuxt.ts:18](../lib/module/nuxt.ts#L18)).
+- **Node:** npm-манифест FishtVue объявляет `>=18`. Vue SSR проверяется в чистых установках на Node 18, 22 и 24.
+- **Nuxt:** модуль поддерживает Nuxt 3 и 4. Требования Node зависят от хоста. Версии smoke-проверок указаны в [матрице](./architecture/nuxt-module.md#14-compatibility--stability).
 - **Браузеры:** evergreen (Chrome, Firefox, Safari, Edge — последние 2 версии). IE не поддерживается.
 - **Stability flag:** `stable`. Текущий публичный API стабилен в рамках 0.2.x; breaking changes — см. [CHANGELOG.md](../CHANGELOG.md).
 - **Deprecations:** на момент ревизии (2026-05-09) `@deprecated`-меток в публичных типах getting-started flow не зафиксировано.
@@ -298,7 +298,7 @@ describe("MyComponent", () => {
 | Темная тема не переключилась | `optionsTheme.darkModeSelector` не совпадает с фактическим селектором (`html.dark`, `[data-theme="dark"]`). | Согласуй селектор с DOM-разметкой. |
 | Override CSS-класса не работает | Стиль внутри `@layer fishtvue` имеет более низкий приоритет, чем не-layer стили — но равный другим layers. | См. §10.4: дополнительный layer позже либо вне layers. |
 | TypeScript не находит `$fishtVue` в template | `tsconfig` не подхватил augmentation из `fishtvue/config`. | Добавь `"types": ["fishtvue/config"]` или импортни модуль в любом `.ts`. |
-| Плагин ругается на peer-deps `@nuxt/schema`/`nuxt` | Это optional peer dependencies (см. [lib/package.json:41–69](../lib/package.json#L41-L69)). `@nuxt/kit` с 1.0.2 — обычная зависимость и ставится вместе с пакетом. В Vite-проекте можно игнорировать предупреждение. | Для Vite-only проектов — игнорируй; для Nuxt-проекта добавь `nuxt`. |
+| Плагин ругается на peer-deps `@nuxt/schema`/`nuxt` | Это optional peer dependencies (см. [lib/package.json:41–69](../lib/package.json#L41-L69)). Nuxt поставляет Kit для модуля; в Vue-приложении достаточно Vue. | Для Vite-only проектов — игнорируй; для Nuxt-проекта добавь `nuxt`. |
 
 ## 17. Related
 

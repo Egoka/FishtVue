@@ -4,7 +4,7 @@
 
 <template>
   <TextEditor
-    :paramsTextEditor="{ globalOptions: { modules: { history: { delay: 2000, maxStack: 500 } } } }"
+    :editorProps="{ globalOptions: { modules: { history: { delay: 2000, maxStack: 500 } } } }"
     v-model="content">
   </TextEditor>
 </template>

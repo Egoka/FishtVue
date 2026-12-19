@@ -1,0 +1,5 @@
+{
+  "main": "./date-picker.mjs",
+  "module": "./date-picker.mjs",
+  "types": "./DatePicker.d.ts"
+}

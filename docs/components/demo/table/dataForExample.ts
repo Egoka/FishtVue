@@ -75,7 +75,7 @@ interface User {
   name: string
   createdAt: string
   updatedAt: string
-  isActive: boolean
+  active: boolean
   role: "admin" | "user" | "guest"
   age: number
 }
@@ -326,7 +326,7 @@ const generators = {
       name: getRandomItem(data.names),
       createdAt: getRandomDate(startDate, endDate),
       updatedAt: getRandomDate(startDate, endDate),
-      isActive: getRandomBool(),
+      active: getRandomBool(),
       role: getRandomItem<User["role"]>(data.roles),
       age: getRandomNumber(18, 65)
     }

@@ -14,10 +14,10 @@
   <Table
     :dataSource="data"
     :columns="columns"
-    search
+    searchable
     toolbar
     class="p-0 overflow-auto"
-    :styles="{ width: '100%', height: '81.5vh' }">
+    v-bind="{ width: '100%', height: '81.5vh' }">
     <template #toolbar>
       <div class="flex items-start gap-2 justify-between mt-7 ml-5">
         <div>

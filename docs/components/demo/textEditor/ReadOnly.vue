@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <TextEditor :paramsTextEditor="{ readOnly: true }" v-model="content"> </TextEditor>
+  <TextEditor :editorProps="{ readOnly: true }" v-model="content"> </TextEditor>
 </template>

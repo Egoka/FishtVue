@@ -12,7 +12,7 @@
     <div class="text-neutral-400 dark:text-neutral-600 font-asap font-extralight text-base select-none">
       {{ t("title.leftClick") }}
     </div>
-    <FixWindow byCursor eventOpen="click" eventClose="hover" typePosition="absolute">
+    <FixWindow byCursor eventOpen="click" eventClose="hover" strategy="absolute">
       <div :class="cn(classDiv, 'p-4 bg-neutral-100 dark:bg-neutral-800 rounded-md shadow-lg border-solid')">
         {{ t("title.cursorLocation") }}
       </div>
@@ -22,7 +22,7 @@
     <div class="text-neutral-400 dark:text-neutral-600 font-asap font-extralight text-base select-none">
       {{ t("title.rightClick") }}
     </div>
-    <FixWindow byCursor eventOpen="contextmenu" eventClose="hover" typePosition="absolute">
+    <FixWindow byCursor eventOpen="contextmenu" eventClose="hover" strategy="absolute">
       <div :class="cn(classDiv, 'p-4 bg-neutral-100 dark:bg-neutral-800 rounded-md shadow-lg border-solid')">
         {{ t("title.cursorLocation") }}
       </div>

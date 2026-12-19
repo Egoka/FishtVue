@@ -8,14 +8,19 @@
 </script>
 
 <template>
-  <Select :label="t('label.size')" :help="t('help.size')" :dataSelect="dataSizes" v-model="size" />
+  <Select
+    :label="t('label.size')"
+    :help="t('help.size')"
+    :options="dataSizes"
+    :model-value="size"
+    @update:model-value="size = Number($event)" />
   <Separator class="w-full"></Separator>
   <div :class="[classDiv, 'my-5']">
     {{ t("title.hoverMe") }}
-    <FixWindow :marginPx="size" classBody="custom-dialog-class" style-position="absolute">
+    <FixWindow :classes="{ content: 'custom-dialog-class' }" :marginPx="size" strategy="absolute">
       <div class="size-18 bg-theme-600/80 dark:bg-theme-400/80 rounded-sm"></div>
     </FixWindow>
-    <FixWindow :marginPx="0" style-position="absolute">
+    <FixWindow :marginPx="0" strategy="absolute">
       <div
         class="flex items-center justify-center w-18 bg-neutral-200/70 dark:bg-neutral-800/70 text-neutral-400 dark:text-neutral-700 rounded-sm"
         :style="`height: ${size}px`">

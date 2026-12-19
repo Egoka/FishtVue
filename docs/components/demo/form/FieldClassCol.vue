@@ -1,8 +1,9 @@
 <script setup lang="ts">
+  import type { FormValues } from "fishtvue/form"
   import type { FormProps } from "#fishtvue/form"
   import { structureFields } from "~/components/demo/form/dataForExample"
 
-  const formValues = ref({
+  const formValues = ref<FormValues>({
     username: "",
     email: "",
     password: ""
@@ -13,15 +14,15 @@
       fields: [
         {
           ...fields.value[0],
-          classCol: "structure-class " + fields.value[0].classCol
+          classes: { field: "structure-class " + (fields.value[0].classes?.field ?? "") }
         },
         {
           ...fields.value[1],
-          classCol: "structure-class " + fields.value[1].classCol
+          classes: { field: "structure-class " + (fields.value[1].classes?.field ?? "") }
         },
         {
           ...fields.value[2],
-          classCol: "structure-class " + fields.value[2].classCol
+          classes: { field: "structure-class " + (fields.value[2].classes?.field ?? "") }
         }
       ]
     }

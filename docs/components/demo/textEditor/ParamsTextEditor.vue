@@ -3,6 +3,5 @@
 </script>
 
 <template>
-  <TextEditor :paramsTextEditor="{ toolbar: 'full', readOnly: false, contentType: 'html' }" v-model="content">
-  </TextEditor>
+  <TextEditor :editorProps="{ toolbar: 'full', readOnly: false, contentType: 'html' }" v-model="content"> </TextEditor>
 </template>

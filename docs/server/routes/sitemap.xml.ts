@@ -1,3 +1,4 @@
+import { queryCollection } from "@nuxt/content/server"
 export default defineEventHandler(async (event) => {
   const itemsEn = await queryCollection(event, "en").where("extension", "=", "md").all()
   const itemsRu = await queryCollection(event, "ru").where("extension", "=", "md").all()

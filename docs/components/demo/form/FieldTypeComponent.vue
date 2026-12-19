@@ -1,14 +1,15 @@
 <script setup lang="ts">
+  import type { FormValues } from "fishtvue/form"
   import type { FormProps } from "#fishtvue/form"
   import { structureFields } from "~/components/demo/form/dataForExample"
   import { useI18n } from "vue-i18n"
 
   const { t } = useI18n()
-  const formValues = ref({
+  const formValues = ref<FormValues>({
     Input: "",
     Select: "",
     Calendar: "",
-    Aria: "",
+    Textarea: "",
     // TextEditor: "",
     Switch: "",
     Custom: ""
@@ -19,7 +20,7 @@
         "Input",
         "Select",
         "Calendar",
-        "Aria",
+        "Textarea",
         // "TextEditor",
         "Switch",
         "Custom"

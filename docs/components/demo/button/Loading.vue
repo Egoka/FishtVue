@@ -4,5 +4,5 @@
   const { t } = useI18n()
 </script>
 <template>
-  <Button mode="primary" size="md" color="theme" :loading="true">{{ t("button.Loading") }}</Button>
+  <Button variant="primary" size="md" color="theme" :loading="true">{{ t("button.Loading") }}</Button>
 </template>

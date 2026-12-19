@@ -3,6 +3,5 @@
 </script>
 
 <template>
-  <TextEditor :paramsTextEditor="{ content: '<p>Hello, world!</p>', contentType: 'html' }" v-model="content">
-  </TextEditor>
+  <TextEditor :editorProps="{ content: '<p>Hello, world!</p>', contentType: 'html' }" v-model="content"> </TextEditor>
 </template>

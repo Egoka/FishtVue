@@ -1,3 +1,3 @@
 <template>
-  <Pagination :total="100" :isInfoText="true"></Pagination>
+  <Pagination :total="100" :infoText="true"></Pagination>
 </template>

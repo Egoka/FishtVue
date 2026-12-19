@@ -1,6 +1,8 @@
 <script setup lang="ts">
+  import { useRuntimeConfig } from "#imports"
   import { SpeedInsights } from "@vercel/speed-insights/nuxt"
   import { Analytics } from "@vercel/analytics/nuxt"
+  const { vercelAnalytics } = useRuntimeConfig().public
 </script>
 <template>
   <AppHeader />
@@ -12,7 +14,9 @@
       </main>
     </div>
   </div>
-  <SpeedInsights />
-  <Analytics />
+  <template v-if="vercelAnalytics">
+    <SpeedInsights />
+    <Analytics />
+  </template>
   <AppFooter />
 </template>

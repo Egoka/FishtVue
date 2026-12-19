@@ -29,37 +29,39 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "typecheck": "node ../node_modules/vue-tsc/bin/vue-tsc.js --noEmit -p tsconfig.json && node ../node_modules/vue-tsc/bin/vue-tsc.js --noEmit -p tsconfig.strict.json",
+    "test:examples": "node scripts/check-code.mjs && node scripts/check-examples.mjs",
+    "test:browser": "node scripts/check-browser.mjs",
     "seo:check": "node scripts/check-seo.js",
     "seo:validate": "npm run generate && node scripts/validate-sitemap.js",
     "seo:all": "npm run seo:check && npm run seo:validate"
   },
   "dependencies": {
     "@iconify/vue": "^4.3.0",
-    "@nuxt/content": "^3.2.1",
-    "@nuxt/image": "^1.9.0",
+    "@nuxt/content": "^3.17.0",
+    "@nuxt/image": "^2.2.1",
     "@nuxtjs/color-mode": "^3.5.2",
-    "@nuxtjs/i18n": "^9.2.1",
-    "@nuxtjs/sitemap": "^7.2.10",
-    "@tailwindcss/vite": "^4.0.8",
+    "@nuxtjs/i18n": "^10.8.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
+    "@vueup/vue-quill": "^1.5.5",
     "@vueuse/core": "^12.7.0",
-    "@vueuse/integrations": "^12.8.1",
-    "better-sqlite3": "^11.8.1",
+    "better-sqlite3": "^12.5.0",
     "clsx": "^2.1.1",
-    "fishtvue": "^0.2.11",
+    "fishtvue": "file:../dist",
     "fuse.js": "^7.1.0",
-    "lodash": "^4.17.21",
-    "nuxt": "^3.15.4",
-    "p5i": "^0.6.0",
+    "gsap": "^3.12.5",
+    "nuxt": "^3.21.11",
+    "quill": "2.0.2 || ^2.0.4",
     "reka-ui": "^2.0.0",
     "sanitize-html": "^2.16.0",
-    "std-env": "^3.9.0",
     "tailwind-merge": "^3.0.2",
-    "tailwindcss": "^4.0.8",
-    "vue": "latest",
-    "vue-i18n": "^11.1.5",
-    "vue-router": "latest"
+    "tailwindcss": "^4.3.5",
+    "vue": "3.5.47",
+    "vue-i18n": "^11.5.2",
+    "vue-router": "^4.6.4",
+    "ufo": "^1.6.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -69,14 +71,23 @@
       "sharp"
     ],
     "ignoredBuiltDependencies": [
+      "@vercel/speed-insights",
       "vue-demi"
-    ]
+    ],
+    "overrides": {
+      "@mapbox/node-pre-gyp>tar": "^7.5.24",
+      "cross-spawn@>=7.0.0 <7.1.2": "^7.1.2"
+    }
   },
   "devDependencies": {
-    "@types/lodash": "^4.17.16",
     "@types/sanitize-html": "^2.15.0",
-    "fast-xml-parser": "^4.5.0",
+    "fast-xml-parser": "^4.5.7",
     "gray-matter": "^4.0.3",
+    "playwright-core": "1.66.0",
     "shiki": "^3.2.1"
-  }
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0"
+  },
+  "packageManager": "pnpm@10.32.1"
 }

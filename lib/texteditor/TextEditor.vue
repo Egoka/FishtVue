@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { computed, onMounted, ref, shallowRef, useSlots, watch } from "vue"
-  import { TextEditorClassKey, TextEditorEmits, TextEditorInstance, TextEditorProps } from "./TextEditor"
+  import type { TextEditorClassKey, TextEditorEmits, TextEditorInstance, TextEditorProps } from "./TextEditor"
   import InputLayout from "fishtvue/inputlayout/InputLayout.vue"
   import Dialog from "fishtvue/dialog/Dialog.vue"
   import Button from "fishtvue/button/Button.vue"
   import Component from "fishtvue/component"
-  import { InputLayoutExpose, InputLayoutProps } from "fishtvue/inputlayout"
-  import { StyleClass } from "fishtvue/types"
+  import type { InputLayoutExpose, InputLayoutProps } from "fishtvue/inputlayout"
+  import type { StyleClass } from "fishtvue/types"
   import { mergeClasses } from "fishtvue/utils/tailwindHandler"
   import { fieldsOmit } from "fishtvue/utils/objectHandler"
   import { htmlToText } from "fishtvue/utils/domHandler"
@@ -71,7 +71,7 @@
       mode.value === "outlined" ? "bg-white dark:bg-black" : "",
       mode.value === "underlined" ? "bg-surface-50 dark:bg-surface-950" : "",
       mode.value === "filled" ? "bg-surface-100 dark:bg-surface-900" : "",
-      "st-text-editor caret-theme-500"
+      "caret-theme-500"
     ])
   )
   // Тема Quill-обвязки и подписи его tooltip'ов идут CSS-переменными, а не `@media` / литералами:
@@ -278,7 +278,7 @@
         v-bind="dialogProps"
         @update:modelValue="theme = 'bubble'"
         :classes="{ content: 'p-0 max-w-screen-sm sm:max-w-5xl sm:m-3 sm:w-[90%] max-h-screen' }">
-        <div :class="['editor', isDisabled ? 'editor-disabled' : '', classDialogEditor]" :style="quillVars">
+        <div :class="['editor st-text-editor', isDisabled && 'editor-disabled', classDialogEditor]" :style="quillVars">
           <component
             :is="QuillEditor"
             v-if="QuillEditor && theme === 'snow'"
@@ -291,10 +291,10 @@
               size="xs"
               variant="ghost"
               icon="ArrowsPointingIn"
+              :aria-label="TextEditor.t('dialog.close') ?? 'Close dialog'"
               :classes="{
                 icon: 'text-surface-400 dark:text-surface-600 hover:text-surface-600 hover:dark:text-surface-400'
-              }">
-            </Button>
+              }" />
           </div>
         </div>
       </Dialog>
@@ -476,7 +476,7 @@
   }
 
   @media (max-width: 600px) {
-    :deep(.editor .ql-container) {
+    .editor .ql-container {
       height: calc(100vh - 170px);
     }
   }

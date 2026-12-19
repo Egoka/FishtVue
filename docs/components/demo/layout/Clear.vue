@@ -1,3 +1,3 @@
 <template>
-  <Input clear />
+  <Input clearable />
 </template>

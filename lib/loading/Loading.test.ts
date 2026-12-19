@@ -127,6 +127,7 @@ describe("Loading Component", () => {
       const wrapper = mount(Loading, { props: { type: "simple" } })
       await flushPromises()
       expect(wrapper.find("[data-loading]").exists()).toBe(true)
+      expect(wrapper.findAll("[data-loading] svg line")).toHaveLength(8)
     })
   })
 

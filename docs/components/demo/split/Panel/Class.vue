@@ -6,18 +6,18 @@
 <template>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-22 p-5' }"
+    :classes="{ panel: 'min-h-24 p-2' }"
     :panels="[
       { name: 'styled', class: 'custom-panel-class' }, // Custom CSS class applied
       { name: 'default' }
     ]">
     <template #styled>
-      <div class="font-semibold mb-1 text-xl ml-5 text-neutral-700 dark:text-neutral-200">
+      <div class="font-semibold mb-1 text-sm wrap-anywhere text-neutral-700 dark:text-neutral-200">
         {{ t("title.styledPanel") }}
       </div>
     </template>
     <template #default>
-      <div class="font-semibold mb-1 text-xl ml-5 text-neutral-700 dark:text-neutral-200">
+      <div class="font-semibold mb-1 text-sm wrap-anywhere text-neutral-700 dark:text-neutral-200">
         {{ t("title.defaultPanel") }}
       </div>
     </template>

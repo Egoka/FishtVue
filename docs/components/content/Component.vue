@@ -28,7 +28,7 @@
     :class="
       cn(
         link ? 'cursor-pointer' : '',
-        'group flex flex-col items-start p-6',
+        'group flex min-w-0 flex-col items-start p-6',
         'rounded-xl border border-stone-200 dark:border-stone-800 hover:border-theme-400/80 hover:dark:border-theme-800/40',
         'bg-gray-200/50 hover:bg-stone-200/50 dark:bg-stone-900/50 dark:hover:bg-stone-950/50',
         'transition-all duration-500',
@@ -45,8 +45,12 @@
       <div class="font-semibold text-lg mb-1">{{ title }}</div>
       <div class="text-stone-600 dark:text-stone-400 font-medium">{{ subtitle }}</div>
     </div>
-    <div v-if="slots?.default" class="flex justify-center flex-shrink-0 mx-auto mt-4" @click.stop>
-      <slot />
+    <div
+      v-if="slots?.default"
+      data-card-demo
+      class="flex w-full min-w-0 justify-center flex-shrink-0 mx-auto mt-4"
+      @click.stop>
+      <ClientOnly><slot /></ClientOnly>
     </div>
   </div>
 </template>

@@ -1,0 +1,5 @@
+{
+  "main": "./time-picker.mjs",
+  "module": "./time-picker.mjs",
+  "types": "./TimePicker.d.ts"
+}

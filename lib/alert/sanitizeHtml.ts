@@ -76,10 +76,10 @@ function asciiPrefix(digits: string, radix: number): { code: number; rest: strin
   // и подвешивал санитизацию на несколько секунд. Аккумулятор не переполняется — цикл
   // прерывается, как только значение выходит за ASCII.
   let best = 1
-  let code = parseInt(digits[0], radix)
+  let code = parseInt(digits.charAt(0), radix)
   let acc = code
   for (let i = 1; i < digits.length; i++) {
-    acc = acc * radix + parseInt(digits[i], radix)
+    acc = acc * radix + parseInt(digits.charAt(i), radix)
     if (acc > 0x7f) break
     best = i + 1
     code = acc
@@ -171,7 +171,7 @@ const IN_UNQUOTED = 5
 function scanMarkup(input: string, start: number, inValue?: boolean[], out?: { open: boolean }): number {
   let state = TAG_NAME
   for (let i = start + 1; i < input.length; i++) {
-    const ch = input[i]
+    const ch = input.charAt(i)
     // Значения в кавычках проскакиваются целиком (см. `BEFORE_VALUE`), поэтому во ВСЕХ
     // состояниях, до которых доходит цикл, `>` закрывает тег.
     if (ch === ">") return i + 1
@@ -417,7 +417,7 @@ export function sanitizeHtml(html?: string | null): string {
     stripAttrs(
       stripAttrs(tag, handlerRe, () => true),
       urlRe,
-      (m) => isDangerousUrl(m[2])
+      (m) => m[2] === undefined || isDangerousUrl(m[2])
     )
   )
 

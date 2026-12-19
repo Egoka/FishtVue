@@ -1,7 +1,7 @@
 ---
 title: Issues — Accordion
 summary: Аудит Accordion — XSS / ARIA / keyboard / animation закрыты 2026-05-11; dual-API / SSR+sideEffects+unstyled / RTL / motion-safe / root-ref-expose закрыты 2026-06-14; B10 закрыт полностью (color-часть 2026-07-04, high-contrast/forced-colors часть 2026-08-02). Открытых пунктов нет — матрица 0/0/0/0. 2026-08-02 (второй заход) — устранена регрессия `unstyled`: нативная header-кнопка сохраняет класс-хук `fv`, иначе UA-ресеты из `baseStyle` к ней не применялись; матрица не менялась.
-updated: 2026-08-02
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/accordion/
 related-doc: ../components/accordion.md
@@ -32,7 +32,7 @@ related-doc: ../components/accordion.md
 
 - **Категория:** C13 + security
 - **Severity:** ~~**critical**~~
-- **Где:** ~~[Accordion.vue:149](../../lib/accordion/Accordion.vue#L149)~~
+- **Где:** ~~[Accordion.vue:155](../../lib/accordion/Accordion.vue#L155)~~
 
 ### ~~Что найдено~~
 
@@ -133,7 +133,7 @@ Root обёрнут в `<Transition :css="false">` с JS `@leave` hook `onRootLe
 
 - **Категория:** semantic tokens + high-contrast
 - **Severity:** ~~low~~
-- **Где:** [Accordion.vue:115](../../lib/accordion/Accordion.vue#L115) (divider), [:126](../../lib/accordion/Accordion.vue#L126) (title), [:130](../../lib/accordion/Accordion.vue#L130) (subtitle/panel), [:141](../../lib/accordion/Accordion.vue#L141) (trigger icon + group-hover), [:143](../../lib/accordion/Accordion.vue#L143) (Plus-icon fill), [:138](../../lib/accordion/Accordion.vue#L138) (header-кнопка, `forced-colors:outline`).
+- **Где:** [Accordion.vue:121](../../lib/accordion/Accordion.vue#L121) (divider), [:132](../../lib/accordion/Accordion.vue#L132) (title), [:136](../../lib/accordion/Accordion.vue#L136) (subtitle/panel), [:147](../../lib/accordion/Accordion.vue#L147) (trigger icon + group-hover), [:149](../../lib/accordion/Accordion.vue#L149) (Plus-icon fill), [:144](../../lib/accordion/Accordion.vue#L144) (header-кнопка, `forced-colors:outline`).
 
 #### Что было найдено
 
@@ -141,7 +141,7 @@ Hardcoded `slate-*` color-primitive классы вместо семантиче
 
 #### Что было сделано
 
-Все `slate-*` классы переведены на новый именованный цвет `surface` (23-й named color в [primitive.ts](../../lib/theme/primitive.ts), по умолчанию — точная копия `gray`-шкалы; включён в `ColorName` union в [Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178)) с сохранением тех же числовых tone: `divide-surface-200`/`dark:divide-surface-800`, `text-surface-800`/`dark:text-surface-300`, `text-surface-600`/`dark:text-surface-400`, `text-surface-400`/`dark:text-surface-500` + `group-hover/item:text-surface-500`/`dark:group-hover/item:text-surface-400`, `fill-surface-600`/`dark:fill-surface-500`. Rename без изменения визуального значения (не value change). Тест-блок «Theming — semantic surface tokens, not hardcoded slate-\* (B10)» (5 кейсов) в [Accordion.test.ts](../../lib/accordion/Accordion.test.ts) — green.
+Все `slate-*` классы переведены на новый именованный цвет `surface` (23-й named color в [primitive.ts](../../lib/theme/primitive.ts), по умолчанию — точная копия `gray`-шкалы; включён в `ColorName` union в [Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207)) с сохранением тех же числовых tone: `divide-surface-200`/`dark:divide-surface-800`, `text-surface-800`/`dark:text-surface-300`, `text-surface-600`/`dark:text-surface-400`, `text-surface-400`/`dark:text-surface-500` + `group-hover/item:text-surface-500`/`dark:group-hover/item:text-surface-400`, `fill-surface-600`/`dark:fill-surface-500`. Rename без изменения визуального значения (не value change). Тест-блок «Theming — semantic surface tokens, not hardcoded slate-\* (B10)» (5 кейсов) в [Accordion.test.ts](../../lib/accordion/Accordion.test.ts) — green.
 
 #### ~~Остаётся открытым: high-contrast / `forced-colors`~~ ✅ resolved 2026-08-02
 
@@ -149,7 +149,7 @@ Hardcoded `slate-*` color-primitive классы вместо семантиче
 
 #### Что было сделано (forced-colors, 2026-08-02)
 
-В class-строку `classButton` (header-кнопка disclosure) добавлен вариант `forced-colors:outline` — [Accordion.vue:138](../../lib/accordion/Accordion.vue#L138):
+В class-строку `classButton` (header-кнопка disclosure) добавлен вариант `forced-colors:outline` — [Accordion.vue:144](../../lib/accordion/Accordion.vue#L144):
 
 ```ts
 const classButton = Accordion.setStyle(

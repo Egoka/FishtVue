@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import { groupsMenuMini } from "~/components/demo/menu/dataForExamples.js"
+  import { groupsMenuMini } from "~/components/demo/menu/dataForExamples"
   const { t } = useI18n()
 </script>
 <template>
-  <Menu :title="t('title.mainMenu')" :groups="groupsMenuMini()"></Menu>
+  <Menu :title="t('title.mainMenu')" :groups="groupsMenuMini(t)"></Menu>
 </template>

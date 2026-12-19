@@ -16,7 +16,7 @@
 </script>
 
 <template>
-  <Table grouping="color" :countVisibleRows="5" :data-source="data as any[]" :columns="columns">
+  <Table grouping="color" :visibleRows="5" :data-source="data as any[]" :columns="columns">
     <template #group="{ item }">
       <div class="custom-group flex flex-row items-center justify-between w-full px-5 text-left font-semibold text-xl">
         {{ item }}

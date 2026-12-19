@@ -1,8 +1,6 @@
 <script lang="ts">
   type Theme = {
     name: "light" | "dark" | "system"
-    title: string
-    icon: string
   }
 </script>
 <script setup lang="ts">
@@ -14,19 +12,13 @@
 
   const themes = ref<Theme[]>([
     {
-      name: "light",
-      title: "Switch to light theme",
-      icon: "basil:sun-outline"
+      name: "light"
     },
     {
-      name: "dark",
-      title: "Switch to dark theme",
-      icon: "basil:moon-outline"
+      name: "dark"
     },
     {
-      name: "system",
-      title: "Switch to system theme",
-      icon: "proicons:tv"
+      name: "system"
     }
   ])
   const activeTheme = ref<Theme>(themes.value.find((i) => i.name === colorMode.preference) ?? themes.value[0])
@@ -47,12 +39,25 @@
 </script>
 
 <template>
-  <Button mode="ghost" class="group px-2 size-9" :aria-label="activeTheme.title" @click="switchTheme">
-    <AppIcons
-      :icon="activeTheme.icon"
-      class="text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-800 dark:group-hover:text-neutral-300 transition-all duration-500 size-5" />
+  <Button variant="ghost" class="group px-2 size-9" :aria-label="t('SwitchTheme')" @click="switchTheme">
+    <svg
+      aria-hidden="true"
+      class="size-5 text-neutral-700 dark:text-neutral-200"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+      <path v-if="activeTheme.name === 'dark'" d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z" />
+      <g v-else-if="activeTheme.name === 'light'">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
+      </g>
+      <path v-else d="M3 4h18v13H3zM8 21h8m-4-4v4" />
+    </svg>
     <FixWindow
-      :delay="3"
+      :openDelay="3"
       class="hidden lg:flex lg:border-transparent px-2 py-0.5 rounded-xs bg-neutral-100 dark:bg-neutral-900">
       {{ t("SwitchTheme") }}
     </FixWindow>

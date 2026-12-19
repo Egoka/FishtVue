@@ -18,7 +18,7 @@
 <template>
   <Table
     toolbar
-    :filter="{ visible: true, noFilter: t('message.noFilter'), isClearAllFilter: true }"
+    :filter="{ visible: true, emptyFilterText: t('message.noFilter'), clearAll: true }"
     :data-source="data as any[]"
     :columns="columns">
   </Table>

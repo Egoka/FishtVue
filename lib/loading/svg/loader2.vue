@@ -5,7 +5,6 @@
     version="1.1"
     viewBox="0 0 100 100"
     x="0px"
-    xml:space="preserve"
     xmlns="http://www.w3.org/2000/svg"
     y="0px">
     <circle cx="50" cy="50" fill="none" r="48" stroke="currentColor" stroke-miterlimit="10" stroke-width="4" />

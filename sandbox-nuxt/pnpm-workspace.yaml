@@ -1,0 +1,10 @@
+allowBuilds:
+  "@parcel/watcher": true
+  "@tailwindcss/oxide": true
+  esbuild: true
+  vue-demi: true
+minimumReleaseAgeExclude:
+  - fishtvue@1.0.2
+
+overrides:
+  "@nuxt/devtools-onboard>@nuxt/devtools": ^4.3.0

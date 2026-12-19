@@ -3,20 +3,20 @@
 <template>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-32 p-5' }"
+    :classes="{ panel: 'h-32 p-5' }"
     :panels="[{ name: 't1' }, { name: 't2' }]"
-    :separatorNotHoverOpacity="true"
+    :separatorFade="false"
     separatorType="strip"></Split>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-32 p-5' }"
+    :classes="{ panel: 'h-32 p-5' }"
     :panels="[{ name: 't1' }, { name: 't2' }]"
-    :separatorNotHoverOpacity="true"
+    :separatorFade="false"
     separatorType="hexagon"></Split>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-32 p-5' }"
+    :classes="{ panel: 'h-32 p-5' }"
     :panels="[{ name: 't1' }, { name: 't2' }]"
-    :separatorNotHoverOpacity="true"
+    :separatorFade="false"
     separatorType="user"></Split>
 </template>

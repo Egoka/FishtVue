@@ -6,34 +6,27 @@
   const optionsValues = ref<SeparatorProps>({})
   const options = computed<DemoOption[]>(() =>
     layoutConfigOptions<SeparatorProps>(optionsValues.value, [
-      "vertical",
+      "orientation",
       "contentPosition",
       "gradient",
       "depth",
-      "class",
-      "classBodyLine",
-      "classLine",
-      "classContent",
-      "classBodyLineLeft",
-      "classLineLeft",
-      "classBodyLineRight",
-      "classLineRight"
+      "class"
     ])
   )
 </script>
 
 <template>
   <Demo v-model="optionsValues" title="Separator" :options="options" class-demo="bg-none">
-    <div class="flex w-full h-full p-2" :class="[optionsValues?.vertical ? 'flex-row' : 'flex-col']">
+    <div class="flex w-full h-full p-2" :class="[optionsValues?.orientation === 'vertical' ? 'flex-row' : 'flex-col']">
       <div
         class="flex justify-center items-center custom-separator-class"
-        :class="[optionsValues?.vertical ? 'w-1/2 h-full mx-2' : 'w-full h-1/2 my-2']"></div>
-      <Separator v-bind="optionsValues" classLine="">
+        :class="[optionsValues?.orientation === 'vertical' ? 'w-1/2 h-full mx-2' : 'w-full h-1/2 my-2']"></div>
+      <Separator :classes="{ line: '' }" v-bind="optionsValues">
         <Icons type="user" class="text-neutral-400 dark:text-neutral-700"></Icons>
       </Separator>
       <div
         class="flex justify-center items-center custom-separator-class"
-        :class="[optionsValues?.vertical ? ' w-1/2 h-full mx-2' : 'w-full h-1/2 my-2']"></div>
+        :class="[optionsValues?.orientation === 'vertical' ? ' w-1/2 h-full mx-2' : 'w-full h-1/2 my-2']"></div>
     </div>
   </Demo>
 </template>

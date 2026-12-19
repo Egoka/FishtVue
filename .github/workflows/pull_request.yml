@@ -1,9 +1,17 @@
 name: Run Tests
 
 on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Источник FishtVue для E2E
+        type: choice
+        options: [local, npm, all]
+        default: all
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
+      - up
       - lib
       - library/next
       - library/beta
@@ -21,6 +29,11 @@ jobs:
         with:
           node-version: '22'
           cache: "pnpm"
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            docs/pnpm-lock.yaml
+            sandbox/pnpm-lock.yaml
+            sandbox-nuxt/pnpm-lock.yaml
       - name: Allow whitelisted build scripts (pnpm 11)
         # pnpm-workspace.yaml is gitignored to keep Vercel docs/ deploy
         # working (Root Directory = docs). Generate it on CI so pnpm 11
@@ -43,25 +56,149 @@ jobs:
         run: pnpm lint:check
       - name: Type check
         run: pnpm typecheck
-      - name: Test library
-        run: pnpm test
+      - name: Check unused code and imports
+        run: pnpm knip:ci
+      # Сохраняем проверки в job test, который GitHub уже требует для merge в lib.
       - name: Build library
         run: pnpm lib:build
+      - name: Knip (docs)
+        # У docs свой lockfile и pnpm 10. Корневой workspace CI иначе переключает установку на pnpm 11.
+        run: |
+          (cd docs && npx --yes pnpm@10.32.1 install --ignore-workspace --frozen-lockfile)
+          test -s docs/.nuxt/tsconfig.json
+          pnpm knip:docs --treat-config-hints-as-errors
+      - name: Test library
+        run: pnpm test
       - name: Publish contract on built dist
-        # `pnpm test` идёт до сборки, поэтому проверки `dist/package.json` в lib/package.test.ts
-        # там пропускаются (describe.skipIf). Прогоняем файл ещё раз по свежему dist/: так в 1.0.1
-        # не уехала бы exports-цель `./module/nuxt.mjs`, которой нет в tarball. Coverage выключен —
-        # глобальные пороги рассчитаны на полный прогон.
         run: pnpm vitest run lib/package.test.ts --coverage.enabled=false
-      - name: Build sandbox
-        # Песочница — единственный потребитель в репозитории, который собирается против живой
-        # lib/, и до 1.0.0 её не проверял никто: корневой tsconfig держит её в exclude, а
-        # `sandbox:build` не запускался вовсе (фильтр не матчил ни одного проекта). Из-за этого
-        # она незаметно отстала от API за восемь волн редизайна props.
-        #
-        # Свой install-root и свой лок-файл, поэтому корневой `pnpm install` её не ставит.
-        # `sandbox:build` = `vue-tsc --noEmit` (со strictTemplates) + `vite build`: голый
-        # vite build проходит и на полностью устаревшем API, типовая проверка — нет.
+      - name: Pack library for consumer checks
+        run: |
+          archive=$(npm pack ./dist --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          mv "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/fishtvue.tgz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fishtvue-npm-package
+          path: ${{ runner.temp }}/fishtvue.tgz
+          if-no-files-found: error
+          compression-level: 0
+      - name: Install playgrounds
         run: |
           pnpm --dir sandbox install --frozen-lockfile
-          pnpm sandbox:build
+          pnpm --dir sandbox-nuxt install --frozen-lockfile
+      - name: Knip (sandbox)
+        run: pnpm knip:sandbox --treat-config-hints-as-errors
+      - name: Knip (sandbox-nuxt)
+        run: pnpm knip:sandbox-nuxt --treat-config-hints-as-errors
+      - name: Check public imports and build playgrounds
+        run: |
+          pnpm test:playgrounds
+          node --test sandbox/tests/*.test.mjs
+          pnpm sandbox-nuxt:typecheck
+          pnpm sandbox-nuxt:typecheck:npm
+          set -eo pipefail
+          for target in sandbox:build sandbox:build:npm sandbox-nuxt:build sandbox-nuxt:build:npm; do
+            log="$RUNNER_TEMP/$target.log"
+            pnpm "$target" 2>&1 | tee "$log"
+            if grep -E 'WARN|ERROR|Warning:|Ambiguous external namespace resolution|didn.t resolve at build time|\(!\)' "$log"; then
+              echo "::error::Обнаружены предупреждения при сборке $target"
+              exit 1
+            fi
+          done
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Validate bilingual documentation
+        working-directory: docs
+        env:
+          NUXT_TELEMETRY_DISABLED: '1'
+          DOCS_CHECK_HYDRATION: '1'
+        run: |
+          npm run typecheck
+          npm run test:examples
+          set -o pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/docs-build.log"
+          if grep -E '(^|[[:space:]])(WARN|ERROR)[[:space:]]' "$RUNNER_TEMP/docs-build.log"; then
+            exit 1
+          fi
+          npm run test:browser
+      - name: Run browser tests
+        env:
+          E2E_MODE: ${{ inputs.source || 'local' }}
+        run: pnpm test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+  package-consumers:
+    name: Package smoke (${{ matrix.consumer }}, Node ${{ matrix.node }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - consumer: vue
+            node: '18'
+          - consumer: vue
+            node: '22'
+          - consumer: vue
+            node: '24'
+          - consumer: nuxt3
+            node: '22'
+          - consumer: nuxt4
+            node: '24'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: fishtvue-npm-package
+          path: ${{ runner.temp }}
+      - name: Install and verify package
+        env:
+          CONSUMER: ${{ matrix.consumer }}
+        run: npm exec --yes --package pnpm@10.32.1 -- node scripts/check-package-consumer.mjs "$CONSUMER" "$RUNNER_TEMP/fishtvue.tgz"
+  nuxt-applications:
+    needs: test
+    name: Build ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [docs, sandbox-nuxt]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ matrix.app }}/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v5
+        with:
+          name: fishtvue-npm-package
+          path: ${{ runner.temp }}
+      - name: Unpack local dependency
+        run: mkdir -p ../dist && tar xzf "$RUNNER_TEMP/fishtvue.tgz" --strip-components=1 -C ../dist
+      - name: Locate application pnpm store
+        id: pnpm-store
+        # Версии pnpm приложений могут отличаться от версии в корне репозитория.
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-${{ matrix.app }}-${{ hashFiles(format('{0}/pnpm-lock.yaml', matrix.app)) }}
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build Nuxt application
+        env:
+          NUXT_TELEMETRY_DISABLED: '1'
+        run: pnpm build

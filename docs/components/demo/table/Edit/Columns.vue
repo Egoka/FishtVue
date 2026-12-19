@@ -9,11 +9,11 @@
   )
   const columns = ref<TableProps["columns"]>([
     { dataField: "name", caption: t("caption.name"), type: "string" },
-    { dataField: "age", caption: t("caption.age"), type: "number", edit: true },
-    { dataField: "role", caption: t("caption.role"), type: "select", edit: true }
+    { dataField: "age", caption: t("caption.age"), type: "number", editable: true },
+    { dataField: "role", caption: t("caption.role"), type: "select", editable: true }
   ])
 </script>
 
 <template>
-  <Table filter :countVisibleRows="5" :columns="columns" :data-source="data as any[]"> </Table>
+  <Table filter :visibleRows="5" :columns="columns" :data-source="data as any[]"> </Table>
 </template>

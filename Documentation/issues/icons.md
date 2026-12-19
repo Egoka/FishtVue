@@ -1,7 +1,7 @@
 ---
 title: Issues — Icons
 summary: Аудит Icons — heroicons переведены на tree-shakeable const-реестр explicit named-импортов (2026-06-14, Issue 1): bundler оставляет только curated-набор (37 имён ≈ 11 KB gzip) вместо всех 648 (~94 KB); sync lookup сохранён → prod-Vite/SSR-корректность не теряется; имена вне набора → Iconify-fallback. Iconify CSP — docs-only (offline-prop declined, addCollection-mitigation в §12). API-уровень (variant, label, narrow IconType) закрыт в 0.2.x. B10 (semantic-token hardcode) resolved 2026-07-04 — все issues закрыты.
-updated: 2026-09-14
+updated: 2026-12-18
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/icons/
 related-doc: ../components/icons.md
@@ -32,6 +32,8 @@ related-doc: ../components/icons.md
 > **Resolution (2026-06-14) — tree-shaking.** namespace `import * as HeroIconsOutline/Solid` + dynamic `set[name]` lookup заменён на **const-реестр explicit named-импортов** ([Icons.vue module-scope `<script>`](../../lib/icons/Icons.vue#L1)): `import { CheckIcon, XMarkIcon, … } from "@heroicons/vue/24/{outline,solid}"` → `HERO_OUTLINE`/`HERO_SOLID` ([Icons.vue:97](../../lib/icons/Icons.vue#L97), [:136](../../lib/icons/Icons.vue#L136)). `resolveHeroIcon` lookup'ит в реестре синхронно (тело почти не изменилось, ключ = `convertToCamelCase(type) + "Icon"`, [Icons.vue:245](../../lib/icons/Icons.vue#L245)). Explicit named-импорты статичны → bundler tree-shake'ит heroicons до curated-набора. Sync lookup сохранён → prod-Vite/SSR-корректность не теряется.
 >
 > **Trade-off (подтверждён владельцем 2026-06-14).** Реестр покрывает 37 имён (30 публичных `HeroIconName` + 7 internal, см. ниже). Имя heroicon **вне** реестра (например `"camera"`, `"beaker"`) больше не резолвится как heroicon → уходит в Iconify-fallback (offline недоступно без `addCollection`). Это осознанная цена tree-shaking: bundler не может предугадать произвольное runtime-имя, поэтому offline-набор ограничен curated-списком.
+>
+> **Уточнение (2026-09-27, миграция реального Nuxt-приложения).** Формулировка «offline недоступно без `addCollection`» выше неточна: fallback передаёт `type` в Iconify **без префикса**, а Iconify читает такое имя в дефисной нотации (`arrow-top-right-on-square` → набор `arrow`, иконка `top-right-on-square`; `camera` ищется как локальное имя без набора). Heroicon вне реестра без префикса не находится в стандартной коллекции `heroicons` ни через CDN, ни через `addCollection`. В случае ошибки загрузки Iconify пишет `console.error("Failed to load icons:", [{ prefix: "arrow", … }])`, который читается как сбой CDN. Рабочая форма — `heroicons:<name>` / `heroicons:<name>-solid`. Поведение описано в [components/icons.md §3](../components/icons.md#3-how-it-works), миграция — [migration-guide §16](../migration-guide.md). Статус Issue 1 не меняется: trade-off тот же, неверным было только описание последствий.
 >
 > **Реестр = 30 публичных + 7 internal.** 7 internal-имён хардкодят `lib/`-компоненты через `<Icons type=...>` и обязаны рендериться: `arrow-long-right` (Calendar), `arrows-pointing-in`/`-out` (Split fullscreen), `ellipsis-vertical` (Calendar/Table), `exclamation-circle` (InputLayout), `funnel` (Table filter), `square-2-stack` (Table copy). Компоненты с прямыми named-импортами heroicons (Pagination/Accordion/Menu `@heroicons/vue/20/solid`, Alert `/24`) tree-shaken независимо и реестр не используют.
 >
@@ -236,7 +238,7 @@ class: "h-5 w-5 text-gray-900 dark:text-gray-100" | StyleClass
 
 ### Resolution (2026-07-04)
 
-Cross-cutting [Wave 9](../README.md#-wave-9--theming-polish) добавил semantic-token цвет `surface` в [theme/primitive.ts](../../lib/theme/primitive.ts#L305-L317) (23-й именованный цвет, default = точная копия шкалы `gray`) + расширил union `ColorName` в [theme/Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178). Движок не требовал изменений — `text-surface-{tone}` работает как любой другой именованный цвет (аналогично `text-gray-900`).
+Cross-cutting [Wave 9](../README.md#-wave-9--theming-polish) добавил semantic-token цвет `surface` в [theme/primitive.ts](../../lib/theme/primitive.ts#L305-L317) (23-й именованный цвет, default = точная копия шкалы `gray`) + расширил union `ColorName` в [theme/Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207). Движок не требовал изменений — `text-surface-{tone}` работает как любой другой именованный цвет (аналогично `text-gray-900`).
 
 Default-класс иконки переименован **family-only** (то же числовое tone, без изменения значения): `text-gray-900 dark:text-gray-100` → `text-surface-900 dark:text-surface-100` в [Icons.vue:204](../../lib/icons/Icons.vue#L204) и в JSDoc `@type` литерале [Icons.d.ts:125,127](../../lib/icons/Icons.d.ts#L125-L127). Так как `surface` шкала — byte-identical копия `gray` (900 = `#111827`, 100 = `#f3f4f6`), визуальный рендер не меняется; меняется только семантика (иконка теперь на theme-token indirection, а не на hardcoded primitive).
 

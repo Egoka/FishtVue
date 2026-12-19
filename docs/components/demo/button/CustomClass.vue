@@ -4,8 +4,10 @@
 </script>
 <template>
   <div class="flex flex-wrap">
-    <Button mode="outline" size="md" class="custom-button-class">{{ t("button.CustomClass") }}</Button>
-    <Button mode="outline" size="md" icon="check" classIcon="custom-icon-class">{{ t("button.IconClass") }}</Button>
+    <Button variant="outline" size="md" class="custom-button-class">{{ t("button.CustomClass") }}</Button>
+    <Button :classes="{ icon: 'custom-icon-class' }" variant="outline" size="md" icon="check">{{
+      t("button.IconClass")
+    }}</Button>
   </div>
 </template>
 

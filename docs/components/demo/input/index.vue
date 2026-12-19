@@ -14,20 +14,17 @@
       "placeholder",
       "autoFocus",
       "autocomplete",
-      "isInvalid",
+      "invalid",
       "messageInvalid",
       "required",
       "loading",
       "disabled",
-      "clear",
+      "clearable",
       "help",
       "width",
       "height",
-      "animation",
       "lengthInteger",
       "lengthDecimal",
-      "classInput",
-      "classBody",
       "class"
     ])
   )

@@ -11,9 +11,9 @@
     )
   )
   const columns = ref<TableProps["columns"]>([
-    { dataField: "name", caption: t("caption.name"), isResized: true, width: 200 },
+    { dataField: "name", caption: t("caption.name"), resizable: true, width: 200 },
     { dataField: "color", caption: t("caption.color") },
-    { dataField: "pricePerKg", caption: t("caption.weightGrams"), isResized: true, width: 150 }
+    { dataField: "pricePerKg", caption: t("caption.weightGrams"), resizable: true, width: 150 }
   ])
 </script>
 

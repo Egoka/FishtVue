@@ -22,15 +22,17 @@
   </div>
   <Separator class="w-full"></Separator>
   <Separator
+    :classes="{
+      segment: classBodyLine ? 'custom-separator-class' : '',
+      line: classLine ? 'bg-theme-500' : '',
+      segmentStart: classBodyLineLeft ? 'custom-separator-class' : '',
+      lineStart: classLineLeft ? 'bg-red-500' : '',
+      segmentEnd: classBodyLineRight ? 'custom-separator-class' : '',
+      lineEnd: classLineRight ? 'bg-yellow-500' : ''
+    }"
     :depth="5"
     class="w-full"
-    :class="classRef ? 'custom-separator-class' : ''"
-    :classBodyLine="classBodyLine ? 'custom-separator-class' : ''"
-    :classLine="classLine ? 'bg-theme-500' : ''"
-    :classBodyLineLeft="classBodyLineLeft ? 'custom-separator-class' : ''"
-    :classLineLeft="classLineLeft ? 'bg-red-500' : ''"
-    :classBodyLineRight="classBodyLineRight ? 'custom-separator-class' : ''"
-    :classLineRight="classLineRight ? 'bg-yellow-500' : ''">
+    :class="classRef ? 'custom-separator-class' : ''">
     {{ t("title.Content") }}
   </Separator>
 </template>

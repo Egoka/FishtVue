@@ -16,5 +16,5 @@
 </script>
 
 <template>
-  <Table resizedColumns :data-source="data as any[]" :columns="columns"> </Table>
+  <Table resizableColumns :data-source="data as any[]" :columns="columns"> </Table>
 </template>

@@ -1,15 +1,8 @@
 <script setup lang="ts">
-  import { useI18n } from "vue-i18n"
+  import { useDocNavigation } from "~/composables/useDocNavigation"
   import { useScroll } from "@vueuse/core"
 
-  const { locale } = useI18n()
-  const { data: navigation, refresh } = useAsyncData(`navigation-${locale.value}`, () =>
-    queryCollectionNavigation(locale.value, ["icon", "name"])
-  )
-  watch(
-    () => locale.value,
-    async () => await refresh()
-  )
+  const { data: navigation } = useDocNavigation()
   // Get from Top height
   const { arrivedState } = useScroll(globalThis.window)
   const { top } = toRefs(arrivedState)

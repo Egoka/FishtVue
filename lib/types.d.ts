@@ -3,6 +3,8 @@
  */
 import {
   AllowedComponentProps,
+  HTMLAttributes,
+  AriaAttributes,
   ComponentCustomProps,
   ObjectEmitsOptions,
   type Ref,
@@ -25,7 +27,26 @@ export declare type GlobalComponentConstructor<T> = {
 /**
  * Public props of component, combining VNodeProps, AllowedComponentProps and ComponentCustomProps
  */
-declare type PublicProps = VNodeProps & AllowedComponentProps & ComponentCustomProps
+declare type PublicProps = VNodeProps &
+  AllowedComponentProps &
+  ComponentCustomProps &
+  Pick<HTMLAttributes, "id" | "role" | "tabindex"> &
+  AriaAttributes
+
+// Каждая перегрузка emits задаёт свой listener с тем же payload, включая события v-model.
+type EventArgs<E, Seen = unknown> = Seen extends E
+  ? never
+  : E extends (...args: infer A) => infer R
+    ? A | EventArgs<Seen & E, Seen & ((...args: A) => R)>
+    : never
+type EventName<S extends string> = S extends `${infer Head}-${infer Tail}` ? `${Head}${Capitalize<EventName<Tail>>}` : S
+type Listeners<E> = E extends (...args: never[]) => unknown
+  ? {
+      [A in EventArgs<E> as A extends [infer K extends string, ...unknown[]]
+        ? `on${Capitalize<EventName<K>>}`
+        : never]?: A extends [string, ...infer P] ? (...args: P) => void : never
+    }
+  : {}
 
 /**
  * Converts union type to intersection type
@@ -59,9 +80,9 @@ declare type EmitFn<Options = ObjectEmitsOptions, Event extends keyof Options = 
  * @template Expose - Component exposed properties type
  */
 export declare class ClassComponent<Props, Slots, Emits, Expose> {
-  $props: Props & PublicProps
+  $props: Props & PublicProps & Listeners<Emits>
   $slots: Slots
-  $emit: EmitFn<Emits>
+  $emit: Emits extends (...args: never[]) => unknown ? Emits : EmitFn<Emits>
   $expose: Expose
 }
 

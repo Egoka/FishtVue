@@ -1,4 +1,4 @@
-import { FormValues } from "fishtvue/form"
+import type { FormValues } from "fishtvue/form"
 import { email, length, numeric, phone, range, regular, required } from "./rulesMethods"
 import { fieldsPick } from "fishtvue/utils/objectHandler"
 import { isFunction } from "fishtvue/utils/functionHandler"

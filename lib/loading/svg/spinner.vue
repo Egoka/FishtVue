@@ -1,5 +1,5 @@
 <template>
-  <svg version="1.1" viewBox="0 0 2400 2400" x="0px" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" y="0px">
+  <svg version="1.1" viewBox="0 0 2400 2400" x="0px" xmlns="http://www.w3.org/2000/svg" y="0px">
     <g id="spinner" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="200">
       <line x1="1200" x2="1200" y1="600" y2="100" />
       <line opacity="0.5" x1="1200" x2="1200" y1="2300" y2="1800" />

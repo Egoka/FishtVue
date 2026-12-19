@@ -1,7 +1,7 @@
 ---
 title: Input
 summary: Текстовый input с masks (phone/number/price), v-model, focus/blur/clear emits, валидацией; auto-defaults autocomplete, кастомные phoneFormats, motion-safe + print стили. С 1.0.0: `class` — корень `[data-input]`, внутренние элементы — карта `classes` (`control`/`passwordToggle` + семейные ключи), positive-булевы `invalid`/`clearable`, emits `active`/`update:invalid`.
-updated: 2026-09-14
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -440,7 +440,7 @@ describe("Input", () => {
 Все numbered audit-issues Input закрыты (см. [issues/input.md](../issues/input.md), матрица 0/0/0/0). Последними закрыты cross-cutting (2026-06-13):
 
 - ~~**Issue 3** — sideEffects + exports map в `lib/package.json`~~ ✅ Wave 2.1 (`sideEffects: false` + build-генерируемая `exports` map).
-- ~~**Issue 4** — `unstyled: true` guard в `Component.setStyle()`~~ ✅ Wave 3.1 ([component/index.ts:182](../../lib/component/index.ts#L182)).
+- ~~**Issue 4** — `unstyled: true` guard в `Component.setStyle()`~~ ✅ Wave 3.1 ([component/index.ts:183](../../lib/component/index.ts#L183)).
 
 Остаются deferred cross-cutting (вне матрицы, отдельные waves): runtime theme switch (Wave 3.3) и auto-binding `phoneFormats` к активной локали (см. [issues/input.md](../issues/input.md) Issue 7 deferred).
 

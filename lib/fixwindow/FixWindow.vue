@@ -271,12 +271,12 @@
     const root = fixWindow.value
     if (!root) return
     const focusables = getFocusable(root)
-    if (focusables.length === 0) {
+    const first = focusables[0]
+    const last = focusables.at(-1)
+    if (!first || !last) {
       event.preventDefault()
       return
     }
-    const first = focusables[0]
-    const last = focusables[focusables.length - 1]
     const active = document.activeElement as HTMLElement | null
     if (event.shiftKey) {
       if (active === first || !root.contains(active)) {

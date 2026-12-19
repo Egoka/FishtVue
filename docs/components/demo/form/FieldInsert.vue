@@ -1,10 +1,11 @@
 <script setup lang="ts">
+  import type { FormValues } from "fishtvue/form"
   import type { FormProps, FieldInput } from "#fishtvue/form"
   import { structureFields } from "~/components/demo/form/dataForExample"
   import { useI18n } from "vue-i18n"
 
   const { t } = useI18n()
-  const formValues = ref({ username: "", email: "", password: "" })
+  const formValues = ref<FormValues>({ username: "", email: "", password: "" })
   const structure = ref<FormProps["structure"]>([
     {
       fields: [

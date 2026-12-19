@@ -15,7 +15,7 @@ export const baseScale3d = `scale: var(--fv-scale-x) var(--fv-scale-y) var(--fv-
 // property (в отличие от `rotate:`), поэтому они живут здесь; fallback'и делают цепочку валидной,
 // даже когда задана лишь одна ось. `skew-*` использует ту же цепочку — иначе `skew-x-3 rotate-x-45`
 // затирали бы друг друга.
-export const baseTransform = `transform: rotateX(var(--fv-rotate-x, 0)) rotateY(var(--fv-rotate-y, 0)) rotateZ(var(--fv-rotate-z, 0)) skewX(var(--fv-skew-x, 0)) skewY(var(--fv-skew-y, 0));`
+const baseTransform = `transform: rotateX(var(--fv-rotate-x, 0)) rotateY(var(--fv-rotate-y, 0)) rotateZ(var(--fv-rotate-z, 0)) skewX(var(--fv-skew-x, 0)) skewY(var(--fv-skew-y, 0));`
 export const baseSkew = baseTransform
 // Issue 4 (uno-engine.md): полная цепочка box-shadow из пяти слотов — inset-слои идут первыми,
 // как в v4. Используется только новыми `inset-shadow-*` / `inset-ring-*`: у прежних `shadow-*`

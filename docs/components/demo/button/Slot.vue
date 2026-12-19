@@ -3,7 +3,7 @@
   const { t } = useI18n()
 </script>
 <template>
-  <Button mode="primary" size="md" color="theme">
+  <Button variant="primary" size="md" color="theme">
     <template #default>
       <span>{{ t("title.customContent") }}</span>
     </template>

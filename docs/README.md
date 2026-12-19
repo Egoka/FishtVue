@@ -1,75 +1,42 @@
-# Nuxt Minimal Starter
+# Сайт документации FishtVue
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Сайт подключает локальный пакет через `file:../dist`. Для установки и запуска выполни в корне репозитория
 
-## Setup
-
-Make sure to install dependencies:
-
-```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+```sh
+pnpm install --frozen-lockfile
+pnpm lib:build
+(cd docs && pnpm install --frozen-lockfile)
+pnpm doc:dev
 ```
 
-## Development Server
+После изменения библиотеки повтори сборку пакета и установку зависимостей сайта. Для подготовки сайта и обеих песочниц есть общая команда `pnpm examples:setup`.
 
-Start the development server on `http://localhost:3000`:
+## Сборка
 
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
+```sh
+pnpm doc:build
+pnpm doc:generate
 ```
 
-## Production
+При деплое на Vercel с Root Directory `docs` нужно включить доступ к файлам за пределами этого каталога. Команда установки из [vercel.json](./vercel.json) собирает библиотеку из корня репозитория до установки зависимостей Nuxt.
 
-Build the application for production:
+## Проверка документации
 
-```bash
-# npm
-npm run build
+После сборки библиотеки и установки зависимостей сайта запустите команды из корня проекта.
 
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
+```sh
+pnpm --dir docs run typecheck
+pnpm --dir docs run test:examples
+DOCS_CHECK_HYDRATION=1 pnpm doc:build
+pnpm --dir docs run test:browser
 ```
 
-Locally preview production build:
+Команда `typecheck` запускает штатную и строгую проверку шаблонов. Для `test:examples` нужны зависимости корневого проекта. Скрипт проверяет пары страниц RU и EN, шаблоны, синтаксис блоков кода и соответствие имён в таблицах API декларациям из `lib`. Полные SFC из Markdown проверяются в отдельных каталогах через `vue-tsc` со строгой конфигурацией сайта. Для фрагментов без полного контекста проверяются синтаксис и имена props.
 
-```bash
-# npm
-npm run preview
+Команда `test:browser` запускает собранный сервер на локальном порту 4183 (можно изменить через `DOCS_TEST_PORT`) и Chromium из Playwright. Установите его из корня проекта командой `pnpm exec playwright install chromium`. Если Chromium отсутствует, скрипт использует локальный Google Chrome. Разрешение внешних имён отключено на уровне браузера, поэтому кеш локальных файлов работает как при обычной навигации. Проверяются страницы, ссылки, языковые переходы, hydration и интерактивные сценарии. Для расширенной проверки атрибутов hydration соберите сайт командой `DOCS_CHECK_HYDRATION=1 pnpm doc:build`. Перед пересборкой после изменений в `lib` заново установите локальную зависимость сайта из `dist`.
 
-# pnpm
-pnpm preview
+Визуальные проверки входят в `test:browser`. Браузер проверяет обе локали в светлой и тёмной темах при 390 × 844 и 1440 × 960 px. В мобильном профиле доступны касания. Проверки используют локальные атрибуты демо и размеры отрисованных элементов. В частности, тест проходит путь от ошибочного ввода к корректному и обратно, прокручивает поле шириной 500 px до обоих краёв, проверяет смену ширины редактора, открытие Calendar в каталоге и отсутствие пересечений Badge. Тест открывает поиск при изменении ширины окна и проверяет переходы между вкладками без перезагрузки. На каждой странице Table тест прокручивает все 65 примеров, включая отложенные, и проверяет поиск на 100, 101 и 500 строках. Время и набор данных фиксируются в тестовой вкладке.
 
-# yarn
-yarn preview
+Команда `test:examples` также компилирует пример из редактора и сравнивает значения props после разбора шаблона Vue. Для изменения формата кода обновляйте тест в [scripts/check-code.mjs](./scripts/check-code.mjs).
 
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Скрипты Vercel Analytics и Speed Insights подключаются при сборке на Vercel (`VERCEL=1`). У локального сервера нет маршрутов `/_vercel/`, поэтому обычная локальная сборка не запрашивает эти скрипты.

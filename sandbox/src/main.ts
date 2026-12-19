@@ -1,20 +1,27 @@
 import "./assets/main.css"
 
-import { createApp } from "vue"
+import { createApp, defineAsyncComponent, h } from "vue"
 import { createPinia } from "pinia"
 import FishtVue from "fishtvue/config"
 
-import App from "./App.vue"
 import router from "./router"
-const app = createApp(App)
+import SourceLink from "../../e2e/SourceLink.vue"
+declare const __FISHTVUE__: { source: string; version: string; otherPort: number }
+const scenario = location.pathname.match(/^\/e2e\/([\w-]+)$/)?.[1]
+const App = scenario
+  ? defineAsyncComponent(() => import("../../e2e/ComponentCase.vue"))
+  : defineAsyncComponent(() => import("./App.vue"))
+const app = createApp({
+  render: () => [
+    h(SourceLink, { info: __FISHTVUE__, key: router.currentRoute.value.fullPath }),
+    h(App, scenario ? { name: scenario } : {})
+  ]
+})
 
 app.use(createPinia())
-app.use(router)
+if (!scenario) app.use(router)
 app.use(FishtVue, {
-  optionsTheme: {
-    // isNotMinifyCSS: true,
-    // darkModeSelector: "html.dark"
-  }
+  optionsTheme: scenario ? {} : { darkModeSelector: "html.dark" }
 })
 
 app.mount("#app")

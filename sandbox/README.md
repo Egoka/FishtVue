@@ -1,29 +1,18 @@
-# sandbox
+# FishtVue · Vue 3 + Vite
 
-This template should help get you started developing with Vue 3 in Vite.
+Из корня репозитория выполните команды
 
-## Recommended IDE Setup
-
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-pnpm install
+```bash
+pnpm install --frozen-lockfile
+pnpm playgrounds:install
+pnpm sandbox:compare
 ```
 
-### Compile and Hot-Reload for Development
+- `pnpm sandbox:dev` запускает [локальные исходники](http://localhost:5173) с HMR.
+- `pnpm sandbox:dev:npm` запускает [установленный пакет](http://localhost:5174).
+- `pnpm sandbox:compare` запускает оба режима. Нажмите индикатор версии, чтобы открыть тот же пример на соседнем порту.
+- `pnpm test:e2e:all --grep Button` проверяет Button во всех четырёх окружениях.
 
-```sh
-pnpm dev
-```
+[Настройка, сборка, обновление версии и E2E](../Documentation/playgrounds.md)
 
-### Compile and Minify for Production
-
-```sh
-pnpm build
-```
+Пример Calendar включает выбор даты, диапазона, нескольких дней и времени. Для проверки DatePicker и TimePicker до публикации новой версии установленный пакет собирается из локального `dist/`.

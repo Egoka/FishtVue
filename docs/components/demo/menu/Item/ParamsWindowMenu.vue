@@ -1,7 +1,8 @@
 <script setup lang="ts">
+  const { t } = useI18n()
   import { groupsMenuSubmenuMini } from "~/components/demo/menu/dataForExamples"
 </script>
 
 <template>
-  <Menu :paramsWindowMenu="{ eventOpen: 'click' }" :groups="groupsMenuSubmenuMini()"> </Menu>
+  <Menu :fixWindowProps="{ eventOpen: 'click' }" :groups="groupsMenuSubmenuMini(t)"> </Menu>
 </template>

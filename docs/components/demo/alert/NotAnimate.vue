@@ -3,7 +3,7 @@
   import { useI18n } from "vue-i18n"
 
   const { t } = useI18n()
-  const position = ref<AlertProps["position"]>("top-right")
+  const position = ref<AlertProps["position"]>("top")
 </script>
 
 <template>
@@ -11,7 +11,7 @@
     @click="
       openAlert({
         position,
-        notAnimate: true,
+        animated: false,
         type: 'warning',
         title: t('content.alert.type.warning.title'),
         subtitle: t('content.alert.type.warning.subtitle')

@@ -2,7 +2,13 @@
   import { Comment, Fragment, computed, ref, toValue, useId, useSlots, watch } from "vue"
   import type { FunctionalComponent, PropType, VNodeChild } from "vue"
   import { ArrowDownCircleIcon, ChevronDownIcon } from "@heroicons/vue/20/solid"
-  import { AccordionClassKey, AccordionEmits, AccordionExpose, AccordionItemData, AccordionProps } from "./Accordion"
+  import type {
+    AccordionClassKey,
+    AccordionEmits,
+    AccordionExpose,
+    AccordionItemData,
+    AccordionProps
+  } from "./Accordion"
   import Icons from "fishtvue/icons/Icons.vue"
   import Component from "fishtvue/component"
   import { fieldsOmit } from "fishtvue/utils/objectHandler"

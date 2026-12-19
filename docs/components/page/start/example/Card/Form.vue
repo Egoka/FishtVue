@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import type { FormValues } from "fishtvue/form"
+  import Form from "fishtvue/form"
   import type { FormProps } from "#fishtvue/form"
   import { structureFields } from "~/components/demo/form/dataForExample"
   import { useI18n } from "vue-i18n"
@@ -11,7 +13,7 @@
       fields: structureFields(["customPayment", "namePayment", "city", "cardNumber", "expires", "year", "CVC"])
     }
   ])
-  const formValues = ref({
+  const formValues = ref<FormValues>({
     customPayment: "",
     namePayment: "",
     city: "",
@@ -33,10 +35,10 @@
   <Form v-model:formFields="formValues" :structure="structureForm">
     <template #itemTitle="{ structure }">
       <div class="item-title">
-        <h2 v-if="structure?.title?.length" class="text-xl font-semibold leading-7 text-gray-900 dark:text-gray-100">
+        <h2 v-if="structure?.title" class="text-xl font-semibold leading-7 text-gray-900 dark:text-gray-100">
           {{ structure?.title }}
         </h2>
-        <p v-if="structure?.description?.length" class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
+        <p v-if="structure?.description" class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
           {{ structure?.description }}
         </p>
       </div>
@@ -46,7 +48,7 @@
         <Button
           v-for="pay in valuesPayment"
           :key="pay"
-          mode="outline"
+          variant="outline"
           type="button"
           role="radio"
           :aria-checked="formValues['customPayment'] === pay"

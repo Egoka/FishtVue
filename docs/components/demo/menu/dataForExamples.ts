@@ -1,15 +1,13 @@
-import { useNuxtApp } from "#app"
-import type { GroupMenu } from "#fishtvue/menu"
-const { $i18n } = useNuxtApp()
-const { t } = $i18n
+import type { MenuGroupData } from "#fishtvue/menu"
+type Translate = (key: string) => string
 
-export const groupsMenu = (): Array<GroupMenu> => [
+export const groupsMenu = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
         title: t("title.profile"),
         icon: "user",
-        info: "<div>+1</div>"
+        info: "+1"
       },
       {
         title: t("title.billing"),
@@ -142,13 +140,13 @@ export const groupsMenu = (): Array<GroupMenu> => [
     ]
   }
 ]
-export const groupsMenuMini = (): Array<GroupMenu> => [
+export const groupsMenuMini = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
         title: t("title.profile"),
         // icon: "user",
-        info: "<div>+1</div>"
+        info: "+1"
       },
       {
         title: t("title.billing"),
@@ -168,13 +166,13 @@ export const groupsMenuMini = (): Array<GroupMenu> => [
     ]
   }
 ]
-export const groupsMenuSeparatorMini = (): Array<GroupMenu> => [
+export const groupsMenuSeparatorMini = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
         title: t("title.profile"),
         // icon: "user",
-        info: "<div>+1</div>"
+        info: "+1"
       },
       {
         title: t("title.billing"),
@@ -203,7 +201,7 @@ export const groupsMenuSeparatorMini = (): Array<GroupMenu> => [
     ]
   }
 ]
-export const groupsMenuSubmenuMini = (): Array<GroupMenu> => [
+export const groupsMenuSubmenuMini = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
@@ -251,7 +249,7 @@ export const groupsMenuSubmenuMini = (): Array<GroupMenu> => [
     ]
   }
 ]
-export const groupTitle = () => [
+export const groupTitle = (t: Translate) => [
   {
     title: t("title.tools"),
     items: [
@@ -287,7 +285,7 @@ export const groupTitle = () => [
     ]
   }
 ]
-export const groupSeparator = () => [
+export const groupSeparator = (t: Translate) => [
   {
     title: t("title.tools"),
     separator: {
@@ -331,7 +329,7 @@ export const groupSeparator = () => [
     ]
   }
 ]
-export const groupClass = () => [
+export const groupClass = (t: Translate) => [
   {
     title: t("title.tools"),
     class: "bg-gray-100 dark:bg-gray-800",
@@ -369,14 +367,14 @@ export const groupClass = () => [
     ]
   }
 ]
-export const groupHorizontal = () => [
+export const groupHorizontal = (t: Translate) => [
   {
     title: t("title.user"),
     items: [
       {
         title: t("title.profile"),
         icon: "",
-        info: "<div>+1</div>"
+        info: "+1"
       },
       {
         title: t("title.billing"),
@@ -454,7 +452,7 @@ export const groupHorizontal = () => [
     ]
   }
 ]
-export const icons = (): Array<GroupMenu> => [
+export const icons = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
@@ -522,7 +520,7 @@ export const icons = (): Array<GroupMenu> => [
     ]
   }
 ]
-export const onlyIcons = (): Array<GroupMenu> => [
+export const onlyIcons = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {

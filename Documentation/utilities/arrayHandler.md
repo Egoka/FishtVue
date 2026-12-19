@@ -1,7 +1,7 @@
 ---
 title: utils/arrayHandler
 summary: isArray, contains, sort/filter, find/findIndex, reorder, deepCopyArray, nestedKeys. §9.1 — контракт стабильности sort (2026-09-05).
-updated: 2026-09-05
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -36,7 +36,7 @@ lib/utils/arrayHandler.test.ts       # 75 кейсов
 
 `filter` ищет вхождение `filterValue` в `fields` каждого элемента — case-insensitive.
 
-`reorderArray` мутирует массив in-place: `arr[from]` → `arr[to]`.
+`reorderArray` перемещает элемент с позиции `from` на позицию `to` в исходном массиве. Пустой массив остаётся пустым. Элемент со значением `undefined` перемещается наравне с другими элементами.
 
 `insertIntoOrderedArray` — вставляет элемент в отсортированный массив, поддерживая порядок.
 

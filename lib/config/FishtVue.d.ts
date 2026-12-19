@@ -14,6 +14,8 @@ import { InputOption } from "fishtvue/input"
 import { SelectOption } from "fishtvue/select"
 import { TextareaOption } from "fishtvue/textarea"
 import { SwitchOption } from "fishtvue/switch"
+import { DatePickerOption } from "fishtvue/date-picker"
+import { TimePickerOption } from "fishtvue/time-picker"
 import { CalendarOption } from "fishtvue/calendar"
 import { TextEditorOption } from "fishtvue/texteditor"
 import { DialogOption } from "fishtvue/dialog"
@@ -215,6 +217,8 @@ export type ComponentsOptions = Partial<{
   Switch: SwitchOption
   Select: SelectOption
   Calendar: CalendarOption
+  DatePicker: DatePickerOption
+  TimePicker: TimePickerOption
   TextEditor: TextEditorOption
   Label: LabelOption
   InputLayout: InputLayoutOption

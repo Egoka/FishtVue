@@ -36,7 +36,7 @@
     :key="position"
     v-model="state[position]"
     size="sm"
-    :notAnimate="notAnimate"
+    :animated="!notAnimate"
     :position="position as any"
     closeButton>
     <template #default="{ closeDialog }">

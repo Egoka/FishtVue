@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import primitive from "fishtvue/theme/primitive"
 import semantic from "fishtvue/theme/semantic"
 import { linksTheme, palette, toVarsCss, useStyle } from "fishtvue/theme"
+
+vi.unmock("fishtvue/theme")
 
 describe("Testing theme", () => {
   describe("ThemePrimitive structure", () => {
@@ -377,9 +379,6 @@ describe("Testing theme", () => {
   })
 
   describe("useStyle", () => {
-    beforeEach(() => {
-      vi.unmock("fishtvue/theme")
-    })
     it("should add a style tag to the head with correct attributes and CSS", () => {
       const css = ".test { color: red; }"
       const options = {

@@ -9,11 +9,11 @@ const { data } = useAsyncData("tableStylesClass", () =>
 </script>
 
 <template>
-  <Table :data-source="data as any[]" :countVisibleRows="5" class="custom-table-class"></Table>
+  <Table :data-source="data as any[]" :visibleRows="5" class="demoTableZone"></Table>
 </template>
 
 <style scoped>
-.custom-table-class{
+.demoTableZone{
   --pattern-fg: color-mix(in oklab, var(--color-theme-500) 20%, transparent);
   background-size: 10px 10px;
   background-image: repeating-linear-gradient(315deg, var(--pattern-fg) 0, var(--pattern-fg) 1px, transparent 0, transparent 50%);

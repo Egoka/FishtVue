@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  const { t } = useI18n()
 
 import {groupHorizontal} from "~/components/demo/menu/dataForExamples";
 </script>
@@ -6,8 +7,8 @@ import {groupHorizontal} from "~/components/demo/menu/dataForExamples";
 <template>
   <Menu
       :selected="true"
-      :styles="{ activeRows: 'custom-active-rows-class', selectedRows: 'custom-selected-rows-class' }"
-      :groups="groupHorizontal()">
+      :classes="{ itemActive: 'custom-active-rows-class', itemSelected: 'custom-selected-rows-class' }"
+      :groups="groupHorizontal(t)">
   </Menu>
 </template>
 

@@ -16,5 +16,5 @@
 </script>
 
 <template>
-  <Table grouping="color" :countVisibleRows="5" :data-source="data as any[]" :columns="columns"> </Table>
+  <Table grouping="color" :visibleRows="5" :data-source="data as any[]" :columns="columns"> </Table>
 </template>

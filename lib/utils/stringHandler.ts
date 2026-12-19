@@ -181,7 +181,7 @@ export function toKebabCase(str: any): string {
  **Note**: The `toCapitalCase` function can be used to convert strings to Capital Case format. It is a useful utility function when working with different string formats in JavaScript.
  */
 export function toCapitalCase(str: string, locale?: string | string[]): string {
-  return isString(str, false) ? str[0].toLocaleUpperCase(locale) + str.slice(1) : str
+  return isString(str, false) ? str.charAt(0).toLocaleUpperCase(locale) + str.slice(1) : str
 }
 
 export function convertToCamelCase(text: string): string {
@@ -319,7 +319,8 @@ export function selectPlural(template: string, count: number, locale?: string): 
   }
   // 1) Точное совпадение `=N` важнее категории.
   const exact = `=${count}`
-  if (exact in bySelector) return bySelector[exact]
+  const exactForm = bySelector[exact]
+  if (exactForm !== undefined) return exactForm
   // 2) CLDR-категория через Intl.PluralRules (graceful fallback на невалидном locale-теге).
   let category = "other"
   try {
@@ -327,7 +328,8 @@ export function selectPlural(template: string, count: number, locale?: string): 
   } catch {
     category = "other"
   }
-  if (category in bySelector) return bySelector[category]
+  const categoryForm = bySelector[category]
+  if (categoryForm !== undefined) return categoryForm
   // 3) Fallback: явная `other`, затем первая объявленная форма.
   if ("other" in bySelector) return bySelector.other
   const first = Object.values(bySelector)[0]

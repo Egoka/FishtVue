@@ -11,12 +11,12 @@
     )
   )
   const columns = ref<TableProps["columns"]>([
-    { dataField: "name", caption: t("caption.name"), isFilter: true },
-    { dataField: "color", type: "select", isFilter: true, caption: t("caption.color") },
-    { dataField: "weightGrams", caption: t("caption.weightGrams"), isFilter: true }
+    { dataField: "name", caption: t("caption.name"), filterable: true },
+    { dataField: "color", type: "select", filterable: true, caption: t("caption.color") },
+    { dataField: "weightGrams", caption: t("caption.weightGrams"), filterable: true }
   ])
 </script>
 
 <template>
-  <Table :data-source="data as any[]" :columns="columns" :countVisibleRows="5"></Table>
+  <Table :data-source="data as any[]" :columns="columns" :visibleRows="5"></Table>
 </template>

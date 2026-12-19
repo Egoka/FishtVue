@@ -39,18 +39,21 @@
   <div>
     <NuxtImg
       :src="refinedSrc"
-      :alt="alt"
+      v-bind="{ alt, onClick: () => (isOpenDialogImg = true) }"
       :width="width"
       :height="height"
       class="rounded-sm cursor-pointer"
-      :class="props.class"
-      @click="isOpenDialogImg = true" />
+      :class="props.class" />
     <Dialog
       v-model:model-value="isOpenDialogImg"
       position="center"
-      notAnimate
+      :animated="false"
       class="p-0 w-screen max-w-[80vw] sm:max-w-[80vw]">
-      <NuxtImg :src="refinedSrc" :alt="alt" class="rounded-sm max-w-[80vw] sm:max-w-[80vw]" :class="props.class" />
+      <NuxtImg
+        :src="refinedSrc"
+        v-bind="{ alt }"
+        class="rounded-sm max-w-[80vw] sm:max-w-[80vw]"
+        :class="props.class" />
     </Dialog>
   </div>
 </template>

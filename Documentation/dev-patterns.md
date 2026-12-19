@@ -1,7 +1,7 @@
 ---
 title: Development patterns & documentation regulations
 summary: Конституция разработки внутри lib/ и регламенты внутренней документации.
-updated: 2026-09-13
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -247,7 +247,7 @@ Guard разбирает тело `*Emits`-блока целиком, поэто
 6. Зарегистрировать в [lib/rollup.config.js](../lib/rollup.config.js) (entries + `EXTERNAL_CORE_DEPENDENCIES`).
 7. Добавить опции в [lib/config/FishtVue.d.ts](../lib/config/FishtVue.d.ts) (`ComponentsOptions`).
 8. При наличии локализации — ключи в [lib/locale/locales/en.ts](../lib/locale/locales/en.ts) и [ru.ts](../lib/locale/locales/ru.ts).
-9. Зарегистрировать в Nuxt module — массив `FISHT_VUE_COMPONENTS` в [lib/module/nuxt.ts:79](../lib/module/nuxt.ts#L79).
+9. Зарегистрировать в Nuxt module — массив `FISHT_VUE_COMPONENTS` в [lib/module/runtime.ts:90](../lib/module/runtime.ts#L90).
 10. Внутренняя документация: `Documentation/components/<kebab-name>.md` по Шаблону A (см. `.claude/prompts/documentation.md`).
 11. Обновить [Documentation/README.md](./README.md) — добавить ссылку в секцию Components.
 12. Публичная документация (страница на fisht.org) — отдельной задачей в `/docs/`.
@@ -370,6 +370,26 @@ since: <версия fishtvue>
 - [ ] Язык: русский с английскими техническими терминами, без переведённых API.
 - [ ] Никаких `::preview`, никаких упоминаний `/sandbox/*` как примера, никаких ссылок на `/docs/content/*`.
 
+## Проверка неиспользуемого кода
+
+`pnpm knip` проверяет библиотеку, тесты и зависимости инструментов. `pnpm knip:prod` проверяет библиотеку без тестов. Используй `pnpm knip:files`, `pnpm knip:exports`, `pnpm knip:deps` и `pnpm knip:cycles` для просмотра отдельных категорий.
+
+При добавлении публичного subpath сверь его со списком точек входа в [knip.config.ts](../knip.config.ts) и с выходами Rollup. Использование API внешними потребителями npm-пакета не отражается в локальном графе. Для просмотра всех находок по экспортам используй `pnpm knip:exports --no-suppressions`.
+
+`pnpm knip:ci` запускает оба режима и проверяет, что подавления всё ещё нужны. В [общем списке подавлений](../.knip-suppressions.json) сохранена зависимость `typescript-eslint` из конфигурации scaffold. Совместимые named и default экспорты `Locales` подавлены в обоих режимах. Если находка устранена, запусти `pnpm exec knip --prune-suppressions` и `pnpm exec knip --production --prune-suppressions`.
+
+Для отдельного анализа приложений установи их зависимости через `pnpm --dir <каталог> install --frozen-lockfile --ignore-scripts` и запусти соответствующую команду из корня.
+
+| Приложение   | Команда                  |
+| ------------ | ------------------------ |
+| Документация | `pnpm knip:docs`         |
+| Vite sandbox | `pnpm knip:sandbox`      |
+| Nuxt sandbox | `pnpm knip:sandbox-nuxt` |
+
+Для `docs` и `sandbox-nuxt` после установки выполни `pnpm --dir <каталог> exec nuxt prepare`, чтобы создать `.nuxt/tsconfig.json`. Nuxt и Nuxt Content подключают компоненты и composables по соглашению, поэтому они объявлены точками входа.
+
+В [workflow pull request](../.github/workflows/pull_request.yml) все три команды входят в job `test`. Ошибки Knip и замечания к конфигурации приводят к падению этого job.
+
 ## 12. Known deviations from this pattern
 
 Список мест, где канон не соблюдается на 2026-05-09. Это входной материал для cleanup PR'ов.
@@ -384,7 +404,7 @@ since: <версия fishtvue>
 
 ### Опции компонентов в `componentsOptions`
 
-`FishtVueConfiguration.componentsOptions` ([config/FishtVue.d.ts:166–189](../lib/config/FishtVue.d.ts#L166-L189)) перечисляет 22 ключа. Textarea, Loading, Icons, FixWindow, Form, Switch, Calendar, TextEditor — присутствуют как ключи, но реальная глубина опций каждого компонента варьируется. Полный аудит — в документах компонентов (раздел Known issues).
+`FishtVueConfiguration.componentsOptions` ([config/FishtVue.d.ts:213–239](../lib/config/FishtVue.d.ts#L213-L239)) перечисляет 25 ключей. Textarea, Loading, Icons, FixWindow, Form, Switch, Calendar, TextEditor — присутствуют как ключи, но реальная глубина опций каждого компонента варьируется. Полный аудит — в документах компонентов (раздел Known issues).
 
 ### Реактивные словари TW-классов
 
@@ -392,7 +412,7 @@ since: <версия fishtvue>
 
 ### `componentsStyle` flag
 
-`StyleMode` ("filled" | "outlined" | "underlined") объявлен в `FishtVueConfiguration` ([FishtVue.d.ts:128](../lib/config/FishtVue.d.ts#L128)), но обработка распределена между компонентами через `Component.componentsStyle()` ([component/index.ts:194–196](../lib/component/index.ts#L194-L196)). Использование разрозненное (Label применяет, Button — нет). Канон: либо все form-controls читают, либо удаляем глобальный флаг.
+`StyleMode` ("filled" | "outlined" | "underlined") объявлен в `FishtVueConfiguration` ([FishtVue.d.ts:128](../lib/config/FishtVue.d.ts#L128)), но обработка распределена между компонентами через `Component.componentsStyle()` ([component/index.ts:254](../lib/component/index.ts#L254)). Использование разрозненное (Label применяет, Button — нет). Канон: либо все form-controls читают, либо удаляем глобальный флаг.
 
 ### Diff на уровне отдельных компонентов
 

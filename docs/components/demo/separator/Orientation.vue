@@ -14,7 +14,7 @@
       :class="[vertical ? 'w-1/2 h-full mx-2' : 'w-full h-1/2 my-2']">
       {{ t("title.firstContent") }}
     </div>
-    <Separator :vertical="vertical" :depth="3"></Separator>
+    <Separator :orientation="vertical ? 'vertical' : 'horizontal'" :depth="3"></Separator>
     <div
       class="flex justify-center items-center custom-separator-class"
       :class="[vertical ? ' w-1/2 h-full mx-2' : 'w-full h-1/2 my-2']">

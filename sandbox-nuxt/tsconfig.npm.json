@@ -1,0 +1,1 @@
+{ "extends": "./.nuxt/npm/tsconfig.json" }

@@ -26,7 +26,7 @@
           <Button
             icon="chevron-right"
             size="md"
-            mode="outline"
+            variant="outline"
             color="theme"
             class="font-semibold bg-neutral-100 dark:bg-neutral-900"
             @click="toPath('/components/components')">

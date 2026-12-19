@@ -7,5 +7,5 @@
 </script>
 
 <template>
-  <Table :data-source="tableData" :countVisibleRows="3"></Table>
+  <Table :data-source="tableData" :visibleRows="3"></Table>
 </template>

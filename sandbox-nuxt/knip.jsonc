@@ -1,0 +1,8 @@
+{
+  // Nuxt подключает компоненты и composables без явных импортов.
+  "entry": ["components/**/*.vue!", "composables/**/*.ts!"],
+  "project": ["{components,composables,layouts,pages,server}/**/*.{ts,vue}!", "assets/**/*.css!", "*.{ts,vue}!"],
+  // Общий typecheck запускает vue-tsc, а nuxt.config.ts резолвит @nuxt/kit через createRequire.
+  "ignoreDependencies": ["fishtvue", "gsap", "@vueup/vue-quill", "quill", "vue-tsc", "@nuxt/kit"],
+  "paths": { "~/*": ["./*"], "@/*": ["./*"] }
+}

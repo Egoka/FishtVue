@@ -1245,6 +1245,31 @@ describe("Form Component Tests", () => {
       expect(wrapper.find("form[data-form]").classes()).toContain("user-form-class")
     })
 
+    it("проверяет обязательный Calendar с пустым множественным выбором", async () => {
+      const wrapper = mount(Form, {
+        props: {
+          structure: [
+            {
+              fields: [
+                { name: "days", typeComponent: "Calendar", selection: "multiple", required: true, modelValue: [] }
+              ]
+            }
+          ]
+        }
+      })
+      await nextTick()
+      await wrapper.get("form").trigger("submit")
+      expect(wrapper.emitted("submit")).toBeFalsy()
+      const calendar = wrapper.getComponent(Calendar)
+      expect(calendar.props("selection")).toBe("multiple")
+      await calendar.get("[data-calendar-control]").trigger("click")
+      await calendar.get('[data-date-picker-day][tabindex="0"]').trigger("click")
+      await nextTick()
+      await wrapper.get("form").trigger("submit")
+      expect(wrapper.emitted("submit")).toBeTruthy()
+      wrapper.unmount()
+    })
+
     // ---ISSUE 7 — date fields inherit the active locale via Calendar self-localization ---
     it("leaves date-field locale to Calendar self-localization under active locale (Issue 7)", async () => {
       const wrapper = mount(Form, {
@@ -1256,8 +1281,8 @@ describe("Form Component Tests", () => {
       await flushPromises()
       const cal = wrapper.findComponent(Calendar)
       expect(cal.exists()).toBe(true)
-      // Form must not inject a datePickerProps.locale override — Calendar self-localizes.
-      expect((cal.props("datePickerProps") as any)?.locale).toBeUndefined()
+      // Form must not inject a locale override — Calendar self-localizes.
+      expect(cal.props("locale")).toBeUndefined()
       // The active locale Calendar resolves to is "ru" in this plugin context.
       expect(getActiveLocale()).toBe("ru")
     })

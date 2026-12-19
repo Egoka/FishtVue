@@ -35,9 +35,9 @@
       type: "success",
       title: "Letter Sent",
       subtitle: `To ${mails.value[activeMail.value].email}`,
-      toTeleport: ".mail-box",
+      teleport: ".mail-box",
       displayTime: 3000,
-      position: "top-right"
+      position: "top"
     })
   }
 </script>
@@ -46,7 +46,7 @@
   <Split
     :panels="panels"
     units="pixels"
-    :styles="{ separator: 'bg-black/5 dark:bg-white/5' }"
+    :classes="{ separator: 'bg-black/5 dark:bg-white/5' }"
     class="overflow-auto"
     @updated-panels="updateSize">
     <template #menu>
@@ -56,10 +56,10 @@
           :groups="menu"
           class="bg-transparent dark:bg-transparent shadow-none border-0 min-w-[64px]"
           :onlyIcons="isOnlyIcons"
-          :styles="{
+          v-bind="{
             height: '100%',
             width: '100%',
-            class: {
+            classes: {
               title: 'bg-transparent dark:bg-transparent',
               item: 'justify-around',
               group: 'gap-3'
@@ -70,7 +70,7 @@
               class="flex items-center justify-between"
               :class="[!isOnlyIcons ? 'justify-between' : 'justify-center']">
               <div v-show="!isOnlyIcons" class="text-2xl font-medium">{{ t("start.example.inbox.title") }}</div>
-              <Button size="sm" type="icon" icon="plus" mode="ghost"></Button>
+              <Button size="sm" type="icon" icon="plus" variant="ghost"></Button>
             </div>
           </template>
         </Menu>
@@ -110,7 +110,7 @@
             {{ mail.text }}
           </div>
           <div v-if="mail.tags.length" class="flex items-center gap-2">
-            <Badge v-for="tag in mail.tags" :key="tag" mode="neutral">{{ tag }}</Badge>
+            <Badge v-for="tag in mail.tags" :key="tag" variant="neutral">{{ tag }}</Badge>
           </div>
         </div>
       </div>
@@ -119,21 +119,21 @@
       <div class="mail-box flex h-full flex-col">
         <div class="flex items-center p-2 border-b border-black/5 dark:border-white/5">
           <div class="flex items-center gap-2">
-            <Button type="icon" icon="archive-box" mode="ghost"> {{ t("button.Archive") }}</Button>
-            <Button type="icon" icon="archive-box-x-mark" mode="ghost"> {{ t("button.moveToJunk") }}</Button>
-            <Button type="icon" icon="trash" mode="ghost"> {{ t("button.moveToTrash") }}</Button>
-            <Separator vertical class="h-10" />
-            <Button type="icon" icon="clock" mode="ghost"> {{ t("button.Snooze") }}</Button>
+            <Button type="icon" icon="archive-box" variant="ghost"> {{ t("button.Archive") }}</Button>
+            <Button type="icon" icon="archive-box-x-mark" variant="ghost"> {{ t("button.moveToJunk") }}</Button>
+            <Button type="icon" icon="trash" variant="ghost"> {{ t("button.moveToTrash") }}</Button>
+            <Separator orientation="vertical" class="h-10" />
+            <Button type="icon" icon="clock" variant="ghost"> {{ t("button.Snooze") }}</Button>
           </div>
           <div class="ml-auto flex items-center gap-2">
-            <Button type="icon" icon="material-symbols:reply-rounded" mode="ghost">{{ t("button.Reply") }}</Button>
-            <Button type="icon" icon="material-symbols:reply-all-rounded" mode="ghost"
+            <Button type="icon" icon="material-symbols:reply-rounded" variant="ghost">{{ t("button.Reply") }}</Button>
+            <Button type="icon" icon="material-symbols:reply-all-rounded" variant="ghost"
               >{{ t("button.replyAll") }}
             </Button>
-            <Button type="icon" icon="solar:forward-bold" mode="ghost"> {{ t("button.Forward") }}</Button>
+            <Button type="icon" icon="solar:forward-bold" variant="ghost"> {{ t("button.Forward") }}</Button>
           </div>
-          <Separator vertical class="h-10" />
-          <Button type="icon" icon="ellipsis-vertical" mode="ghost"> {{ t("button.more") }}</Button>
+          <Separator orientation="vertical" class="h-10" />
+          <Button type="icon" icon="ellipsis-vertical" variant="ghost"> {{ t("button.more") }}</Button>
         </div>
         <div class="flex flex-1 flex-col h-[90%]">
           <div class="flex items-start p-4 border-b border-black/5 dark:border-white/5">
@@ -160,7 +160,9 @@
             {{ mails[activeMail].text }}
           </div>
           <div class="p-4 pb-0 border-t border-black/5 dark:border-white/5">
-            <Aria v-model="message" :placeholder="t('placeholder.Reply', { name: mails[activeMail].name })"></Aria>
+            <Textarea
+              v-model="message"
+              :placeholder="t('placeholder.Reply', { name: mails[activeMail].name })"></Textarea>
             <div class="flex justify-between">
               <Switch v-model="muteThisThread" :label="t('label.muteThisThread')" switchingType="switch"></Switch>
               <Button class="mt-4" color="theme" :disabled="!message.length" @click="send">

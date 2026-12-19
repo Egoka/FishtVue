@@ -1,9 +1,9 @@
 import { useNuxtApp } from "#app"
-import type { GroupMenu } from "#fishtvue/menu"
-import type { IColumn } from "#fishtvue/table"
+import type { MenuGroupData } from "#fishtvue/menu"
+import type { TableColumn } from "#fishtvue/table"
 import type { Panel } from "#fishtvue/split"
 
-export const menuGroups = (): GroupMenu[] => {
+export const menuGroups = (): MenuGroupData[] => {
   const { $i18n } = useNuxtApp()
   const { t } = $i18n
   return [
@@ -387,7 +387,7 @@ export const mailsPanels = (): Panel[] => {
   ]
 }
 
-export const menuMails = (): GroupMenu[] => {
+export const menuMails = (): MenuGroupData[] => {
   const { $i18n } = useNuxtApp()
   const { t } = $i18n
   return [
@@ -643,7 +643,7 @@ export const dataCustomers = () => {
       position: t("start.position.Senior_Designer"),
       lastActive: "2025-05-04T14:30:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.James_Chen"),
@@ -655,7 +655,7 @@ export const dataCustomers = () => {
       position: t("start.position.Lead_Engineer"),
       lastActive: "2025-05-05T09:15:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Sophia_Rodriguez"),
@@ -667,7 +667,7 @@ export const dataCustomers = () => {
       position: t("start.position.Marketing_Coordinator"),
       lastActive: "2025-05-03T20:45:00Z",
       status: t("start.status.Inactive"),
-      isActive: false
+      active: false
     },
     {
       name: t("start.name.Lucas_Miller"),
@@ -679,7 +679,7 @@ export const dataCustomers = () => {
       position: t("start.position.Data_Scientist"),
       lastActive: "2025-05-05T11:20:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Olivia_Brown"),
@@ -691,7 +691,7 @@ export const dataCustomers = () => {
       position: t("start.position.Associate_Product_Manager"),
       lastActive: "2025-05-04T16:50:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Ava_Johnson"),
@@ -703,7 +703,7 @@ export const dataCustomers = () => {
       position: t("start.position.Social_Media_Influencer"),
       lastActive: "2025-05-05T07:30:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Ethan_Davis"),
@@ -715,7 +715,7 @@ export const dataCustomers = () => {
       position: t("start.position.Wealth_Management_Consultant"),
       lastActive: "2025-05-04T22:10:00Z",
       status: t("start.status.Inactive"),
-      isActive: false
+      active: false
     },
     {
       name: t("start.name.Isabella_Garcia"),
@@ -727,7 +727,7 @@ export const dataCustomers = () => {
       position: t("start.position.Lead_Ux_Designer"),
       lastActive: "2025-05-05T13:40:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Mason_Thompson"),
@@ -739,7 +739,7 @@ export const dataCustomers = () => {
       position: t("start.position.Frontend_Developer"),
       lastActive: "2025-05-05T10:25:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Charlotte_Lee"),
@@ -751,7 +751,7 @@ export const dataCustomers = () => {
       position: t("start.position.Hr_Business_Partner"),
       lastActive: "2025-05-04T19:00:00Z",
       status: t("start.status.Inactive"),
-      isActive: false
+      active: false
     },
     {
       name: t("start.name.Alexander_Wright"),
@@ -763,7 +763,7 @@ export const dataCustomers = () => {
       position: t("start.position.Senior_Architect"),
       lastActive: "2025-05-05T08:55:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Mia_Martinez"),
@@ -775,7 +775,7 @@ export const dataCustomers = () => {
       position: t("start.position.Digital_Marketing_Specialist"),
       lastActive: "2025-05-05T12:15:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Daniel_Anderson"),
@@ -787,7 +787,7 @@ export const dataCustomers = () => {
       position: t("start.position.Project_Engineer"),
       lastActive: "2025-05-04T17:35:00Z",
       status: t("start.status.Inactive"),
-      isActive: false
+      active: false
     },
     {
       name: t("start.name.Sophie_Turner"),
@@ -799,7 +799,7 @@ export const dataCustomers = () => {
       position: t("start.position.High_School_Teacher"),
       lastActive: "2025-05-05T06:45:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.David_Kim"),
@@ -811,7 +811,7 @@ export const dataCustomers = () => {
       position: t("start.position.Security_Consultant"),
       lastActive: "2025-05-05T14:00:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     },
     {
       name: t("start.name.Emily_White"),
@@ -823,7 +823,7 @@ export const dataCustomers = () => {
       position: t("start.position.Investigative_Reporter"),
       lastActive: "2025-05-04T21:20:00Z",
       status: t("start.status.Inactive"),
-      isActive: false
+      active: false
     },
     {
       name: t("start.name.Michael_Scott"),
@@ -835,11 +835,11 @@ export const dataCustomers = () => {
       position: t("start.position.Branch_Manager"),
       lastActive: "2025-05-05T15:10:00Z",
       status: t("start.status.Active"),
-      isActive: true
+      active: true
     }
   ]
 }
-export const columnsCustomers = (): IColumn[] => {
+export const columnsCustomers = (): TableColumn[] => {
   const { $i18n } = useNuxtApp()
   const { t } = $i18n
   return [
@@ -849,28 +849,28 @@ export const columnsCustomers = (): IColumn[] => {
       dataField: "name",
       caption: t("start.columnsCustomers.name"),
       cellTemplate: "name",
-      isFilter: true
+      filterable: true
     },
     {
       name: "occupation",
       type: "select",
       dataField: "occupation",
       caption: t("start.columnsCustomers.occupation"),
-      isFilter: true
+      filterable: true
     },
     {
       name: "position",
       type: "select",
       dataField: "position",
       caption: t("start.columnsCustomers.position"),
-      isFilter: true
+      filterable: true
     },
     {
       name: "location",
       dataField: "location",
       caption: t("start.columnsCustomers.address"),
       type: "select",
-      isFilter: true
+      filterable: true
     },
     {
       name: "status",
@@ -878,7 +878,7 @@ export const columnsCustomers = (): IColumn[] => {
       dataField: "status",
       caption: t("start.columnsCustomers.status"),
       cellTemplate: "status",
-      isFilter: true,
+      filterable: true,
       maxWidth: 100
     }
   ]

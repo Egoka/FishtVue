@@ -9,13 +9,13 @@
     Promise.resolve(generateData(5, "fruits", ["name", "color", "weightGrams"]))
   )
   const columns = ref<TableProps["columns"]>([
-    { dataField: "name", caption: t("caption.name"), isFilter: true, class: { colFilter: "class-th-red" } },
-    { dataField: "color", caption: t("caption.color"), isFilter: true, class: { colFilter: "class-th-orange" } },
+    { dataField: "name", caption: t("caption.name"), filterable: true, classes: { filter: "class-th-red" } },
+    { dataField: "color", caption: t("caption.color"), filterable: true, classes: { filter: "class-th-orange" } },
     {
       dataField: "weightGrams",
       caption: t("caption.weightGrams"),
-      isFilter: true,
-      class: { colFilter: "class-th-green" }
+      filterable: true,
+      classes: { filter: "class-th-green" }
     }
   ])
 </script>

@@ -8,11 +8,11 @@
 </script>
 
 <template>
-  <Select :dataSelect="data" classSelectList="custom-select-list-class" v-model="selectedItem"> </Select>
+  <Select :classes="{ list: 'demoDropdown' }" :options="data" v-model="selectedItem"> </Select>
 </template>
 
 <style scoped>
-  :deep(.custom-select-list-class) {
+  :deep(.demoDropdown) {
     --pattern-fg: color-mix(in oklab, var(--color-theme-500) 40%, transparent);
     background-size: 10px 10px;
     background-image: repeating-linear-gradient(

@@ -1,7 +1,7 @@
 ---
 title: Table
 summary: Полнофункциональная таблица: sort/filter/group/search/pagination, edit, summary, asyncData (4 режима).
-updated: 2026-09-14
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -9,6 +9,8 @@ since: 0.2.11
 # Table
 
 ## 1. Overview
+
+Маркеры колонок, строк и ячеек остаются в DOM. [Заголовок](../../lib/table/Table.vue#L832) и [строки](../../lib/table/Table.vue#L948) добавляют идентификаторы отдельно от классов, которые проходят через `setStyle`.
 
 `Table` — самый объёмный компонент библиотеки (~1900 LOC SFC + 1471 LOC `.d.ts`). Поддерживает: sort, filter, search, grouping, summary rows, inline edit (Input/Select/Calendar editors), 4 режима асинхронной загрузки данных (`true`-flag, URL string, config object, custom function), column resizing, кастомные cell templates, dynamic slots по `dataField`.
 
@@ -34,7 +36,7 @@ lib/table/
 
 Зависимости:
 
-- [Input](./input.md), [Select](./select.md), [Calendar](./calendar.md) — для filter и edit ячеек.
+- [Input](./input.md), [Select](./select.md), [Calendar](./calendar.md) — для filter и edit ячеек. Для колонки `type: "date"` фильтр использует `selection: "range"`, редактор — `selection: "single"`. При `filterProps.selection: "multiple"` строка проходит при совпадении с любым выбранным днём. Маску задаёт `editorProps.format`.
 - [Pagination](./pagination.md) — нижний пейджер.
 - [Component class](../architecture/component-class.md).
 - [arrayHandler](../utilities/arrayHandler.md), [objectHandler](../utilities/objectHandler.md) — для sort/filter/get.
