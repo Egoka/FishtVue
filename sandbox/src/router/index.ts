@@ -14,6 +14,7 @@ const pages = new Map<string, () => Promise<{ default: import("vue").Component }
   ["virtual-scroller", () => import("../views/VirtualScrollerView.vue")],
   ["accordion", () => import("../views/AccordionView.vue")],
   ["split", () => import("../views/SplitView.vue")],
+  ["separator", () => import("../views/SeparatorView.vue")],
 ])
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
