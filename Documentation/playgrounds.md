@@ -141,6 +141,10 @@ pnpm sandbox:compare
 
 На `/components/icons` выберите иконку из локального Heroicons-набора или введите Iconify-имя. Проверьте outline/solid, размеры и цвет через `class`, `classes` и `style`, а также переход между декоративным и семантическим режимами через `label`. У Iconify `variant` не меняет стиль, для него используйте суффикс имени. Слотов, emits и v-model у компонента нет.
 
+### Проверка Layout
+
+Страница `/components/layout` сохраняет пример самостоятельного custom control и позволяет исследовать InputLayout по props. Проверьте outlined/filled/underlined и режимы label, required/invalid/help/loading/disabled/clearable, размеры и `offsetTop`. Scoped default slot показывает связь `id`/`labelledby`, before/after — ширины, измеряемые ResizeObserver, а help/messageInvalid/body позволяют попробовать дополнительные slots. `clear` фиксируется как событие, очистку модели выполняет host.
+
 ### Как добавить страницу
 
 Добавь демо и его запись в реестр `sandbox/src/catalog.ts`. Маршрут и базовая страница появятся автоматически. Для расширенной проверки подключи собственный view в роутере по образцу Input. За оглавление и поиск отвечает `ScenarioPage`, за разметку примера — `TestSection`, за настройки — `PropControls`. Конфигурации лежат в `sandbox/src/testing/`. Для новой секции нужен уникальный стабильный `id`.
