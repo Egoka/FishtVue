@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import { debounce } from "lodash"
   import { useI18n } from "vue-i18n"
   import type { FuseResult, FuseResultMatch } from "fuse.js"
   import Fuse from "fuse.js"
@@ -19,45 +18,36 @@
   const buttonRef = ref<HTMLButtonElement>()
   const inputRef = ref<HTMLInputElement>()
 
-  // Загрузка данных
-  const { data, error, refresh } = await useAsyncData<SearchItem[]>(
-    `search-${locale.value}`,
+  // Поиск не задерживает hydration страницы. Индекс строится при первом открытии.
+  const { data, error, execute, status } = useAsyncData<SearchItem[]>(
+    () => `search-${locale.value}`,
     () => queryCollectionSearchSections(locale.value),
-    { server: true, lazy: true }
+    { server: false, immediate: false, deep: false }
   )
-
-  watch(error, () => {
-    if (error.value) {
-      console.error("Failed to load search data:", error.value)
-      // useToast().add({ title: 'Error', description: 'Failed to load search data.', color: 'red' });
-    }
+  watch([isOpenDialogWindow, locale], ([open]) => {
+    if (open && !data.value) void execute()
+  })
+  watch(error, (value) => {
+    if (value) console.error("Failed to load search data:", value)
   })
 
-  // Инициализация Fuse.js
-  const fuse = ref<Fuse<SearchItem>>()
+  const fuse = shallowRef<Fuse<SearchItem> | null>(null)
   const updateFuse = () => {
-    fuse.value = new Fuse(data.value ?? [], {
-      keys: [
-        { name: "title", weight: 0.7 }, // Высокий приоритет для title
-        { name: "content", weight: 0.2 },
-        { name: "titles", weight: 0.1 }
-      ],
-      includeMatches: true,
-      includeScore: true,
-      threshold: 0.2,
-      ignoreLocation: true,
-      minMatchCharLength: 2
-    })
+    fuse.value =
+      data.value &&
+      new Fuse(data.value, {
+        keys: [
+          { name: "title", weight: 0.7 }, // Высокий приоритет для title
+          { name: "content", weight: 0.2 },
+          { name: "titles", weight: 0.1 }
+        ],
+        includeMatches: true,
+        includeScore: true,
+        threshold: 0.2,
+        ignoreLocation: true,
+        minMatchCharLength: 2
+      })
   }
-
-  // Обновление данных при смене локали
-  watch(
-    () => locale.value,
-    async () => {
-      await refresh() // Запрашиваем новые данные
-      updateFuse() // Обновляем Fuse после загрузки
-    }
-  )
 
   // Поиск
   const visibleResultsCountConst = 5
@@ -67,40 +57,50 @@
   const visibleResultsCount = ref(visibleResultsCountConst)
   const searchCache = new Map<string, FuseResult<SearchItem>[]>()
 
-  const search = ref<Function>(() => {}) // Заглушка по умолчанию
-  if (process.client) {
-    search.value = debounce(() => {
-      if (!searchTerm.value) {
-        fuseResults.value = []
-        visibleResultsCount.value = visibleResultsCountConst
-        searchCache.clear()
-        loading.value = false
-        return
-      }
-
-      if (searchCache.has(searchTerm.value)) {
-        fuseResults.value = prioritizeTitleMatches(searchCache.get(searchTerm.value) ?? [])
-        loading.value = false
-        return
-      }
-
-      const results = fuse.value?.search(searchTerm.value) ?? []
-      const sortedResults = prioritizeTitleMatches(results)
-      fuseResults.value = sortedResults
-      searchCache.set(searchTerm.value, sortedResults)
-
-      if (searchCache.size > 50) {
-        const firstKey = searchCache.keys().next().value
-        if (firstKey) searchCache.delete(firstKey)
-      }
+  const search = () => {
+    if (!searchTerm.value) {
+      fuseResults.value = []
+      visibleResultsCount.value = visibleResultsCountConst
+      searchCache.clear()
       loading.value = false
-    }, 300)
+      return
+    }
+
+    if (searchCache.has(searchTerm.value)) {
+      fuseResults.value = prioritizeTitleMatches(searchCache.get(searchTerm.value) ?? [])
+      loading.value = false
+      return
+    }
+
+    const results = fuse.value?.search(searchTerm.value) ?? []
+    const sortedResults = prioritizeTitleMatches(results)
+    fuseResults.value = sortedResults
+    searchCache.set(searchTerm.value, sortedResults)
+
+    if (searchCache.size > 50) {
+      const firstKey = searchCache.keys().next().value
+      if (firstKey) searchCache.delete(firstKey)
+    }
+    loading.value = false
   }
 
-  watch(searchTerm, () => {
+  watch(
+    data,
+    () => {
+      searchCache.clear()
+      fuseResults.value = []
+      updateFuse()
+    },
+    { immediate: true }
+  )
+
+  // Изменение запроса или индекса отменяет предыдущий таймер, как и размонтирование.
+  watch([searchTerm, fuse], (_, __, onCleanup) => {
+    activeIndex.value = null
     loading.value = true
     visibleResultsCount.value = visibleResultsCountConst
-    search.value()
+    const timer = setTimeout(search, 300)
+    onCleanup(() => clearTimeout(timer))
   })
 
   // Приоритизация совпадений по title
@@ -167,22 +167,16 @@
       case "ArrowDown":
         event.preventDefault()
         activeIndex.value =
-          activeIndex.value == null
-            ? fuseResults.value[0].refIndex
-            : Math.min(
-                fuseResults.value[indexActiveIndex + 1].refIndex,
-                fuseResults.value[fuseResults.value.length - 1].refIndex
-              )
+          fuseResults.value[
+            Math.min(indexActiveIndex + 1, visibleResultsCount.value - 1, fuseResults.value.length - 1)
+          ].refIndex
         break
       case "ArrowUp":
         event.preventDefault()
-        activeIndex.value =
-          activeIndex.value == null
-            ? fuseResults.value[0].refIndex
-            : Math.max(fuseResults.value[indexActiveIndex - 1].refIndex, fuseResults.value[0].refIndex)
+        activeIndex.value = fuseResults.value[Math.max(indexActiveIndex - 1, 0)].refIndex
         break
       case "Enter":
-        if (activeIndex.value != null) {
+        if (indexActiveIndex >= 0) {
           event.preventDefault()
           toPath(fuseResults.value[indexActiveIndex].item.id)
         }
@@ -195,8 +189,6 @@
   }
 
   onMounted(() => {
-    updateFuse()
-    document.removeEventListener("keydown", handleKeyNavigation) // Предотвращаем дублирование
     document.addEventListener("keydown", handleKeyNavigation)
   })
 
@@ -210,13 +202,24 @@
 <template>
   <Button
     ref="buttonRef"
-    mode="ghost"
+    variant="ghost"
     @click="isOpenDialogWindow = true"
     class="m-0 transition-colors duration-300"
-    aria-label="Open search dialog">
-    <AppIcons icon="material-symbols:search-rounded" class="size-5 text-neutral-600 dark:text-neutral-400" />
+    data-search-trigger
+    :aria-label="t('Search')">
+    <svg
+      aria-hidden="true"
+      class="size-5 text-neutral-700 dark:text-neutral-200"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round">
+      <circle cx="10.5" cy="10.5" r="7" />
+      <path d="m16 16 5 5" />
+    </svg>
     <FixWindow
-      :delay="3"
+      :openDelay="3"
       class="hidden lg:flex lg:border-transparent px-2 py-0.5 rounded-xs bg-neutral-100 dark:bg-neutral-900">
       {{ t("Search") }}
     </FixWindow>
@@ -224,24 +227,24 @@
   <ClientOnly>
     <Dialog
       v-model="isOpenDialogWindow"
-      notAnimate
-      toTeleport="#__nuxt"
+      :animated="false"
+      teleport="#teleports"
       position="top"
       class="top-20 p-0 mx-auto transform-gpu overflow-hidden rounded-xl bg-white shadow-xl sm:max-w-lg w-full dark:bg-neutral-950 dark:ring-1 ring-theme-100 dark:ring-theme-900">
+      <label class="sr-only" for="docs-search">{{ t("Search") }}</label>
       <Input
+        id="docs-search"
+        :classes="{ control: 'text-lg', base: 'm-2 z-20 bg-white dark:bg-neutral-950' }"
         ref="inputRef"
         v-model="searchTerm"
         :placeholder="t('Searching', 'Search...')"
         auto-focus
-        :loading="loading"
+        :loading="loading || status === 'pending'"
         label-mode="vanishing"
         autocomplete="off"
         mode="outlined"
-        class-input="text-lg"
-        class-body="m-2 z-20 bg-white dark:bg-neutral-950"
         class="border-0 ring-0"
-        clear
-        aria-label="Search input">
+        clearable>
         <template #before>
           <AppIcons icon="material-symbols:search-rounded" class="size-5 text-gray-400 dark:text-gray-600" />
         </template>
@@ -252,9 +255,11 @@
         <TransitionGroup
           name="ul"
           tag="ul"
-          role="listbox"
           class="overflow-auto max-h-[360px]"
-          :aria-activedescendant="activeIndex ? `documentation-item-${activeIndex}` : undefined">
+          v-bind="{
+            role: 'listbox',
+            'aria-activedescendant': activeIndex != null ? `documentation-item-${activeIndex}` : undefined
+          }">
           <li
             v-for="result in fuseResults.slice(0, visibleResultsCount)"
             :key="result.refIndex"
@@ -302,7 +307,7 @@
           </li>
           <Button
             v-if="fuseResults.length > visibleResultsCount"
-            mode="ghost"
+            variant="ghost"
             class="mt-2 mx-auto text-sm text-theme-600 dark:text-theme-400 hover:bg-theme-200 dark:hover:bg-theme-900 hover:text-theme-600 dark:hover:text-theme-400 flex items-center justify-center"
             @click="showMore">
             <AppIcons icon="material-symbols:expand-more" class="size-4" />

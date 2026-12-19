@@ -59,20 +59,15 @@ jobs:
       - name: Check unused code and imports
         run: pnpm knip:ci
       # Сохраняем проверки в job test, который GitHub уже требует для merge в lib.
+      - name: Build library
+        run: pnpm lib:build
       - name: Knip (docs)
         run: |
-          pnpm --dir docs --ignore-workspace install --frozen-lockfile --ignore-scripts
-          pnpm --dir docs --ignore-workspace exec nuxt prepare
+          (cd docs && npx --yes pnpm@10.32.1 install --frozen-lockfile)
           pnpm knip:docs --treat-config-hints-as-errors
       - name: Test library
         run: pnpm test
-      - name: Build library
-        run: pnpm lib:build
       - name: Publish contract on built dist
-        # `pnpm test` идёт до сборки, поэтому проверки `dist/package.json` в lib/package.test.ts
-        # там пропускаются (describe.skipIf). Прогоняем файл ещё раз по свежему dist/: так в 1.0.1
-        # не уехала бы exports-цель `./module/nuxt.mjs`, которой нет в tarball. Coverage выключен —
-        # глобальные пороги рассчитаны на полный прогон.
         run: pnpm vitest run lib/package.test.ts --coverage.enabled=false
       - name: Pack library for consumer checks
         run: |
@@ -100,6 +95,20 @@ jobs:
           pnpm sandbox-nuxt:build
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
+      - name: Validate bilingual documentation
+        working-directory: docs
+        env:
+          NUXT_TELEMETRY_DISABLED: '1'
+          DOCS_CHECK_HYDRATION: '1'
+        run: |
+          npm run typecheck
+          npm run test:examples
+          set -o pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/docs-build.log"
+          if grep -E '(^|[[:space:]])(WARN|ERROR)[[:space:]]' "$RUNNER_TEMP/docs-build.log"; then
+            exit 1
+          fi
+          npm run test:browser
       - name: Run browser tests
         env:
           E2E_MODE: ${{ inputs.source || 'local' }}
@@ -144,6 +153,7 @@ jobs:
           CONSUMER: ${{ matrix.consumer }}
         run: npm exec --yes --package pnpm@10.32.1 -- node scripts/check-package-consumer.mjs "$CONSUMER" "$RUNNER_TEMP/fishtvue.tgz"
   nuxt-applications:
+    needs: test
     name: Build ${{ matrix.app }}
     runs-on: ubuntu-latest
     strategy:
@@ -161,6 +171,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/download-artifact@v5
+        with:
+          name: fishtvue-npm-package
+          path: ${{ runner.temp }}
+      - name: Unpack local dependency
+        run: mkdir -p ../dist && tar xzf "$RUNNER_TEMP/fishtvue.tgz" --strip-components=1 -C ../dist
       - name: Locate application pnpm store
         id: pnpm-store
         # Версии pnpm приложений могут отличаться от версии в корне репозитория.

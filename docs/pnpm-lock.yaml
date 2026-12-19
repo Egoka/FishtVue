@@ -57,15 +57,9 @@ importers:
       gsap:
         specifier: ^3.12.5
         version: 3.13.0
-      lodash:
-        specifier: ^4.18.1
-        version: 4.18.1
       nuxt:
         specifier: ^3.21.11
         version: 3.21.11(@oxc-project/types@0.159.0)(@vue/compiler-sfc@3.5.47)(acorn@8.15.0)(better-sqlite3@12.11.1)(cac@6.7.14)(confbox@0.3.2)(db0@0.3.4(better-sqlite3@12.11.1))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(ioredis@5.8.1)(lightningcss@1.33.0)(magicast@0.5.5)(optionator@0.9.4)(rollup-plugin-visualizer@7.3.0(rollup@4.71.1))(rollup@4.71.1)(srvx@0.11.22)(terser@5.51.4)(typescript@5.9.3)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))(yaml@2.9.1)
-      p5i:
-        specifier: ^0.6.0
-        version: 0.6.0
       quill:
         specifier: 2.0.2 || ^2.0.4
         version: 2.0.2
@@ -75,9 +69,6 @@ importers:
       sanitize-html:
         specifier: ^2.16.0
         version: 2.17.0
-      std-env:
-        specifier: ^3.9.0
-        version: 3.10.0
       tailwind-merge:
         specifier: ^3.0.2
         version: 3.3.1
@@ -97,9 +88,6 @@ importers:
         specifier: ^4.6.4
         version: 4.6.5(vue@3.5.47(typescript@5.9.3))
     devDependencies:
-      '@types/lodash':
-        specifier: ^4.17.16
-        version: 4.17.20
       '@types/sanitize-html':
         specifier: ^2.15.0
         version: 2.16.0
@@ -110,8 +98,8 @@ importers:
         specifier: ^4.0.3
         version: 4.0.3
       playwright-core:
-        specifier: ^1.66.0
-        version: 1.66.1
+        specifier: 1.66.0
+        version: 1.66.0
       shiki:
         specifier: ^3.2.1
         version: 3.13.0
@@ -2289,9 +2277,6 @@ packages:
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
-  '@types/lodash@4.17.20':
-    resolution: {integrity: sha512-H3MHACvFUEiujabxhaI/ImO6gUrd8oOurg7LQtS7mbwIXA/cUqWrvBsaeJ23aZEPk1TAYkurjfMbSELfoCXlGA==}
-
   '@types/mdast@4.0.4':
     resolution: {integrity: sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==}
 
@@ -3838,9 +3823,6 @@ packages:
   lodash.uniq@4.5.0:
     resolution: {integrity: sha512-xfBaXQd9ryd9dlSDvnvI0lvxfLJlYAZzXomUYzLKtUeOQvOP5piqAWuGtrhWeqaXK9hhoM/iyJc5AV+XfsX3HQ==}
 
-  lodash@4.18.1:
-    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
-
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
 
@@ -4279,9 +4261,6 @@ packages:
       rolldown:
         optional: true
 
-  p5i@0.6.0:
-    resolution: {integrity: sha512-Hw+J6Fq0ovVnC/h+6wInwZZyAu63eUzFW030+OksWs+MGftExxckKpKG8BRMQakj27oLpVwZEt63jNO17fYwcw==}
-
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
 
@@ -4369,8 +4348,8 @@ packages:
   pkg-types@2.4.0:
     resolution: {integrity: sha512-07Fys7iVx0X6TcviMOgogM1Lk33ZyqOezMnU79S+kffWqwolG/5W9V8EgQSeYCIfFTYVgssRbnH630Oa2+soBA==}
 
-  playwright-core@1.66.1:
-    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -4940,9 +4919,6 @@ packages:
   statuses@2.0.2:
     resolution: {integrity: sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==}
     engines: {node: '>= 0.8'}
-
-  std-env@3.10.0:
-    resolution: {integrity: sha512-5GS12FdOZNliM5mAOxFRg7Ir0pWz8MdpYm6AY6VPkGpbA7ZzmbzNcBJQ0GPvvyWgcY7QAhCgf9Uy89I03faLkg==}
 
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
@@ -7833,8 +7809,6 @@ snapshots:
 
   '@types/json-schema@7.0.15': {}
 
-  '@types/lodash@4.17.20': {}
-
   '@types/mdast@4.0.4':
     dependencies:
       '@types/unist': 3.0.3
@@ -9444,8 +9418,6 @@ snapshots:
 
   lodash.uniq@4.5.0: {}
 
-  lodash@4.18.1: {}
-
   longest-streak@3.1.0: {}
 
   lru-cache@11.6.1: {}
@@ -10442,8 +10414,6 @@ snapshots:
       '@oxc-project/types': 0.159.0
       oxc-parser: 0.159.0
 
-  p5i@0.6.0: {}
-
   package-manager-detector@1.10.0: {}
 
   pako@1.0.11: {}
@@ -10528,7 +10498,7 @@ snapshots:
       exsolve: 1.3.1
       pathe: 2.0.3
 
-  playwright-core@1.66.1: {}
+  playwright-core@1.66.0: {}
 
   postcss-calc@10.1.1(postcss@8.5.35):
     dependencies:
@@ -11258,8 +11228,6 @@ snapshots:
   statuses@2.0.1: {}
 
   statuses@2.0.2: {}
-
-  std-env@3.10.0: {}
 
   std-env@4.3.0: {}
 

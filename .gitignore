@@ -6,6 +6,7 @@ lib/pnpm-lock.yaml
 # treat the repo as a pnpm workspace and skip docs/-local deps.
 pnpm-workspace.yaml
 # Vite
+.pnpm-store/
 node_modules
 .DS_Store
 .vercel
@@ -103,3 +104,4 @@ docs/.vitepress/cache
 !/sandbox-nuxt/pnpm-workspace.yaml
 /playwright-report/
 /test-results/
+/tmp/

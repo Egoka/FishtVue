@@ -2,71 +2,45 @@
   import { useRoute } from "vue-router"
   import { useAsyncData } from "#app"
   import { useI18n } from "vue-i18n"
-  import { computed, onMounted, ref } from "vue"
-  import type { PageCollectionItemBase } from "@nuxt/content"
+  import { computed, onMounted, onScopeDispose, ref } from "vue"
+  import type { Collections } from "@nuxt/content"
   import { useSeoMetaFromDoc } from "~/composables/seo"
 
   definePageMeta({ layout: "docs" })
   const { locale, t } = useI18n()
   const route = useRoute()
   const nuxtApp = useNuxtApp()
-  const isNavigating = ref(false)
   const showLoading = ref(false)
-  let loadingTimeout: NodeJS.Timeout | null = null
 
-  // Отслеживаем состояния навигации с задержкой
   onMounted(() => {
-    nuxtApp.hook("page:start", () => {
-      isNavigating.value = true
-
-      // Устанавливаем таймер для показа загрузки
-      loadingTimeout = setTimeout(() => {
-        if (isNavigating.value) {
-          showLoading.value = true
-        }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const finish = () => {
+      clearTimeout(timer)
+      showLoading.value = false
+    }
+    const offStart = nuxtApp.hook("page:start", () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        showLoading.value = true
       }, 300)
     })
-
-    nuxtApp.hook("page:finish", () => {
-      isNavigating.value = false
-      showLoading.value = false
-      if (loadingTimeout) {
-        clearTimeout(loadingTimeout)
-      }
-    })
-
-    nuxtApp.hook("app:error", () => {
-      isNavigating.value = false
-      showLoading.value = false
-      if (loadingTimeout) {
-        clearTimeout(loadingTimeout)
-      }
+    const offFinish = nuxtApp.hook("page:finish", finish)
+    const offError = nuxtApp.hook("app:error", finish)
+    onScopeDispose(() => {
+      offStart()
+      offFinish()
+      offError()
+      clearTimeout(timer)
     })
   })
 
   const path = computed(() => route.path.replace(`/${locale.value}`, "") ?? "/")
 
-  const { data: page } = await useAsyncData(`path-${path.value}`, () =>
+  const { data: page } = await useAsyncData(`path-${locale.value}-${path.value}`, () =>
     queryCollection(locale.value).path(path.value).first()
   )
-  // const { data: page } = await useAsyncData(`path-${path.value}`, async () => {
-  //   const pageData = await queryCollection(locale.value).path(path.value).first()
-  //   console.log("pageData", pageData, locale.value, path.value)
-  //   // Устанавливаем SEO-метаданные внутри useAsyncData
-  //   if (!pageData) {
-  //     useSeoMetaFromDoc({
-  //       title: t("404.title"),
-  //       description: t("404.description"),
-  //       robots: "noindex, nofollow"
-  //     } as any)
-  //   } else {
-  //     useSeoMetaFromDoc(pageData)
-  //   }
-  //
-  //   return pageData
-  // })
   if (page.value?.id) provide("pageId", page.value.id)
-  let tabMenu = ref<PageCollectionItemBase[]>()
+  let tabMenu = ref<Array<Collections["ru"] | Collections["en"]>>()
   let surround = ref()
 
   if (page.value?.id) {
@@ -76,7 +50,7 @@
     const path = route.path.replace(`/${locale.value}`, "").replace(category, "") ?? "/"
 
     const result = await useAsyncData(
-      `path-addition-${path}`,
+      `path-addition-${locale.value}-${path}`,
       () =>
         Promise.all([
           queryCollection(locale.value).where("path", "LIKE", `${path}%`).all(),
@@ -84,11 +58,11 @@
         ]),
       { transform: ([tabMenu, surround]) => ({ tabMenu, surround }) }
     )
-    tabMenu.value = result.data.value?.tabMenu
+    tabMenu.value = result.data.value?.tabMenu ?? []
     surround.value = result.data.value?.surround
   }
 
-  useSeoMetaFromDoc(page.value)
+  useSeoMetaFromDoc(page.value ?? null)
 
   const tabMenuItems = computed(() =>
     tabMenu.value?.map((item) => {
@@ -105,10 +79,10 @@
 <template>
   <div class="px-6 md:px-8 lg:pl-4 lg:pr-4 pt-6 md:pt-12 overflow-x-hidden flex-1 min-h-[85vh]">
     <DocTabMenu v-if="page" :tab-menu-items="tabMenuItems" />
-    <Button v-if="page && page?.body.toc?.links?.length" mode="outline" class="w-max relative lg:hidden">
+    <Button v-if="page && page?.body.toc?.links?.length" variant="outline" class="w-max relative lg:hidden">
       {{ t("onPage") }}
       <FixWindow
-        typePosition="absolute"
+        strategy="absolute"
         position="bottom-left"
         eventOpen="click"
         eventClose="hover"
@@ -116,7 +90,9 @@
         <DocOutline v-if="page?.body.toc?.links?.length" :headers="page?.body.toc?.links" />
       </FixWindow>
     </Button>
-    <article class="w-full prose prose-stone dark:prose-invert max-w-none min-h-[calc(100vh-30rem)]">
+    <article
+      :aria-busy="showLoading"
+      class="w-full prose prose-stone dark:prose-invert max-w-none min-h-[calc(100vh-30rem)]">
       <template v-if="showLoading">
         <div class="animate-pulse mt-8">
           <div class="h-8 bg-neutral-200 dark:bg-neutral-800 rounded-lg w-1/3 mb-4"></div>
@@ -128,7 +104,8 @@
           </div>
         </div>
       </template>
-      <template v-else>
+      <!-- Сохраняем контейнер асинхронных примеров до завершения перехода Nuxt. -->
+      <div v-show="!showLoading">
         <DocHeader v-if="page" :title="page?.title" :description="page?.description" :links="page?.links" />
         <div v-if="page" class="mt-8 space-y-12">
           <ContentRenderer :value="page" />
@@ -136,7 +113,7 @@
         <template v-else>
           <Doc404 />
         </template>
-      </template>
+      </div>
     </article>
     <DocFooter v-if="page" :control="surround" :lastUpdated="page.meta?.date as any" />
     <AppFooter class="w-[93vw] md:w-full md:px-8" />

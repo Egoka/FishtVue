@@ -36,7 +36,7 @@
     const day = parseInt(parts[0], 10)
     const month = parseInt(parts[1], 10) - 1 // Месяцы в JavaScript начинаются с 0
     const year = parseInt(parts[2], 10)
-    return new Date(year, month, day)
+    return new Date(Date.UTC(year, month, day))
   }
 </script>
 
@@ -55,7 +55,9 @@
       <div v-if="date" class="text-sm text-neutral-700 dark:text-neutral-400">
         <p>
           {{ t("lastUpdated") }}
-          <time :datetime="date?.toISOString()">{{ date.toLocaleDateString(localeProperties?.iso as string) }}</time>
+          <time :datetime="date.toISOString().slice(0, 10)">{{
+            date.toLocaleDateString(localeProperties.language ?? localeProperties.code, { timeZone: "UTC" })
+          }}</time>
         </p>
       </div>
     </div>
