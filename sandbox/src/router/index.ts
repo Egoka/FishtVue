@@ -6,6 +6,7 @@ const pages = new Map<string, () => Promise<{ default: import("vue").Component }
   ["calendar", () => import("../views/CalendarView.vue")],
   ["select", () => import("../views/SelectView.vue")]
   ["switch", () => import("../views/SwitchView.vue")],
+  ["textarea", () => import("../views/TextareaView.vue")],
 ])
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
