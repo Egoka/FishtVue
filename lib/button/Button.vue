@@ -286,8 +286,8 @@
     xs: ["text-sm", "py-1", "px-3"],
     sm: ["text-sm", "py-1.5", "px-4"],
     md: ["text-sm", "py-2", "px-4"],
-    lg: ["text-md", "py-2.5", "px-5"],
-    xl: ["text-md", "py-3", "px-6"]
+    lg: ["text-base", "py-2.5", "px-5"],
+    xl: ["text-base", "py-3", "px-6"]
   })
   const sizeClasses = ref({
     button: sizesClasses.value,

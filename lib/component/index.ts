@@ -161,6 +161,7 @@ export default class Component<T extends keyof ComponentsOptions> {
       newClasses.forEach((item) => {
         listOfStyledComponents.add(this.name, [` ${item}`])
         const css = tailwind(item, {
+          allowExternalClasses: true,
           selector: options?.selector ? `${options.selector} ` : `.${specialClass}`,
           darkSelector: this.__globalOptionsTheme?.darkModeSelector ?? ""
         })

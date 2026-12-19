@@ -10,6 +10,8 @@ since: 0.2.11
 
 ## 1. Overview
 
+При компиляции классов компонента [allowExternalClasses](../../lib/theme/unoStyle/tailwind.ts#L422) разрешает простые имена сторонних CSS-классов без правила Uno. Для неизвестных модифицированных классов и ошибочных значений утилит диагностика сохраняется. При прямом вызове `tailwind()` режим по умолчанию остаётся строгим.
+
 `fishtvue/theme` — пакет токенов и хелперов для генерации CSS. Включает `Theme = { primitive, semantic }`, три встроенные темы (Aurora, Harmony, Sapphire), helpers (`linksTheme`, `useStyle`, `tailwind`, `palette`, `toVarsCss`), и uno-engine — модуль преобразования Tailwind-подобных классов в CSS, который вызывается изнутри `Component.setStyle()`.
 
 Stability: `stable`. Описание соответствует версии 0.2.11.
@@ -66,8 +68,8 @@ Bundle: компилируется как часть `dist/theme/...`. Helpers �
 
 **Объект `Theme` = `DeepPartial<{ primitive, semantic }>`**:
 
-- `ThemePrimitive` ([Theme.d.ts:74](../../lib/theme/Theme.d.ts#L74)) = `Margin & Padding & Colors & ColorsConst & Border & Rounded & Shadow & Opacity & Duration` — фундаментальные токены: цветовая palette на 22 имени (theme, emerald, green, lime, red, orange, …), числовые шкалы для margin/padding (0–40), keysOpacity (0–100), duration (0/75/100/.../1000), border (1/2/4/6/8), rounded (Size + none/full).
-- `ThemeSemantic` ([Theme.d.ts:75](../../lib/theme/Theme.d.ts#L75)) = `{ primary?: Partial<ThemeColor>, surface?: …, customThemeColor: number | string, customThemeColorContrast: number | string }` — параметры брендового слота (`--theme`, `--theme-contrast` CSS-переменные) + опциональные user-слоты Wave 3.3: `primary` (override брендовой палитры, пишется `updatePrimaryPalette`) и `surface` (пишется `updateSurfacePalette`). Дефолтов у `primary`/`surface` нет.
+- `ThemePrimitive` ([Theme.d.ts:86](../../lib/theme/Theme.d.ts#L86)) = `Margin & Padding & Colors & ColorsConst & Border & Rounded & Shadow & Opacity & Duration` — фундаментальные токены: цветовая palette на 22 имени (theme, emerald, green, lime, red, orange, …), числовые шкалы для margin/padding (0–40), keysOpacity (0–100), duration (0/75/100/.../1000), border (1/2/4/6/8), rounded (Size + none/full).
+- `ThemeSemantic` ([Theme.d.ts:87](../../lib/theme/Theme.d.ts#L87)) = `{ primary?: Partial<ThemeColor>, surface?: …, customThemeColor: number | string, customThemeColorContrast: number | string }` — параметры брендового слота (`--theme`, `--theme-contrast` CSS-переменные) + опциональные user-слоты Wave 3.3: `primary` (override брендовой палитры, пишется `updatePrimaryPalette`) и `surface` (пишется `updateSurfacePalette`). Дефолтов у `primary`/`surface` нет.
 
 **Поток инициализации:**
 
@@ -91,7 +93,7 @@ Bundle: компилируется как часть `dist/theme/...`. Helpers �
 - `useStyle` ([helpers/useStyle.ts](../../lib/theme/helpers/useStyle.ts)) проверяет `isClient()` — на сервере не создаёт DOM-узел, но возвращает API-объект.
 - Компилированный CSS аккумулируется в `cssComponents: Map<NamesComponents, string>` ([component/index.ts:26](../../lib/component/index.ts#L26)) — доступен из SSR-handler'а для inline-вставки в head.
 
-**Animation / transitions:** `ThemeDuration` ([Theme.d.ts:129](../../lib/theme/Theme.d.ts#L129)) задаёт duration-токены `0/75/100/150/200/300/500/700/1000`, используемые компонентами через `transition-duration` Tailwind-классы.
+**Animation / transitions:** `ThemeDuration` ([Theme.d.ts:141](../../lib/theme/Theme.d.ts#L141)) задаёт duration-токены `0/75/100/150/200/300/500/700/1000`, используемые компонентами через `transition-duration` Tailwind-классы.
 
 ### 3.1 Диалект Tailwind (контракт покрытия)
 
@@ -197,7 +199,7 @@ Runtime theme API (Wave 3.3 — [usePreset.ts](../../lib/theme/usePreset.ts), [u
 | `updateSurfacePalette(input)` | `(input: Partial<ThemeColor> \| { light?, dark? }) => Theme \| undefined` | Пишет `semantic.surface` и `--fv-surface-{tone}`; dark-подмножество скоупится на `darkModeSelector`/`prefers-color-scheme`. Потребление компонентами — Wave 9.                       |
 | `$dt(path)`                   | `(path: string) => DesignToken \| undefined`                              | Метаданные токена по dot-path: `{ name?, variable?, value }`; `name`/`variable` — только у путей, представленных CSS-переменной.                                                     |
 
-`StyleOptions` ([Theme.d.ts:242–255](../../lib/theme/Theme.d.ts#L242-L255)): `document`, `immediate`, `manual`, `name`, `id`, `media`, `nonce`, `props`, `first`, `onMounted`, `onUpdated`, `onLoad`.
+`StyleOptions` ([Theme.d.ts:245–258](../../lib/theme/Theme.d.ts#L245-L258)): `document`, `immediate`, `manual`, `name`, `id`, `media`, `nonce`, `props`, `first`, `onMounted`, `onUpdated`, `onLoad`.
 
 ## 9. Examples
 
@@ -275,10 +277,10 @@ updatePrimaryPalette("#6366f1") // брендовая палитра из одн
 
 ### 10.3 Theming
 
-- **Имена цветов** ([Theme.d.ts:163–187](../../lib/theme/Theme.d.ts#L163-L187)): `theme | emerald | green | lime | red | orange | amber | yellow | teal | cyan | sky | blue | indigo | violet | purple | fuchsia | pink | rose | slate | gray | zinc | neutral | stone | surface`. Шкала каждого цвета — 11 ступеней (50…950). `surface` — структурный semantic-слот (Wave 9, [primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317)): дефолт — копия `gray`, переопределяется через `updateSurfacePalette()` без правки primitive.ts.
+- **Имена цветов** ([Theme.d.ts:181–211](../../lib/theme/Theme.d.ts#L181-L211)): `theme | emerald | green | lime | red | orange | amber | yellow | teal | cyan | sky | blue | indigo | violet | purple | fuchsia | pink | rose | slate | gray | zinc | neutral | stone | surface`. Шкала каждого цвета — 11 ступеней (50…950). `surface` — структурный semantic-слот (Wave 9, [primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317)): дефолт — копия `gray`, переопределяется через `updateSurfacePalette()` без правки primitive.ts.
 - **`theme` colorslot** — динамический, через CSS-переменные `--theme` (hue) и `--theme-contrast` (saturation). Переопределяется через `semantic.customThemeColor` и `semantic.customThemeColorContrast`.
 - **Размеры** (`ThemeRounded`, `ThemeShadow`): `Size` (xs/sm/md/lg/xl) + `none/full` или `inner/none`.
-- **Dark mode** — через `optionsTheme.darkModeSelector` (например, `".dark"`, `"html.dark"` или `"[data-theme='dark']"`). Все uno-классы с `dark:` префиксом генерируются на этот селектор: `Component.setStyle` прокидывает его как `darkSelector` ([component/index.ts:150](../../lib/component/index.ts#L150)) → `tailwind()` подставляет вместо дефолтного `@media (prefers-color-scheme: dark)` ([unoStyle/tailwind.ts:187](../../lib/theme/unoStyle/tailwind.ts#L187)). Без config (`darkModeSelector` не задан) `dark:*` остаётся OS-pref media-query. Контракт зафиксирован тестами: [lib/theme/darkModeSelector.test.ts](../../lib/theme/darkModeSelector.test.ts) + [Uno.test.ts](../../lib/theme/unoStyle/Uno.test.ts). **`lightModeSelector`** пока НЕ транслируется (light — дефолт, dark — override).
+- **Dark mode** — через `optionsTheme.darkModeSelector` (например, `".dark"`, `"html.dark"` или `"[data-theme='dark']"`). Все uno-классы с `dark:` префиксом генерируются на этот селектор: `Component.setStyle` прокидывает его как `darkSelector` ([component/index.ts:150](../../lib/component/index.ts#L150)) → `tailwind()` подставляет вместо дефолтного `@media (prefers-color-scheme: dark)` ([unoStyle/tailwind.ts:329](../../lib/theme/unoStyle/tailwind.ts#L329)). Без config (`darkModeSelector` не задан) `dark:*` остаётся OS-pref media-query. Контракт зафиксирован тестами: [lib/theme/darkModeSelector.test.ts](../../lib/theme/darkModeSelector.test.ts) + [Uno.test.ts](../../lib/theme/unoStyle/Uno.test.ts). **`lightModeSelector`** пока НЕ транслируется (light — дефолт, dark — override).
 
 ### 10.4 CSS layer override
 
@@ -305,7 +307,7 @@ updatePrimaryPalette("#6366f1") // брендовая палитра из одн
 
 ### Security
 
-- `useStyle` создаёт inline `<style>` — требует CSP `style-src 'unsafe-inline'` или nonce. `StyleOptions.nonce` ([Theme.d.ts:249](../../lib/theme/Theme.d.ts#L249)) поддерживается, но `Component.__setStyle()` его не пробрасывает — см. [Component class §18](./component-class.md#18-known-issues--limitations).
+- `useStyle` создаёт inline `<style>` — требует CSP `style-src 'unsafe-inline'` или nonce. `StyleOptions.nonce` ([Theme.d.ts:252](../../lib/theme/Theme.d.ts#L252)) поддерживается, но `Component.__setStyle()` его не пробрасывает — см. [Component class §18](./component-class.md#18-known-issues--limitations).
 - `palette()` — чисто вычислительная функция, без внешних обращений.
 - Uno-engine генерирует CSS из строк — не использует `eval`. Безопасен.
 
