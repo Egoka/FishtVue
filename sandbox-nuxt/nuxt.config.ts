@@ -17,6 +17,9 @@ function localModule() {
   return jiti(join(lib, "module/runtime.ts")).createFishtVueModule(sourceEntry)
 }
 export default defineNuxtConfig({
+  // Серверы local и npm генерируют разные buildDir. Файлы соседней сборки
+  // не должны вызывать повторную генерацию middleware и перезагрузку страницы.
+  ignore: [".nuxt/**", ".output/**"],
   buildDir: ".nuxt/" + env.cacheKey,
   runtimeConfig: { public: { playground: env.info } },
   devServer: { port: Number(process.env.PORT) || env.port },
@@ -64,7 +67,7 @@ export default defineNuxtConfig({
     // Nuxt загружает страницы лениво. Оптимизируем config и компоненты одним проходом,
     // чтобы Vite не менял URL уже запрошенных модулей при открытии первой страницы.
     optimizeDeps: env.local
-      ? { entries: [join(lib, "index.ts")], include: demoDependencies }
+      ? { entries: [join(lib, "index.ts")], include: [...demoDependencies, "tailwind-merge"] }
       : {
           include: [
             ...Array.from(names.keys())
@@ -84,11 +87,13 @@ export default defineNuxtConfig({
           ]
         },
     cacheDir: "node_modules/.vite-" + env.cacheKey,
-    server: { fs: { allow: [repo] } },
+    server: { fs: { allow: [repo] }, watch: { ignored: ["**/.nuxt/**", "**/.output/**"] } },
+    // В local клиент и SSR должны использовать одну версию обработчика классов.
     resolve: {
-      dedupe: ["vue", "nuxt", "fishtvue"],
+      dedupe: ["vue", "nuxt", "fishtvue", "tailwind-merge"],
       alias: [...env.alias, { find: /^@playground(?:\/|$)/, replacement: join(repo, "playground/shared") + "/" }]
     },
+    ssr: { noExternal: ["tailwind-merge"] },
     plugins: [
       tailwindcss(),
       env.guard,

@@ -11,7 +11,7 @@
     color: string
     rtl: boolean
     picker: Component<"DatePicker">
-    cls: ClassesResolver<DatePickerClassKey>["cls"]
+    cls: (...args: Parameters<ClassesResolver<DatePickerClassKey>["cls"]>) => string
   }>()
   const emit = defineEmits<{
     click: [event: MouseEvent]

@@ -1,8 +1,6 @@
 import { test, expect } from "@playwright/test"
 import { names } from "../scripts/playgrounds.mjs"
 
-// Только ещё не опубликованные компоненты. После первого релиза удалить запись.
-const unpublished = new Set([])
 const scenarios = {
   Button: async (page, result) => {
     const button = page.getByRole("button", { name: "Increment" })
@@ -172,10 +170,7 @@ for (const [name, check] of Object.entries(scenarios))
     const { source, version, entries, app } = testInfo.project.metadata
     const key = [...names].find(([, component]) => component === name)?.[0]
     expect(key).toBeTruthy()
-    if (source === "npm" && !entries.includes("./" + key)) {
-      test.skip(unpublished.has(name), "Ещё нет в npm " + version)
-      throw new Error("Пропал публичный компонент " + name)
-    }
+    if (source === "npm") expect(entries, "Экспорт " + name).toContain("./" + key)
     const { errors, documents } = watchPageLoad(page)
     const hydration = []
     const configRequests = []
@@ -222,6 +217,11 @@ for (const [name, check] of Object.entries(scenarios))
   })
 test("Демонстрационная страница", async ({ page }) => {
   const { errors, documents } = watchPageLoad(page)
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (/hydration.*mismatch|invalid prop: type check failed|failed to resolve component/i.test(message.text()))
+      errors.push(message.text())
+  })
   await page.goto("/")
   // SourceLink заполняет href только после mount. Одного заголовка из SSR недостаточно.
   await expect(page.locator("#playground-source")).toHaveAttribute("href", /^http/, { timeout: 20000 })

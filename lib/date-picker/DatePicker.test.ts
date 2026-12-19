@@ -6,6 +6,17 @@ afterEach(() => {
 })
 const date = (day: number) => new Date(2024, 1, day)
 const day = (n: number) => '[data-date="2024-02-' + n + '"]'
+it("передаёт резолвер классов дня как функцию без предупреждений Vue", () => {
+  const warnings: string[] = []
+  const wrapper = mount(DatePicker, {
+    props: { page: date(1), classes: { day: "custom-day" } },
+    global: { config: { warnHandler: (message) => warnings.push(message) } }
+  })
+  onTestFinished(() => wrapper.unmount())
+  expect(wrapper.get(day(15)).classes()).toContain("custom-day")
+  expect(warnings).toEqual([])
+})
+
 it("показывает високосный февраль, preview и обратный диапазон", async () => {
   const w = mount(DatePicker, { props: { page: date(1), selection: "range" } })
   onTestFinished(() => w.unmount())

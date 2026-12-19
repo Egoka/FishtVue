@@ -7,7 +7,7 @@ import FishtVue from "fishtvue/config"
 import router from "./router"
 import SourceLink from "../../e2e/SourceLink.vue"
 declare const __FISHTVUE__: { source: string; version: string; otherPort: number }
-const scenario = location.pathname.match(/^\/e2e\/(\w+)$/)?.[1]
+const scenario = location.pathname.match(/^\/e2e\/([\w-]+)$/)?.[1]
 const App = scenario
   ? defineAsyncComponent(() => import("../../e2e/ComponentCase.vue"))
   : defineAsyncComponent(() => import("./App.vue"))

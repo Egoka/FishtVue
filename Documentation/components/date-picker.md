@@ -103,7 +103,7 @@ const days = ref<CalendarValue>([])
 
 ## 15. Testing recipes
 
-`pnpm test -- lib/date-picker/DatePicker.test.ts` проверяет високосные годы, ISO-недели, клавиатуру, свайп, запреты, slots и диапазоны.
+`pnpm test -- lib/date-picker/DatePicker.test.ts` проверяет передачу функции `cls` без предупреждений Vue, високосные годы, ISO-недели, клавиатуру, свайп, запреты, slots и диапазоны.
 
 ## 16. Troubleshooting / FAQ
 
