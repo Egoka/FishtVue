@@ -6,6 +6,49 @@ import { computed, createApp, defineComponent, getCurrentInstance, reactive } fr
 import type { FishtVueConfiguration } from "fishtvue/config"
 import FishtVue from "fishtvue/config"
 
+vi.mock("vue", async () => {
+  const actualVue = await vi.importActual<typeof import("vue")>("vue")
+
+  return {
+    ...actualVue,
+    onBeforeMount: vi.fn(() => "onBeforeMount"),
+    onMounted: vi.fn(() => "onMounted"),
+    onBeforeUpdate: vi.fn(() => "onBeforeUpdate"),
+    onUpdated: vi.fn(() => "onUpdated"),
+    onBeforeUnmount: vi.fn(() => "onBeforeUnmount"),
+    onUnmounted: vi.fn(() => "onUnmounted"),
+    onServerPrefetch: vi.fn(() => "onServerPrefetch"),
+    getCurrentInstance: vi.fn(() => ({
+      type: {
+        __name: "FixWindow",
+        __hmrId: "01e97188",
+        __file: "/FishtVue/lib/fixwindow/FixWindow.vue"
+      },
+      appContext: {
+        config: {
+          globalProperties: {
+            $fishtVue: {
+              config: {
+                optionsTheme: {
+                  nameTheme: "Harmony",
+                  prefix: "test-prefix"
+                },
+                componentsOptions: {
+                  FixWindow: { closeButton: true }
+                }
+              },
+              getOptions: vi.fn(() => ({ closeButton: true }))
+            }
+          }
+        }
+      },
+      props: {
+        someProps: "returns something"
+      }
+    }))
+  }
+})
+
 describe("Testing class Component", () => {
   let component: Component<"FixWindow">
   const expectText = "Start use FishtVue"
@@ -22,49 +65,6 @@ describe("Testing class Component", () => {
     }
   }
   beforeEach(() => {
-    vi.mock("vue", async () => {
-      // Import the actual module to retain other exports
-      const actualVue = await vi.importActual<typeof import("vue")>("vue")
-
-      return {
-        ...actualVue, // Spread the actual exports
-        onBeforeMount: vi.fn(() => "onBeforeMount"),
-        onMounted: vi.fn(() => "onMounted"),
-        onBeforeUpdate: vi.fn(() => "onBeforeUpdate"),
-        onUpdated: vi.fn(() => "onUpdated"),
-        onBeforeUnmount: vi.fn(() => "onBeforeUnmount"),
-        onUnmounted: vi.fn(() => "onUnmounted"),
-        onServerPrefetch: vi.fn(() => "onServerPrefetch"),
-        getCurrentInstance: vi.fn(() => ({
-          type: {
-            __name: "FixWindow",
-            __hmrId: "01e97188",
-            __file: "/FishtVue/lib/fixwindow/FixWindow.vue"
-          },
-          appContext: {
-            config: {
-              globalProperties: {
-                $fishtVue: {
-                  config: {
-                    optionsTheme: {
-                      nameTheme: "Harmony",
-                      prefix: "test-prefix"
-                    },
-                    componentsOptions: {
-                      FixWindow: { closeButton: true }
-                    }
-                  },
-                  getOptions: vi.fn(() => ({ closeButton: true }))
-                }
-              }
-            }
-          },
-          props: {
-            someProps: "returns something"
-          }
-        }))
-      }
-    })
     const app: App = createApp(App)
     app.use<FishtVueConfiguration>(FishtVue, options)
     const wrapper = mount(App, {
