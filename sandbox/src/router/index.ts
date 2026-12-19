@@ -17,6 +17,7 @@ const pages = new Map<string, () => Promise<{ default: import("vue").Component }
   ["separator", () => import("../views/SeparatorView.vue")],
   ["dialog", () => import("../views/DialogView.vue")],
   ["fix-window", () => import("../views/FixWindowView.vue")],
+  ["menu", () => import("../views/MenuView.vue")],
 ])
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
