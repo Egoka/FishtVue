@@ -16,6 +16,7 @@ function localModule() {
   return jiti(join(lib, "module/runtime.ts")).createFishtVueModule(sourceEntry)
 }
 export default defineNuxtConfig({
+  alias: { "@playground": join(repo, "playground/shared") },
   buildDir: ".nuxt/" + env.cacheKey,
   runtimeConfig: { public: { playground: env.info } },
   devServer: { port: Number(process.env.PORT) || env.port },

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+@source "../../../playground/shared";
 
 @custom-variant dark (&:where(.dark, .dark *));
 @theme {
