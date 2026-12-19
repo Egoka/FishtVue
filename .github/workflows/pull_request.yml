@@ -62,8 +62,10 @@ jobs:
       - name: Build library
         run: pnpm lib:build
       - name: Knip (docs)
+        # У docs свой lockfile и pnpm 10. Корневой workspace CI иначе переключает установку на pnpm 11.
         run: |
-          (cd docs && npx --yes pnpm@10.32.1 install --frozen-lockfile)
+          (cd docs && npx --yes pnpm@10.32.1 install --ignore-workspace --frozen-lockfile)
+          test -s docs/.nuxt/tsconfig.json
           pnpm knip:docs --treat-config-hints-as-errors
       - name: Test library
         run: pnpm test
