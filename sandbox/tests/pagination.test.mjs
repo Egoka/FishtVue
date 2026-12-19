@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chapters, groups, parseSelectProps } from "../src/testing/pagination.ts"
+import { chapters, groups, parseSelectProps } from "../../playground/shared/testing/pagination.ts"
 
 const cases = chapters.flatMap((chapter) => chapter.items)
 const keys = Object.values(groups).flat()

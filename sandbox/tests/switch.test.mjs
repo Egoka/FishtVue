@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chapters, groups, parseSwitchClasses } from "../src/testing/switch.ts"
+import { chapters, groups, parseSwitchClasses } from "../../playground/shared/testing/switch.ts"
 
 const cases = chapters.flatMap((chapter) => chapter.items)
 const keys = Object.values(groups).flat()

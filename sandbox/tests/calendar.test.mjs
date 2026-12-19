@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chapters, groups, formatDateModel, parseCalendarModel, parseDisabledDates } from "../src/testing/calendar.ts"
-import { matches } from "../src/testing/scenarios.ts"
+import { chapters, groups, formatDateModel, parseCalendarModel, parseDisabledDates } from "../../playground/shared/testing/calendar.ts"
+import { matches } from "../../playground/shared/testing/scenarios.ts"
 
 test("Все props Calendar имеют отдельную секцию и доступны в свободной проверке", () => {
   const cases = chapters.flatMap((chapter) => chapter.items)

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chapters, groups, parseFormStructure } from "../src/testing/form.ts"
+import { chapters, groups, parseFormStructure } from "../../playground/shared/testing/form.ts"
 
 const cases = chapters.flatMap((chapter) => chapter.items)
 const keys = Object.values(groups).flat()

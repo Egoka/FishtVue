@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chapters, groups, makeItems, parseClasses, parseItems } from "../src/testing/accordion.ts"
+import { chapters, groups, makeItems, parseClasses, parseItems } from "../../playground/shared/testing/accordion.ts"
 
 const cases = chapters.flatMap((chapter) => chapter.items)
 const keys = Object.values(groups).flat()

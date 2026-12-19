@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chapters, groups, heroIcons, iconifyExamples, parseClasses, parseStyle } from "../src/testing/icons.ts"
+import { chapters, groups, heroIcons, iconifyExamples, parseClasses, parseStyle } from "../../playground/shared/testing/icons.ts"
 
 const cases = chapters.flatMap((chapter) => chapter.items)
 const keys = Object.values(groups).flat()

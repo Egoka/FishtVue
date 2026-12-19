@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chapters, groups, makeItems, parseClasses } from "../src/testing/virtualscroller.ts"
+import { chapters, groups, makeItems, parseClasses } from "../../playground/shared/testing/virtualscroller.ts"
 
 const cases = chapters.flatMap((chapter) => chapter.items)
 const keys = Object.values(groups).flat()
