@@ -37,6 +37,22 @@ pnpm sandbox:compare
 
 На `/components/input`, `/components/select`, `/components/calendar`, `/components/switch`, `/components/textarea`, `/components/form`, `/components/button`, `/components/table`, `/components/pagination`, `/components/virtual-scroller`, `/components/accordion`, `/components/split`, `/components/separator`, `/components/dialog`, `/components/fix-window`, `/components/menu`, `/components/alert`, `/components/badge`, `/components/loading`, `/components/icons` и `/components/layout` сначала идут отдельные props, затем сочетания и свободная проверка. Поиск фильтрует оглавление по названиям и именам props. Ссылка вида `/components/input#cost` открывает нужный пример. Введённые данные в ссылку не попадают.
 
+### Проверка Dialog
+
+На `/components/dialog` откройте модалку кнопкой в сценарии и проверьте `update:modelValue`, Escape, закрытие по подложке, close button и scoped `closeDialog`. Для focus management откройте диалог повторно, проверьте `initialFocus`, циклический Tab/Shift+Tab и возврат фокуса к trigger. В группе Teleport сравните `body`, inline-render и выделенную DOM-цель. Именованный `background` slot позволяет заменить стандартное оформление подложки.
+
+### Проверка Menu
+
+На `/components/menu` проверьте каждый prop отдельно, затем сочетания для выбора, горизонтальной раскладки, only-icons и вложенного меню. JSON-редактор меняет группы, пункты, disabled-состояния, separator, fixWindowProps и классы. Переключатели включают scoped slots title, item, item-info и footer. Журнал показывает item-active, item-inactive и item-click.
+
+- Сфокусируйте меню клавишей Tab. Используйте стрелки, Home и End для перемещения, Enter/Space для активации и Escape для закрытия подменю. Typeahead выбирает пункт по первой букве.
+- В сценарии `#nested` откройте «Проекты» наведением или клавиатурой, перейдите к «Атласу» и проверьте недоступный пункт «Орбита». В `#icon-menu` подменю открывается кликом.
+- В `#selection` включён prop selected. Проверяйте подсветку, значение выбранного пункта и item-click. Пустая группа скрывает корневой компонент.
+
+### Проверка FixWindow
+
+На `/components/fix-window` проверьте каждый prop отдельно, затем сочетания для hover-tooltip, контекстного меню у курсора, позиционирования у края, focus trap и прокручиваемой области. Выберите target и положение, наблюдайте flip/shift, CSS-координаты и ARIA-атрибуты. Журнал показывает `update:modelValue`, `open` и `close`. Default slot содержит фокусируемое поле и кнопки. Сравните inline и Teleport, вызовите `open()`, `close()`, `updatePosition()` и `focusFirst()`.
+
 - Сравни значение и тип родительского `v-model` с текстом поля. Кнопки под примером задают значение со стороны родителя.
 - Зелёная точка отмечает изменённую настройку. Крестик убирает prop. Для `classes` и `phoneFormats` можно подставить пример JSON. При ошибке остаётся последнее корректное значение.
 - «Пересоздать» повторяет mount с текущими props. Так можно проверить `autoFocus` и повторное применение маски. «Сбросить» возвращает настройки одной секции к начальным, «Сбросить всё» сбрасывает всю страницу.
@@ -59,6 +75,19 @@ pnpm sandbox:compare
 - В `#booking` проверьте диапазон и несколько месяцев. В `#appointment` сравните отображаемое время с моделью при разных часовых поясах.
 - В `#footer` проверьте выбор с подтверждением. В `#custom` можно совместить настройки поля, поддерживаемые редактором параметры picker и позиционирование окна.
 
+### Проверка Split
+
+Размеры панелей можно менять перетаскиванием разделителя или с клавиатуры. События resize и текущие размеры отображаются рядом с демо. У компонента нет `v-model`.
+
+- В `#bounded-sidebar` и `#keyboard` проверьте `minSize`/`maxSize`, стрелки, Shift + стрелка, Home и End. Следите за `aria-valuenow`, `aria-valuemin`, `aria-valuemax` и `aria-controls`.
+- В `#vertical-pixels` переключайте ориентацию и единицы. В `#hidden-panel` и `#disabled-panel` меняйте поля панелей в JSON. Ошибка редактора оставляет последнюю корректную конфигурацию.
+- В `#persistence` поменяйте размер и перезагрузите страницу. Для удаления сохранённого значения используется отдельная кнопка. Не переиспользуйте имя этого сценария для собственных раскладок.
+- Слоты панелей показывают текущий размер и объект panel, включая пользовательское поле `label`. `#custom` позволяет менять все props и сочетать их.
+
+### Проверка Separator
+
+На `/components/separator` доступны сценарии каждого prop, сочетания и свободная проверка. Переключайте orientation, contentPosition, gradient и depth, меняйте подпись default slot и пробуйте RTL-контекст. В preview показываются exposed нормализованные значения, `role="separator"`, `aria-orientation` и число декоративных сегментов. Emits и v-model у компонента отсутствуют.
+
 ### Проверка Switch
 
 Страница `/components/switch` проверяет каждый prop отдельно, комбинации и прикладные сценарии. Переключайте `switchingType`, меняйте `modelValue`, сравнивайте события `change:modelValue`, настройте иконки и классы. Секция FormData показывает результат отправки нативной формы для обоих режимов.
@@ -67,13 +96,13 @@ pnpm sandbox:compare
 
 Страница `/components/textarea` показывает отдельные props, сочетания и свободную проверку. Меняйте текст, лимит длины и число строк, наблюдайте `update:modelValue`, `update:invalid`, `change:modelValue` и focus/blur. В секции слотов можно проверить slot-props `invalid` и `focused`, а кнопка after slot вызывает `clear()`.
 
-### Проверка Form
-
-Страница `/components/form` показывает отдельные Form props, сочетания и свободную схему. Меняйте секции и внешнюю модель в JSON, вводите значения в поля и наблюдайте `update:formFields`, список ошибок и payload события `submit`. Сравните `onSubmit`, `onChange` и `onInput`, проверьте обязательные поля и форму с Input, Textarea и Switch. Для безопасности браузерный submit перехватывается, при этом компонент проходит обычную валидацию и вызывает событие.
-
 ### Проверка Button
 
 Страница `/components/button` проверяет 13 props по отдельности и в сочетаниях. Переключайте variant, color, size и rounded, проверьте icon-only доступное имя, loading/disabled, slots и polymorphic `as`. Счётчик фиксирует click и native `MouseEvent`; тестовая форма показывает submit/reset. Кнопки `focus()` и `blur()` вызывают exposed методы компонента.
+
+### Проверка Form
+
+Страница `/components/form` показывает отдельные Form props, сочетания и свободную схему. Меняйте секции и внешнюю модель в JSON, вводите значения в поля и наблюдайте `update:formFields`, список ошибок и payload события `submit`. Сравните `onSubmit`, `onChange` и `onInput`, проверьте обязательные поля и форму с Input, Textarea и Switch. Для безопасности браузерный submit перехватывается, при этом компонент проходит обычную валидацию и вызывает событие.
 
 ### Проверка Table
 
@@ -90,40 +119,6 @@ pnpm sandbox:compare
 ### Проверка Accordion
 
 На `/components/accordion` проверьте каждый prop отдельно, затем поведение exclusive и multiple, состояния с заранее раскрытыми секциями и пустой набор. Переключите schema items и compound `AccordionItem`, настройте title/item-subtitle/template slots, посмотрите `toggle` payload и `aria-expanded`/region-связи. Кнопки вызывают exposed `toggle()` и `focus()`, клавиатурные стрелки и Home/End перемещают фокус между заголовками.
-
-### Проверка Split
-
-Размеры панелей можно менять перетаскиванием разделителя или с клавиатуры. События resize и текущие размеры отображаются рядом с демо. У компонента нет `v-model`.
-
-- В `#bounded-sidebar` и `#keyboard` проверьте `minSize`/`maxSize`, стрелки, Shift + стрелка, Home и End. Следите за `aria-valuenow`, `aria-valuemin`, `aria-valuemax` и `aria-controls`.
-- В `#vertical-pixels` переключайте ориентацию и единицы. В `#hidden-panel` и `#disabled-panel` меняйте поля панелей в JSON. Ошибка редактора оставляет последнюю корректную конфигурацию.
-- В `#persistence` поменяйте размер и перезагрузите страницу. Для удаления сохранённого значения используется отдельная кнопка. Не переиспользуйте имя этого сценария для собственных раскладок.
-- Слоты панелей показывают текущий размер и объект panel, включая пользовательское поле `label`. `#custom` позволяет менять все props и сочетать их.
-
-### Проверка Separator
-
-На `/components/separator` доступны сценарии каждого prop, сочетания и свободная проверка. Переключайте orientation, contentPosition, gradient и depth, меняйте подпись default slot и пробуйте RTL-контекст. В preview показываются exposed нормализованные значения, `role="separator"`, `aria-orientation` и число декоративных сегментов. Emits и v-model у компонента отсутствуют.
-
-### Проверка Dialog
-
-На `/components/dialog` откройте модалку кнопкой в сценарии и проверьте `update:modelValue`, Escape, закрытие по подложке, close button и scoped `closeDialog`. Для focus management откройте диалог повторно, проверьте `initialFocus`, циклический Tab/Shift+Tab и возврат фокуса к trigger. В группе Teleport сравните `body`, inline-render и выделенную DOM-цель. Именованный `background` slot позволяет заменить стандартное оформление подложки.
-
-### Проверка FixWindow
-
-На `/components/fix-window` проверьте каждый prop отдельно, затем сочетания для hover-tooltip, контекстного меню у курсора, позиционирования у края, focus trap и прокручиваемой области. Выберите target и положение, наблюдайте flip/shift, CSS-координаты и ARIA-атрибуты. Журнал показывает `update:modelValue`, `open` и `close`. Default slot содержит фокусируемое поле и кнопки. Сравните inline и Teleport, вызовите `open()`, `close()`, `updatePosition()` и `focusFirst()`.
-
-- Сравни значение и тип родительского `v-model` с текстом поля. Кнопки под примером задают значение со стороны родителя.
-- Зелёная точка отмечает изменённую настройку. Крестик убирает prop. Для `classes` и `phoneFormats` можно подставить пример JSON. При ошибке остаётся последнее корректное значение.
-- «Пересоздать» повторяет mount с текущими props. Так можно проверить `autoFocus` и повторное применение маски. «Сбросить» возвращает настройки одной секции к начальным, «Сбросить всё» сбрасывает всю страницу.
-- В свободной секции раскрывай группы настроек для произвольных сочетаний. При прокрутке уже открытые примеры сохраняют состояние до ухода со страницы.
-
-### Проверка Menu
-
-На `/components/menu` проверьте каждый prop отдельно, затем сочетания для выбора, горизонтальной раскладки, only-icons и вложенного меню. JSON-редактор меняет группы, пункты, disabled-состояния, separator, fixWindowProps и классы. Переключатели включают scoped slots title, item, item-info и footer. Журнал показывает item-active, item-inactive и item-click.
-
-- Сфокусируйте меню клавишей Tab. Используйте стрелки, Home и End для перемещения, Enter/Space для активации и Escape для закрытия подменю. Typeahead выбирает пункт по первой букве.
-- В сценарии `#nested` откройте «Проекты» наведением или клавиатурой, перейдите к «Атласу» и проверьте недоступный пункт «Орбита». В `#icon-menu` подменю открывается кликом.
-- В `#selection` включён prop selected. Проверяйте подсветку, значение выбранного пункта и item-click. Пустая группа скрывает корневой компонент.
 
 ### Проверка Alert
 

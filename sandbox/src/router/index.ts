@@ -4,7 +4,7 @@ import { components } from "../catalog"
 const pages = new Map<string, () => Promise<{ default: import("vue").Component }>>([
   ["input", () => import("../views/InputView.vue")],
   ["calendar", () => import("../views/CalendarView.vue")],
-  ["select", () => import("../views/SelectView.vue")]
+  ["select", () => import("../views/SelectView.vue")],
   ["switch", () => import("../views/SwitchView.vue")],
   ["textarea", () => import("../views/TextareaView.vue")],
   ["form", () => import("../views/FormView.vue")],
@@ -22,7 +22,7 @@ const pages = new Map<string, () => Promise<{ default: import("vue").Component }
   ["badge", () => import("../views/BadgeView.vue")],
   ["loading", () => import("../views/LoadingView.vue")],
   ["icons", () => import("../views/IconsView.vue")],
-  ["layout", () => import("../views/LayoutView.vue")],
+  ["layout", () => import("../views/LayoutView.vue")]
 ])
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
