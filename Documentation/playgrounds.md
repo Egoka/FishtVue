@@ -71,6 +71,10 @@ pnpm sandbox:compare
 
 Страница `/components/form` показывает отдельные Form props, сочетания и свободную схему. Меняйте секции и внешнюю модель в JSON, вводите значения в поля и наблюдайте `update:formFields`, список ошибок и payload события `submit`. Сравните `onSubmit`, `onChange` и `onInput`, проверьте обязательные поля и форму с Input, Textarea и Switch. Для безопасности браузерный submit перехватывается, при этом компонент проходит обычную валидацию и вызывает событие.
 
+### Проверка Button
+
+Страница `/components/button` проверяет 13 props по отдельности и в сочетаниях. Переключайте variant, color, size и rounded, проверьте icon-only доступное имя, loading/disabled, slots и polymorphic `as`. Счётчик фиксирует click и native `MouseEvent`; тестовая форма показывает submit/reset. Кнопки `focus()` и `blur()` вызывают exposed методы компонента.
+
 ### Как добавить страницу
 
 Добавь демо и его запись в реестр `sandbox/src/catalog.ts`. Маршрут и базовая страница появятся автоматически. Для расширенной проверки подключи собственный view в роутере по образцу Input. За оглавление и поиск отвечает `ScenarioPage`, за разметку примера — `TestSection`, за настройки — `PropControls`. Конфигурации лежат в `sandbox/src/testing/`. Для новой секции нужен уникальный стабильный `id`.
