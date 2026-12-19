@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { useI18n } from "vue-i18n"
+  const { t } = useI18n()
 
 import {groupHorizontal} from "~/components/demo/menu/dataForExamples";
-
-const { t } = useI18n()
 </script>
 
 <template>
   <Menu
       :selected="true"
-      :styles="{ activeRows: 'custom-active-rows-class', selectedRows: 'custom-selected-rows-class' }"
+      :classes="{ itemActive: 'custom-active-rows-class', itemSelected: 'custom-selected-rows-class' }"
       :groups="groupHorizontal(t)">
   </Menu>
 </template>

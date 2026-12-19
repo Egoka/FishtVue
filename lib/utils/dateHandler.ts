@@ -1,4 +1,4 @@
-import { format, getHours, isValid, Locale, parse, parseISO } from "date-fns"
+import { format, getHours, isValid, type Locale, parse, parseISO } from "date-fns"
 import * as locales from "date-fns/locale"
 
 /**

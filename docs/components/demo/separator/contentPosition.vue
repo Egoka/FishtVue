@@ -8,11 +8,11 @@
     {{ t("title.centeredContent") }}
   </Separator>
   <br />
-  <Separator contentPosition="left" :gradient="[10, 20]" :depth="3">
+  <Separator contentPosition="start" :gradient="[10, 20]" :depth="3">
     {{ t("title.leftContent") }}
   </Separator>
   <br />
-  <Separator contentPosition="right" :gradient="[10, 20]" :depth="3">
+  <Separator contentPosition="end" :gradient="[10, 20]" :depth="3">
     {{ t("title.rightContent") }}
   </Separator>
   <Separator contentPosition="full" :gradient="false" :depth="1"></Separator>

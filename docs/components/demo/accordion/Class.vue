@@ -3,9 +3,10 @@
   const classRef = ref(false)
   const classItem = ref(false)
   const classTitle = ref(false)
-  const classSubtitle = ref(false)
-  const dataSource = ref([
+  const classPanel = ref(false)
+  const items = ref([
     {
+      open: true,
       title: t("content.accordion.style.title"),
       subtitle: t("content.accordion.style.subtitle")
     }
@@ -16,15 +17,17 @@
     <Switch v-model="classRef" :label="t('label.class')" switchingType="switch" />
     <Switch v-model="classItem" :label="t('label.classItem')" switchingType="switch" />
     <Switch v-model="classTitle" :label="t('label.classTitle')" switchingType="switch" />
-    <Switch v-model="classSubtitle" :label="t('label.classSubtitle')" switchingType="switch" />
+    <div data-panel-style><Switch v-model="classPanel" :label="t('label.classPanel')" switchingType="switch" /></div>
   </div>
   <Separator></Separator>
   <Accordion
+    :classes="{
+      item: classItem ? 'custom-accordion-class' : '',
+      panel: classPanel ? 'custom-accordion-class' : '',
+      title: classTitle ? 'custom-accordion-class' : ''
+    }"
     :class="classRef ? 'custom-accordion-class' : ''"
-    :classItem="classItem ? 'custom-accordion-class' : ''"
-    :classSubtitle="classSubtitle ? 'custom-accordion-class' : ''"
-    :classTitle="classTitle ? 'custom-accordion-class' : ''"
-    :dataSource="dataSource">
+    :items="items">
   </Accordion>
 </template>
 

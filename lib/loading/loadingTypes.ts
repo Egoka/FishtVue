@@ -120,6 +120,7 @@ export const componentsMapSvg = {
   "pulse-rings-multiple": () => import("./svg/pulse-rings-multiple.vue"),
   "ring-resize": () => import("./svg/ring-resize.vue"),
   rings: () => import("./svg/rings.vue"),
+  // Этот же компонент уже загружен для fallback и reduced motion.
   simple: () => Promise.resolve(simpleLoading),
   spinner: () => import("./svg/spinner.vue"),
   "spinner-double": () => import("./svg/spinner-double.vue"),

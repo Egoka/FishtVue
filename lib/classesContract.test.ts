@@ -71,6 +71,28 @@ const CONTRACT: Entry[] = [
     keys: { icon: "[data-button-icon]", loading: "[data-button-loading]" }
   },
   {
+    name: "DatePicker",
+    load: () => import("fishtvue/date-picker/DatePicker.vue"),
+    root: "[data-date-picker]",
+    props: { modelValue: new Date(2026, 11, 12) },
+    keys: {
+      header: "[data-date-picker-header]",
+      grid: "[data-date-picker-grid]",
+      day: "[data-date-picker-day]",
+      dayContent: "[data-date-picker-day-content]"
+    }
+  },
+  {
+    name: "TimePicker",
+    load: () => import("fishtvue/time-picker/TimePicker.vue"),
+    root: "[data-time-picker]",
+    keys: {
+      control: "[data-time-picker-control]",
+      hours: "[data-time-picker-hours]",
+      minutes: "[data-time-picker-minutes]"
+    }
+  },
+  {
     name: "Calendar",
     load: () => import("fishtvue/calendar/Calendar.vue"),
     root: "[data-calendar]",
@@ -336,6 +358,11 @@ if (typeof (globalThis as any).IntersectionObserver === "undefined")
   (globalThis as any).IntersectionObserver = stubObserver
 if (typeof (globalThis as any).ResizeObserver === "undefined") (globalThis as any).ResizeObserver = stubObserver
 
+// Как и при статическом импорте, трансформация SFC завершается до первого mount.
+const components = await Promise.all(
+  CONTRACT.map(async (entry) => ({ ...entry, component: (await entry.load()).default }))
+)
+
 describe("Cross-cutting контракт class/classes (dev-patterns §2 A–E)", () => {
   // `window.FishtVue` — глобальный singleton (config inject-first / window-fallback): чистим,
   // чтобы `unstyled: true` не протёк в соседние файлы (vite.config.ts: isolate:false).
@@ -343,13 +370,13 @@ describe("Cross-cutting контракт class/classes (dev-patterns §2 A–E)"
     delete (window as any).FishtVue
   })
 
-  it("манифест покрывает все 23 стилизуемых компонента без дублей", () => {
+  it("манифест покрывает все 25 стилизуемых компонентов без дублей", () => {
     const names = CONTRACT.map((e) => e.name)
     expect(new Set(names).size).toBe(names.length)
-    expect(names.length).toBe(23)
+    expect(names.length).toBe(25)
   })
 
-  for (const entry of CONTRACT) {
+  for (const entry of components) {
     describe(entry.name, () => {
       let host: HTMLElement
       beforeEach(() => {
@@ -359,8 +386,7 @@ describe("Cross-cutting контракт class/classes (dev-patterns §2 A–E)"
       afterEach(() => host.remove())
 
       const render = async (extra: Record<string, unknown>, plugins: unknown[] = []) => {
-        const { default: component } = await entry.load()
-        return mount(component, {
+        return mount(entry.component, {
           props: { ...(entry.props ?? {}), ...extra },
           slots: entry.slots,
           global: { plugins: plugins as any },

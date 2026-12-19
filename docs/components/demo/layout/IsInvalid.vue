@@ -1,3 +1,3 @@
 <template>
-  <Input :isInvalid="true"></Input>
+  <Input :invalid="true"></Input>
 </template>

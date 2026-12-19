@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <TextEditor :paramsDialog="{ size: 'lg', title: 'Edit Content' }" v-model="content"> </TextEditor>
+  <TextEditor :dialogProps="{ size: 'lg', ariaLabel: 'Edit content' }" v-model="content"> </TextEditor>
 </template>

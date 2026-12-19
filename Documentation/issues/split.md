@@ -1,7 +1,7 @@
 ---
 title: Issues — Split
 summary: Аудит Split. Закрыто 2026-06-06 — Issue 1 (body.classList → drag overlay), 2 (coverage 60→85% / 39→72% branch, 7→32 теста), 3 (dup initStyle снят Wave 2.3 + per-component sideEffects + unstyled regression), 4 (aria-orientation + aria-controls; role/valuenow уже были), 5 (keyboard resize), 6 (localStorage persistence реализована, isClient-guarded), 8 (touch уже через Pointer Events + motion-safe). Закрыто 2026-06-13 — A4-5 (inherited root exports map, Wave 2.1), F31 (RTL: dir-aware resize-математика + keyboard, без логических классов — Split не имеет физических left/right offset'ов), G34 (root-ref expose `resizableGroup` + `focus()`), B10 (resize-handle: forced-colors:outline + grip через preset-aware theme-* токен). Закрыто 2026-06-14 — follow-up к Issue 1: overlay (cursor-*-resize) залипал при release указателя вне компонента → drag завершается window-safety-net (`pointerup`/`pointercancel`) + идемпотентный `stopResizePanel`. Закрыто 2026-07-02 — Issue 11 (focus-ring разделителя: несуществующий shadcn-токен `ring-ring` → `ring-theme-600/700`). Закрыто 2026-07-05 — B10 residual: последняя структурная divider-линия (`bg-gray-200 dark:bg-gray-800`) мигрирована на `surface-*` (Wave 9, второй заход). Закрыто 2026-09-27 — Issue 12 (C15: hydration style mismatch у `flex` панелей — initial sizes теперь считаются в setup на сервере и на клиенте; pixels без контейнера — flex-grow fallback вместо отрицательного basis). Матрица 0/0/0/0. Numbered-issues и вся B10-часть для Split закрыты; файл остаётся active — историческая B10-заметка ниже уточнена (см. Issue 10).
-updated: 2026-12-18
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/split/
 related-doc: ../components/split.md
@@ -26,14 +26,14 @@ stability: stable
 - **Категория:** C13 (утечка структуры)
 - **Severity:** ~~high~~
 - **Где (было):** Split.vue `startResizePanel` / `stopResizePanel` / `watch(activeCursorPanel)`
-- **Resolution:** курсор во время drag задаётся overlay-элементом `<div data-split-drag-overlay :class="classDragOverlay">` ([Split.vue:104-106](../../lib/split/Split.vue#L104-L106), [Split.vue:779](../../lib/split/Split.vue#L779)). Все три мутации `document.body.classList` и `watch(activeCursorPanel)` удалены. `classDragOverlay` (`fixed inset-0 z-[9999]` + `getStyleCursor(activeCursorPanel)`) реактивен и рендерится только при `isStartResize` → несколько Split на странице не конфликтуют, нет global state. Покрыто тестами «Issue 1 — drag overlay» (overlay появляется/исчезает + `document.body.classList` без `cursor-*`).
+- **Resolution:** курсор во время drag задаётся overlay-элементом `<div data-split-drag-overlay :class="classDragOverlay">` ([Split.vue:104-106](../../lib/split/Split.vue#L104-L106), [Split.vue:776](../../lib/split/Split.vue#L776)). Все три мутации `document.body.classList` и `watch(activeCursorPanel)` удалены. `classDragOverlay` (`fixed inset-0 z-[9999]` + `getStyleCursor(activeCursorPanel)`) реактивен и рендерится только при `isStartResize` → несколько Split на странице не конфликтуют, нет global state. Покрыто тестами «Issue 1 — drag overlay» (overlay появляется/исчезает + `document.body.classList` без `cursor-*`).
 
 ### ~~Follow-up: overlay залипал при release вне компонента~~ ✅ resolved 2026-06-14
 
 - **Severity:** ~~high~~ (regression от overlay-подхода выше)
 - **Где (было):** Split.vue `stopResizePanel` висел исключительно на separator `@pointerup`/`@pointercancel`.
 - **Что найдено:** overlay гасится только когда `isStartResize → false` (это делает `stopResizePanel`). Если указатель уводили **за пределы компонента** и отпускали там, событие на separator не приходило (pointer capture не всегда доставляет `pointerup` обратно на handle — например при overlay поверх или non-HTMLElement target), `stopResizePanel` не вызывался → overlay `fixed inset-0` с `cursor-*-resize` залипал и блокировал весь сайт.
-- **Resolution:** на `startResizePanel` ставятся window-листенеры `pointerup`/`pointercancel` (safety-net), которые завершают drag независимо от места release; снимаются на stop и на `onUnmounted` ([startResizePanel/stopResizePanel — Split.vue:649-682](../../lib/split/Split.vue#L649-L682), teardown в `onUnmounted` — [Split.vue:187-194](../../lib/split/Split.vue#L187-L194)). `stopResizePanel` сделан идемпотентным (`if (!isStartResize.value) return`) — двойной вызов (separator + window при release внутри) не дублирует `emit`/`persistSizes`. Заодно `$event?.pointerId` → `$event.pointerId != null` (`pointerId === 0` — валидный id touch/pen). Покрыто блоком тестов «drag teardown on pointerup outside the component» (window `pointerup`/`pointercancel` гасит overlay; нет повторного `stop-resize-panel` на посторонний window `pointerup`).
+- **Resolution:** на `startResizePanel` ставятся window-листенеры `pointerup`/`pointercancel` (safety-net), которые завершают drag независимо от места release; снимаются на stop и на `onUnmounted` ([startResizePanel/stopResizePanel — Split.vue:645-678](../../lib/split/Split.vue#L645-L678), teardown в `onUnmounted` — [Split.vue:187-194](../../lib/split/Split.vue#L187-L194)). `stopResizePanel` сделан идемпотентным (`if (!isStartResize.value) return`) — двойной вызов (separator + window при release внутри) не дублирует `emit`/`persistSizes`. Заодно `$event?.pointerId` → `$event.pointerId != null` (`pointerId === 0` — валидный id touch/pen). Покрыто блоком тестов «drag teardown on pointerup outside the component» (window `pointerup`/`pointercancel` гасит overlay; нет повторного `stop-resize-panel` на посторонний window `pointerup`).
 
 ### Что найдено
 
@@ -91,8 +91,8 @@ lib/split: 60.48 / 39.15 / 72.41 / 64.25
 
 - **Категория:** E29.1
 - **Severity:** ~~medium~~
-- **Где:** [Split.vue:721-737](../../lib/split/Split.vue#L721-L737)
-- **Resolution:** `role="separator"`, `tabindex="0"`, `aria-valuenow`/`aria-valuemin`/`aria-valuemax` уже присутствовали; добавлены `:aria-orientation="direction"` и `:aria-controls="panelDomId(panel.name)"` (`panelDomId` через SSR-safe `useId()`, тот же `id` на `data-split-item` — [Split.vue:713](../../lib/split/Split.vue#L713)). `aria-valuenow` округляется (`Math.round`). Disabled-разделитель помечен `aria-disabled="true"` + `:aria-orientation` ([Split.vue:771-777](../../lib/split/Split.vue#L771-L777)). Покрыто блоком тестов «Issue 4 — ARIA on resize handle».
+- **Где:** [Split.vue:718-734](../../lib/split/Split.vue#L718-L734)
+- **Resolution:** `role="separator"`, `tabindex="0"`, `aria-valuenow`/`aria-valuemin`/`aria-valuemax` уже присутствовали; добавлены `:aria-orientation="direction"` и `:aria-controls="panelDomId(panel.name)"` (`panelDomId` через SSR-safe `useId()`, тот же `id` на `data-split-item` — [Split.vue:710](../../lib/split/Split.vue#L710)). `aria-valuenow` округляется (`Math.round`). Disabled-разделитель помечен `aria-disabled="true"` + `:aria-orientation` ([Split.vue:768-774](../../lib/split/Split.vue#L768-L774)). Покрыто блоком тестов «Issue 4 — ARIA on resize handle».
 
 ### Что найдено (исторически)
 
@@ -118,7 +118,7 @@ Resize handle уже имел `role="separator"`, `tabindex`, `aria-valuenow/min
 
 - **Категория:** E29.2
 - **Severity:** ~~medium~~
-- **Где:** [onSeparatorKeydown — Split.vue:492](../../lib/split/Split.vue#L492), [keyboardResize — Split.vue:467](../../lib/split/Split.vue#L467), handle `@keydown` — [Split.vue:743](../../lib/split/Split.vue#L743)
+- **Где:** [onSeparatorKeydown — Split.vue:493](../../lib/split/Split.vue#L493), [keyboardResize — Split.vue:467](../../lib/split/Split.vue#L467), handle `@keydown` — [Split.vue:740](../../lib/split/Split.vue#L740)
 - **Resolution:** на focused separator (`tabindex="0"`) добавлен `@keydown`. Direction-aware (как в Menu): horizontal — `ArrowRight`/`ArrowLeft`, vertical — `ArrowDown`/`ArrowUp`; шаг 10, с `Shift` — 50; `Home`/`End` — к минимуму/максимуму. `keyboardResize` переносит размер между смежными панелями с клампами min/max/0, эмитит `updated-panels` + `updated-size-panel` и вызывает `persistSizes()`. `preventDefault` на обрабатываемых клавишах. Покрыто блоком «Issue 5 — keyboard resize» (6 кейсов). Задокументировано в [components/split.md §12](../components/split.md).
 
 ### Что найдено (исторически)
@@ -152,14 +152,14 @@ Resize только через pointer drag. Keyboard-users не могли из
 
 - **Категория:** F31
 - **Severity:** ~~medium~~
-- **Где:** [isRtlHorizontal — Split.vue:425](../../lib/split/Split.vue#L425), [resizePanel — Split.vue:577-583](../../lib/split/Split.vue#L577-L583), [onSeparatorKeydown — Split.vue:492-498](../../lib/split/Split.vue#L492-L498)
+- **Где:** [isRtlHorizontal — Split.vue:425](../../lib/split/Split.vue#L425), [resizePanel — Split.vue:579-585](../../lib/split/Split.vue#L579-L585), [onSeparatorKeydown — Split.vue:493-499](../../lib/split/Split.vue#L493-L499)
 - **Resolution:** у Split нет физических `left/right` / `pl/pr` / `ml/mr` offset'ов (после-псевдоэлемент центрируется `left-1/2 -translate-x-1/2` — симметрично; вертикальный вариант `inset-y-0` / full-width — тоже симметричны), поэтому логические-классы менять не пришлось — баг был только в **пиксельной resize-математике**. Введён `isRtlHorizontal()` ([Split.vue:425](../../lib/split/Split.vue#L425), `getComputedStyle(resizableGroup).direction === "rtl"`, client-only; зеркало [table.md Issue 11](./table.md)). В RTL: pointer-`addedDistance` считается от **левого** края панели (`panel.x - clientX` вместо `clientX - panel.x - width`), а стрелки инвертируются (`ArrowLeft` растит ведущую панель, `ArrowRight` ужимает); vertical не зависит от dir. Покрыто блоком тестов «F31 — RTL» (keyboard-инверсия + pointer-математика через mock `getComputedStyle`).
 
 ## Issue 8: prefers-reduced-motion / mobile touch
 
 - **Категория:** E29.7, N57
 
-- ~~**N57 touch**~~ ✅ resolved 2026-06-06 (уже было) — resize реализован через **Pointer Events** (`pointerdown/move/up/cancel/out` + `setPointerCapture` + window-safety-net на release вне компонента, [Split.vue:649-682](../../lib/split/Split.vue#L649-L682)), что покрывает mouse + touch + pen; `touch-none` на разделителе ([Split.vue:82](../../lib/split/Split.vue#L82)) предотвращает scroll-конфликт. Исходное утверждение «только mouse» было неверным. Покрыто существующим pointer-drag тестом.
+- ~~**N57 touch**~~ ✅ resolved 2026-06-06 (уже было) — resize реализован через **Pointer Events** (`pointerdown/move/up/cancel/out` + `setPointerCapture` + window-safety-net на release вне компонента, [Split.vue:645-678](../../lib/split/Split.vue#L645-L678)), что покрывает mouse + touch + pen; `touch-none` на разделителе ([Split.vue:82](../../lib/split/Split.vue#L82)) предотвращает scroll-конфликт. Исходное утверждение «только mouse» было неверным. Покрыто существующим pointer-drag тестом.
 - ~~**E29.7 reduced-motion**~~ ✅ resolved 2026-06-06 — `transition-all` корня → `motion-safe:transition-all` ([Split.vue:100](../../lib/split/Split.vue#L100)); `transition-opacity duration-500` иконки разделителя → `motion-safe:` ([Split.vue:91](../../lib/split/Split.vue#L91)). Regression-тест «wraps root transition in motion-safe:». Зеркалит [done/button.md Issue 10](./button.md).
 
 ## ~~Issue 9: G34 — root-ref expose~~ ✅ resolved 2026-06-13
@@ -173,7 +173,7 @@ Resize только через pointer drag. Keyboard-users не могли из
 
 - **Категория:** B10
 - **Severity:** ~~low~~
-- **Где:** [separatorClass — Split.vue:78-87](../../lib/split/Split.vue#L78-L87), [grip-стили — Split.vue:128-142](../../lib/split/Split.vue#L128-L142), [icon — Split.vue:768](../../lib/split/Split.vue#L768)
+- **Где:** [separatorClass — Split.vue:78-87](../../lib/split/Split.vue#L78-L87), [grip-стили — Split.vue:128-142](../../lib/split/Split.vue#L128-L142), [icon — Split.vue:765](../../lib/split/Split.vue#L765)
 - **Resolution (canon-safe, без правок theme-движка):** (1) **forced-colors** — `forced-colors:outline` на базовом классе разделителя ([Split.vue:81](../../lib/split/Split.vue#L81)) сохраняет его видимым в Windows high-contrast (где `bg-*` сбрасывается); зеркало [table.md Issue 12](./table.md) / [pagination.md Issue 8](./pagination.md). (2) **preset-aware токен** — грип-акцент (`classSeparatorStripStyle` / `classSeparatorIcon` / `classSeparatorHexagonStyle` + custom-icon) переведён с hardcode `bg-neutral-300 dark:bg-neutral-600` / `text-gray-500` на динамический `bg-theme-300 dark:bg-theme-700` / `text-theme-500` (`theme` — единственный preset-управляемый цвет через `var(--theme)`, см. [architecture/theme.md §10.3](../architecture/theme.md)). Покрыто блоком тестов «B10 — resize-handle colors».
 - ~~**Структурная 1px-линия разделителя остаётся нейтральной (`bg-gray-200`) — это divider, не акцент.**~~ ✅ resolved 2026-07-05 — divider-линия мигрирована на именованный semantic-цвет `surface` (23-й named color в [primitive.ts](../../lib/theme/primitive.ts), по умолчанию точная копия `gray`-шкалы, включён в `ColorName` union — [Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178)) с сохранением тех же числовых tone: `bg-gray-200 dark:bg-gray-800` → `bg-surface-200 dark:bg-surface-800` ([separatorClass — Split.vue:81](../../lib/split/Split.vue#L81), потребляется и на активном `[data-split-separator]`, и на `classSeparatorDisabled` — оба берут базовый `separatorClass`). Family rename, не value change: `surface` дефолтно равен `gray` 1-в-1, визуального отличия нет до кастомизации палитры через `updateSurfacePalette()`. Regression-тесты — [Split.test.ts](../../lib/split/Split.test.ts), describe «Theming — semantic surface tokens on the divider line, not hardcoded gray-* (B10)» (2 кейса: активный + disabled separator).
 - **Примечание:** это был последний open B10-пункт для Split — resize-handle accent (theme-*, 2026-06-13) + структурный divider (surface-*, 2026-07-05) закрывают B10 полностью для этого компонента. Split входил в «residual»-batch из 8 компонентов (наряду с Pagination/Table/Switch/Badge/InputLayout/FixWindow/Dialog), ранее закрывших номерной B10 только через `forced-colors` + theme-accent и сознательно оставивших структурные нейтрали до этого захода — см. [theme.md Issue 1](./theme.md) / Wave 9 и централизованный трекинг в [issues/README.md](./README.md). Библиотечная Wave 9 **в целом не завершена** — миграция остальных residual-компонентов и отдельный Alert severity-color эпик вне scope этого файла.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { catalog } from "../catalog"
+  defineProps<{ calendarDay?: string; dialogTeleport?: string }>()
 </script>
 
 <template>
@@ -41,7 +42,15 @@
           <div class="text-stone-600 dark:text-stone-400 font-medium">{{ item.subtitle }}</div>
         </div>
         <div v-if="item.demo" class="relative max-w-full flex justify-center flex-shrink-0 mx-auto mt-4" @click.stop>
-          <component :is="item.demo" />
+          <component
+            :is="item.demo"
+            v-bind="
+              item.slug === 'calendar'
+                ? { day: calendarDay }
+                : item.slug === 'dialog'
+                  ? { teleport: dialogTeleport }
+                  : {}
+            " />
         </div>
       </div>
     </div>

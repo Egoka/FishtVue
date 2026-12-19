@@ -1,6 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chapters, groups, formatTextareaValue, parseTextareaClasses } from "../../playground/shared/testing/textarea.ts"
+import {
+  chapters,
+  groups,
+  formatTextareaValue,
+  parseTextareaClasses
+} from "../../playground/shared/testing/textarea.ts"
 
 const cases = chapters.flatMap((chapter) => chapter.items)
 const keys = Object.values(groups).flat()

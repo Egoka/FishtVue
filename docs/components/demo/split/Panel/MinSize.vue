@@ -6,12 +6,12 @@
 <template>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-28 flex justify-center items-center font-semibold text-xl' }"
+    :classes="{ panel: 'h-28 flex justify-center items-center font-semibold text-xl' }"
     :panels="[
       { name: 'top', size: 100, minSize: 150 }, // Starts with 150px due to minSize
       { name: 'bottom', size: 300, minSize: 150 }
     ]"
-    direction="vertical"
+    orientation="vertical"
     units="pixels">
     <template #top="{ size }">
       <div>{{ t("title.topPanel") }}</div>

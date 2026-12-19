@@ -5,9 +5,9 @@
 
 <template>
   <div class="flex flex-wrap gap-5 justify-center">
-    <Badge point mode="primary">{{ t("label.primary") }}</Badge>
-    <Badge point mode="secondary">{{ t("label.secondary") }}</Badge>
-    <Badge point mode="outline">{{ t("label.outline") }}</Badge>
-    <Badge point mode="neutral">{{ t("label.neutral") }}</Badge>
+    <Badge point variant="primary">{{ t("label.primary") }}</Badge>
+    <Badge point variant="secondary">{{ t("label.secondary") }}</Badge>
+    <Badge point variant="outline">{{ t("label.outline") }}</Badge>
+    <Badge point variant="neutral">{{ t("label.neutral") }}</Badge>
   </div>
 </template>

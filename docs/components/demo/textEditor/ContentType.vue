@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <TextEditor :paramsTextEditor="{ contentType: 'html' }" v-model="content"> </TextEditor>
+  <TextEditor :editorProps="{ contentType: 'html' }" v-model="content"> </TextEditor>
 </template>

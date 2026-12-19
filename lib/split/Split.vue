@@ -117,8 +117,8 @@
     return `flex: ${size ?? 0} 1 0px`
   }
 
-  const classSeparator = (panel: Panel) =>
-    cls("separator", separatorBase, isClient() ? getStyleCursor(cursorPanels[panel.name]) : "", "group")
+  const classSeparator = ({ name }: Panel) =>
+    cls("separator", separatorBase, isClient() && cursorPanels[name] ? getStyleCursor(cursorPanels[name]) : "", "group")
 
   const classSeparatorDisabled = computed<StyleClass>(() => cls("separator", separatorBase, "group"))
 
@@ -482,10 +482,11 @@
     if (d > 0) d = Math.min(d, nextOld)
     if (d < 0) d = Math.max(d, -curOld)
     if (d === 0) return
-    sizePanels[cur.name] = curOld + d
+    const newSize = curOld + d
+    sizePanels[cur.name] = newSize
     sizePanels[next.name] = nextOld - d
     emit("updated-panels", sizePanels)
-    emit("updated-size-panel", sizePanels[cur.name], cur.name)
+    emit("updated-size-panel", newSize, cur.name)
     persistSizes()
   }
 
@@ -549,8 +550,8 @@
     }
     const addedDistanceToSum = (panel: Panel, added: number): number =>
       added > 0
-        ? sizePanels[panel.name] - (panel?.minSize ?? 0)
-        : (sizePanels[panel.name] - (panel?.maxSize ?? 0)) * (panel?.maxSize ? -1 : 1)
+        ? (sizePanels[panel.name] ?? 0) - (panel?.minSize ?? 0)
+        : ((sizePanels[panel.name] ?? 0) - (panel?.maxSize ?? 0)) * (panel?.maxSize ? -1 : 1)
     const setAddedDistance = (added: number, sum: number, oppositeSum: number, realSum: number): number =>
       added > 0
         ? added > sum
@@ -573,6 +574,7 @@
     const group = resizableGroup.value?.getBoundingClientRect()
     const panel = resizablePanels.value[namePanel]?.getBoundingClientRect()
     const indexNamePanel = panels.value.findIndex((item) => item.name === namePanel)
+    if (indexNamePanel < 0 || !panels.value[indexNamePanel + 1]) return
     //------------------
     let addedDistance =
       orientation.value === "horizontal"
@@ -586,32 +588,24 @@
     let leftAddedDistance = addedDistance
     //------------------
     let sumLeftPanels = 0
-    let indexLastLeft = 0
+    let lastLeftSize = 0
     for (let i = indexNamePanel; i >= 0; i--) {
-      if (panels.value[i].disabled) break
-      sumLeftPanels += addedDistanceToSum(panels.value[i], rightAddedDistance)
-      indexLastLeft = i
+      const current = panels.value[i]
+      if (!current || current.disabled) break
+      sumLeftPanels += addedDistanceToSum(current, rightAddedDistance)
+      lastLeftSize = sizePanels[current.name] ?? 0
     }
     let sumRightPanels = 0
-    let indexRightLeft = panels.value.length - 1
+    let lastRightSize = 0
     for (let i = indexNamePanel + 1; i < panels.value.length; i++) {
-      if (panels.value[i].disabled) break
-      sumRightPanels += addedDistanceToSum(panels.value[i], leftAddedDistance)
-      indexRightLeft = i
+      const current = panels.value[i]
+      if (!current || current.disabled) break
+      sumRightPanels += addedDistanceToSum(current, leftAddedDistance)
+      lastRightSize = sizePanels[current.name] ?? 0
     }
     //------------------
-    rightAddedDistance = setAddedDistance(
-      rightAddedDistance,
-      sumLeftPanels,
-      sumRightPanels,
-      sizePanels[panels.value[indexLastLeft].name]
-    )
-    leftAddedDistance = setAddedDistance(
-      leftAddedDistance,
-      sumRightPanels,
-      sumLeftPanels,
-      sizePanels[panels.value[indexRightLeft].name]
-    )
+    rightAddedDistance = setAddedDistance(rightAddedDistance, sumLeftPanels, sumRightPanels, lastLeftSize)
+    leftAddedDistance = setAddedDistance(leftAddedDistance, sumRightPanels, sumLeftPanels, lastRightSize)
     //------------------
     if (rightAddedDistance === 0) {
       cursorPanels[namePanel] = addedDistance < 0 ? "right" : addedDistance > 0 ? "left" : "center"
@@ -623,20 +617,22 @@
     activeCursorPanel.value = cursorPanels[namePanel]
     //------------------
     for (let i = indexNamePanel + 1; i < panels.value.length; i++) {
-      if (panels.value[i]?.disabled || panels.value[i - 1]?.disabled) break
-      if (rightAddedDistance < 0 && sizePanels[panels.value[i].name] === (panels.value[i]?.minSize ?? 0)) continue
-      const oldSize = sizePanels[panels.value[i].name]
-      sizePanels[panels.value[i].name] = getNewSize(panels.value[i], oldSize, rightAddedDistance)
-      rightAddedDistance = updateAddedDistance(panels.value[i], rightAddedDistance, oldSize)
+      const current = panels.value[i]
+      if (!current || current.disabled || panels.value[i - 1]?.disabled) break
+      const oldSize = sizePanels[current.name] ?? 0
+      if (rightAddedDistance < 0 && oldSize === (current.minSize ?? 0)) continue
+      sizePanels[current.name] = getNewSize(current, oldSize, rightAddedDistance)
+      rightAddedDistance = updateAddedDistance(current, rightAddedDistance, oldSize)
       if (rightAddedDistance === 0) break
     }
     //------------------
     for (let i = indexNamePanel; i >= 0; i--) {
-      if (panels.value[i]?.disabled || panels.value[i + 1]?.disabled) break
-      if (leftAddedDistance < 0 && sizePanels[panels.value[i].name] === (panels.value[i]?.minSize ?? 0)) continue
-      const oldSize = sizePanels[panels.value[i].name]
-      sizePanels[panels.value[i].name] = getNewSize(panels.value[i], oldSize, leftAddedDistance)
-      leftAddedDistance = updateAddedDistance(panels.value[i], leftAddedDistance, oldSize)
+      const current = panels.value[i]
+      if (!current || current.disabled || panels.value[i + 1]?.disabled) break
+      const oldSize = sizePanels[current.name] ?? 0
+      if (leftAddedDistance < 0 && oldSize === (current.minSize ?? 0)) continue
+      sizePanels[current.name] = getNewSize(current, oldSize, leftAddedDistance)
+      leftAddedDistance = updateAddedDistance(current, leftAddedDistance, oldSize)
       if (leftAddedDistance === 0) break
     }
   }
@@ -688,7 +684,8 @@
     if (!isStartResize.value) return
     resizePanel($event, namePanel)
     emit("updated-panels", sizePanels)
-    emit("updated-size-panel", sizePanels[namePanel], namePanel)
+    const size = sizePanels[namePanel]
+    if (size !== undefined) emit("updated-size-panel", size, namePanel)
   }
 
   function outResizePanel($event: PointerEvent, namePanel: Panel["name"]) {

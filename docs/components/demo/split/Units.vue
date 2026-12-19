@@ -1,7 +1,7 @@
 <template>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-22' }"
+    :classes="{ panel: 'h-22' }"
     :panels="[{ name: 't1' }, { name: 't2' }]"
     units="percentages">
     <template #t1="{ size }">
@@ -19,7 +19,7 @@
   </Split>
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-22' }"
+    :classes="{ panel: 'h-22' }"
     :panels="[{ name: 't1' }, { name: 't2' }]"
     units="pixels">
     <template #t1="{ size }">

@@ -10,11 +10,11 @@
 
 <script setup lang="ts">
   import { computed, onMounted, ref, useSlots } from "vue"
-  import { ButtonClassKey, ButtonEmits, ButtonProps } from "./Button"
+  import type { ButtonClassKey, ButtonEmits, ButtonProps } from "./Button"
   import Icons from "fishtvue/icons/Icons.vue"
   import Component from "fishtvue/component"
   import { cn } from "fishtvue/utils/tailwindHandler"
-  import { StyleClass } from "fishtvue/types"
+  import type { StyleClass } from "fishtvue/types"
   // ---BASE-COMPONENT----------------------
   const Button = new Component<"Button">()
   const options = Button.getOptions()
@@ -286,8 +286,8 @@
     xs: ["text-sm", "py-1", "px-3"],
     sm: ["text-sm", "py-1.5", "px-4"],
     md: ["text-sm", "py-2", "px-4"],
-    lg: ["text-md", "py-2.5", "px-5"],
-    xl: ["text-md", "py-3", "px-6"]
+    lg: ["text-base", "py-2.5", "px-5"],
+    xl: ["text-base", "py-3", "px-6"]
   })
   const sizeClasses = ref({
     button: sizesClasses.value,

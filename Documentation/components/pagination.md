@@ -1,7 +1,7 @@
 ---
 title: Pagination
 summary: Пейджер с size-selector, info-text, кастомизируемым числом видимых страниц.
-updated: 2026-09-14
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -190,12 +190,12 @@ Root класс — `fv fishtvue-pagination`.
 
 ### A11y
 
-- **Landmark:** корневой `<nav role="navigation" :aria-label>` ([Pagination.vue:292–297](../../lib/pagination/Pagination.vue#L292-L297)) — единственный navigation landmark; `aria-label` локализуется через `t("pagination.label")`.
-- **Page buttons:** `:aria-label="${t('pagination.page')} ${page}"` ([Pagination.vue:372](../../lib/pagination/Pagination.vue#L372)) + `aria-current="page"` на активной ([Pagination.vue:371](../../lib/pagination/Pagination.vue#L371)).
-- **aria-live:** sr-only `role="status" aria-live="polite"` region ([Pagination.vue:298–307](../../lib/pagination/Pagination.vue#L298-L307)) — при смене страницы screen reader объявляет «Page X of Y».
-- **RTL:** порядок prev/next зеркалится `inline-flex` нативно; directional иконки — `rtl:-scale-x-100`, отступы — logical `ms-3` ([Pagination.vue:182–183](../../lib/pagination/Pagination.vue#L182-L183)).
+- **Landmark:** корневой `<nav role="navigation" :aria-label>` ([Pagination.vue:293–298](../../lib/pagination/Pagination.vue#L293-L298)) — единственный navigation landmark; `aria-label` локализуется через `t("pagination.label")`.
+- **Page buttons:** `:aria-label="${t('pagination.page')} ${page}"` ([Pagination.vue:373](../../lib/pagination/Pagination.vue#L373)) + `aria-current="page"` на активной ([Pagination.vue:372](../../lib/pagination/Pagination.vue#L372)).
+- **aria-live:** sr-only `role="status" aria-live="polite"` region ([Pagination.vue:299–308](../../lib/pagination/Pagination.vue#L299-L308)) — при смене страницы screen reader объявляет «Page X of Y».
+- **RTL:** порядок prev/next зеркалится `inline-flex` нативно; directional иконки — `rtl:-scale-x-100`, отступы — logical `ms-3` ([Pagination.vue:183–184](../../lib/pagination/Pagination.vue#L183-L184)).
 - **prefers-reduced-motion:** собственных transitions нет; анимации дочерних `<Button>`/`<Select>` — `motion-safe:`.
-- **print / forced-colors:** style-for-print монохром (`print:*`) + `forced-colors:outline` на активной странице ([Pagination.vue:199–201](../../lib/pagination/Pagination.vue#L199-L201)).
+- **print / forced-colors:** style-for-print монохром (`print:*`) + `forced-colors:outline` на активной странице ([Pagination.vue:200–202](../../lib/pagination/Pagination.vue#L200-L202)).
 - **Keyboard:** Tab по страницам и кнопкам, Enter/Space для активации (нативные `<button>`).
 - **Programmatic focus:** через exposed `paginationRef` / `focus()`.
 
@@ -274,8 +274,8 @@ describe("Pagination", () => {
 
 ### Incomplete or stubbed behavior
 
-- `ResizeObserver`-callback для short-navigation ([Pagination.vue:282-283](../../lib/pagination/Pagination.vue#L282-L283)) зависит от layout (`offsetWidth`) — ветвь не воспроизводится в jsdom, покрыта частично.
-- `ResizeObserver`'ы для short-navigation сохраняются в локальный массив `navigationObservers` и отключаются в `onBeforeUnmount` ([Pagination.vue:237-241](../../lib/pagination/Pagination.vue#L237-L241)) — утечки памяти при unmount нет (regression-тесты в [Pagination.test.ts](../../lib/pagination/Pagination.test.ts)).
+- `ResizeObserver`-callback для short-navigation ([Pagination.vue:283-284](../../lib/pagination/Pagination.vue#L283-L284)) зависит от layout (`offsetWidth`) — ветвь не воспроизводится в jsdom, покрыта частично.
+- `ResizeObserver`'ы для short-navigation сохраняются в локальный массив `navigationObservers` и отключаются в `onBeforeUnmount` ([Pagination.vue:238-242](../../lib/pagination/Pagination.vue#L238-L242)) — утечки памяти при unmount нет (regression-тесты в [Pagination.test.ts](../../lib/pagination/Pagination.test.ts)).
 
 ### Skipped tests
 

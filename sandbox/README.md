@@ -14,3 +14,5 @@ pnpm sandbox:compare
 - `pnpm test:e2e:all --grep Button` проверяет Button во всех четырёх окружениях.
 
 [Настройка, сборка, обновление версии и E2E](../Documentation/playgrounds.md)
+
+Пример Calendar включает выбор даты, диапазона, нескольких дней и времени. Для проверки DatePicker и TimePicker до публикации новой версии установленный пакет собирается из локального `dist/`.

@@ -18,13 +18,6 @@ import { colorsObj } from "~/components/demo/select/dataForExample"
 
 export const dataSelectMode = ["filled", "outlined", "underlined"]
 export const dataSelectLabelMode = ["offsetDynamic", "offsetStatic", "dynamic", "static", "vanishing", "none"]
-const dataSelectAnimation = [
-  { id: "transition-none", value: "None" },
-  { id: "transition-all duration-0", value: "0" },
-  { id: "transition-all duration-100", value: "100" },
-  { id: "transition-all duration-500", value: "500" },
-  { id: "transition-all duration-1000", value: "1000" }
-]
 export const layoutConfigOptions = <
   T extends
     | InputLayoutProps
@@ -42,7 +35,19 @@ export const layoutConfigOptions = <
     | AlertProps
 >(
   optionsValues: T,
-  namesOptions?: Array<keyof T>
+  namesOptions?: Array<
+    | keyof T
+    | "modeSwitch"
+    | "typeButton"
+    | "roundedButton"
+    | "modeButton"
+    | "modeBadge"
+    | "positionAlert"
+    | "typeAlert"
+    | "sizeAlert"
+    | "sizeDialog"
+    | "positionFixWindow"
+  >
 ): DemoOption[] => {
   const { $i18n } = useNuxtApp()
   const { t, locale } = $i18n
@@ -53,7 +58,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as InputLayoutProps)["mode"],
       label: t("label.mode"),
       help: t("help.mode"),
-      dataSelect: dataSelectMode
+      options: dataSelectMode
     },
     {
       nameComp: "label",
@@ -68,11 +73,11 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as InputLayoutProps)["labelMode"],
       label: t("label.labelMode"),
       help: t("help.labelMode"),
-      dataSelect: dataSelectLabelMode
+      options: dataSelectLabelMode
     },
     {
-      nameComp: "isInvalid",
-      modelValue: (optionsValues as InputLayoutProps)["isInvalid"],
+      nameComp: "invalid",
+      modelValue: (optionsValues as InputLayoutProps)["invalid"],
       label: t("label.isInvalid"),
       help: t("help.isInvalid"),
       typeComp: "switch"
@@ -82,7 +87,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as InputLayoutProps)["messageInvalid"],
       label: t("label.messageInvalid"),
       help: t("help.messageInvalid"),
-      typeComp: "aria"
+      typeComp: "textarea"
     },
     {
       nameComp: "required",
@@ -106,8 +111,8 @@ export const layoutConfigOptions = <
       typeComp: "switch"
     },
     {
-      nameComp: "clear",
-      modelValue: (optionsValues as InputLayoutProps)["clear"],
+      nameComp: "clearable",
+      modelValue: (optionsValues as InputLayoutProps)["clearable"],
       label: t("label.clear"),
       help: t("help.clear"),
       typeComp: "switch"
@@ -117,7 +122,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as InputLayoutProps)["help"],
       label: t("label.help"),
       help: t("help.help"),
-      typeComp: "aria"
+      typeComp: "textarea"
     },
     {
       nameComp: "width",
@@ -134,26 +139,11 @@ export const layoutConfigOptions = <
       typeComp: "input"
     },
     {
-      nameComp: "animation",
-      modelValue: (optionsValues as InputLayoutProps)["animation"],
-      label: t("label.animation"),
-      help: t("help.animation"),
-      typeComp: "select",
-      dataSelect: dataSelectAnimation
-    },
-    {
-      nameComp: "classBody",
-      modelValue: (optionsValues as InputLayoutProps)["classBody"],
-      label: t("label.classBody"),
-      help: t("help.classBody"),
-      typeComp: "aria"
-    },
-    {
       nameComp: "class",
       modelValue: (optionsValues as InputLayoutProps)["class"],
       label: t("label.class"),
       help: t("help.class"),
-      typeComp: "aria"
+      typeComp: "textarea"
     },
     //Input
     {
@@ -162,7 +152,7 @@ export const layoutConfigOptions = <
       label: t("label.Type"),
       help: t("help.Type"),
       typeComp: "select",
-      dataSelect: ["text", "number", "email", "password"]
+      options: ["number", "text", "email", "password", "tel", "url", "search"]
     },
     {
       nameComp: "autoFocus",
@@ -184,7 +174,7 @@ export const layoutConfigOptions = <
       label: t("label.autocomplete"),
       help: t("help.autocomplete"),
       typeComp: "select",
-      dataSelect: ["on", "off"]
+      options: ["on", "off"]
     },
     {
       nameComp: "maskInput",
@@ -192,7 +182,7 @@ export const layoutConfigOptions = <
       label: t("label.maskInput"),
       help: t("help.maskInput"),
       typeComp: "select",
-      dataSelect: ["phone", "number", "price"]
+      options: ["phone", "number", "price"]
     },
     {
       nameComp: "lengthInteger",
@@ -212,17 +202,10 @@ export const layoutConfigOptions = <
       type: "number",
       maskInput: "number"
     },
-    {
-      nameComp: "classInput",
-      modelValue: (optionsValues as InputProps)["classInput"],
-      label: t("label.classInput"),
-      help: t("help.classInput"),
-      typeComp: "aria"
-    },
     //Select
     {
-      nameComp: "dataSelect",
-      modelValue: (optionsValues as SelectProps)["dataSelect"],
+      nameComp: "options",
+      modelValue: (optionsValues as SelectProps)["options"],
       label: t("label.DataSelect"),
       help: t("help.DataSelect"),
       typeComp: "select",
@@ -230,8 +213,8 @@ export const layoutConfigOptions = <
       valueSelect: "name",
       multiple: true,
       maxVisible: 2,
-      classSelect: "w-full",
-      dataSelect: colorsObj[locale.value]
+      classes: { control: "w-full" },
+      options: colorsObj[locale.value]
     },
     {
       nameComp: "keySelect",
@@ -239,7 +222,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as SelectProps)["keySelect"],
       label: t("label.keySelect"),
       help: t("help.keySelect"),
-      dataSelect: Object.keys(colorsObj[locale.value][0])
+      options: Object.keys(colorsObj[locale.value][0])
     },
     {
       nameComp: "valueSelect",
@@ -247,7 +230,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as SelectProps)["valueSelect"],
       label: t("label.valueSelect"),
       help: t("help.valueSelect"),
-      dataSelect: Object.keys(colorsObj[locale.value][0])
+      options: Object.keys(colorsObj[locale.value][0])
     },
     {
       nameComp: "multiple",
@@ -266,79 +249,46 @@ export const layoutConfigOptions = <
       type: "number"
     },
     {
-      nameComp: "closeButtonBadge",
-      modelValue: (optionsValues as SelectProps)["closeButtonBadge"],
+      nameComp: "badgeCloseButton",
+      modelValue: (optionsValues as SelectProps)["badgeCloseButton"],
       label: t("label.closeButtonBadge"),
       help: t("help.closeButtonBadge"),
       typeComp: "switch"
     },
     {
-      nameComp: "noData",
-      modelValue: (optionsValues as SelectProps)["noData"],
+      nameComp: "emptyText",
+      modelValue: (optionsValues as SelectProps)["emptyText"],
       label: t("label.noData"),
       help: t("help.noData"),
       typeComp: "input"
     },
     {
-      nameComp: "noQuery",
-      modelValue: (optionsValues as SelectProps)["noQuery"],
-      label: t("label.noQuery"),
-      help: t("help.noQuery"),
-      typeComp: "input"
-    },
-    {
-      nameComp: "classSelect",
-      modelValue: (optionsValues as SelectProps)["classSelect"],
-      label: t("label.classSelect"),
-      help: t("help.classSelect"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classSelectList",
-      modelValue: (optionsValues as SelectProps)["classSelectList"],
-      label: t("label.classSelectList"),
-      help: t("help.classSelectList"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classMaskQuery",
-      modelValue: (optionsValues as SelectProps)["classMaskQuery"],
-      label: t("label.classMaskQuery"),
-      help: t("help.classMaskQuery"),
-      typeComp: "aria"
+      nameComp: "searchable",
+      modelValue: (optionsValues as SelectProps)["searchable"],
+      label: t("label.searchable"),
+      help: t("help.searchable"),
+      typeComp: "switch"
     },
     // paramsFixWindow
-    //Calendar
-    // paramsDatePicker
+    // Calendar
     {
-      nameComp: "isNotCloseOnDateChange",
-      modelValue: (optionsValues as CalendarProps)["isNotCloseOnDateChange"],
-      label: t("label.isNotCloseOnDateChange"),
-      help: t("help.isNotCloseOnDateChange"),
+      nameComp: "closeOnSelect",
+      modelValue: (optionsValues as CalendarProps)["closeOnSelect"],
+      label: "closeOnSelect",
       typeComp: "switch"
     },
     {
-      nameComp: "classDataPicker",
-      modelValue: (optionsValues as CalendarProps)["classDataPicker"],
-      label: t("label.classDataPicker"),
-      help: t("help.classDataPicker"),
-      typeComp: "aria"
+      nameComp: "invalid",
+      modelValue: (optionsValues as CalendarProps)["invalid"],
+      label: t("label.isInvalid"),
+      typeComp: "switch"
     },
     {
-      nameComp: "classPicker",
-      modelValue: (optionsValues as CalendarProps)["classPicker"],
-      label: t("label.classPicker"),
-      help: t("help.classPicker"),
-      typeComp: "aria"
+      nameComp: "clearable",
+      modelValue: (optionsValues as CalendarProps)["clearable"],
+      label: t("label.clear"),
+      typeComp: "switch"
     },
-    {
-      nameComp: "classDateText",
-      modelValue: (optionsValues as CalendarProps)["classDateText"],
-      label: t("label.classDateText"),
-      help: t("help.classDateText"),
-      typeComp: "aria"
-    },
-    // paramsFixWindow
     //Switch
     {
       nameComp: "switchingType",
@@ -346,15 +296,16 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as SwitchProps)["switchingType"],
       label: t("label.switchingType"),
       help: t("help.switchingType"),
-      dataSelect: ["checkbox", "switch"]
+      options: ["checkbox", "switch"]
     },
     {
-      nameComp: "modeSwitch",
+      id: "modeSwitch",
+      nameComp: "mode",
       typeComp: "select",
       modelValue: (optionsValues as SwitchProps)["mode"],
       label: t("label.modeSwitch"),
       help: t("help.modeSwitch"),
-      dataSelect: [...dataSelectMode, "none"]
+      options: ["none", "filled", "outlined", "underlined"]
     },
     {
       nameComp: "rounded",
@@ -371,7 +322,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as SwitchProps)["iconActive"],
       label: t("label.iconActive"),
       help: t("help.iconActive"),
-      dataSelect: ["tabler:sun", "tabler:moon"]
+      options: ["tabler:sun", "tabler:moon"]
     },
     {
       nameComp: "iconInactive",
@@ -379,16 +330,16 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as SwitchProps)["iconInactive"],
       label: t("label.iconInactive"),
       help: t("help.iconInactive"),
-      dataSelect: ["tabler:sun", "tabler:moon"]
+      options: ["tabler:sun", "tabler:moon"]
     },
-    //Aria
+    //Textarea
     {
       nameComp: "wrap",
       typeComp: "select",
       modelValue: (optionsValues as TextareaProps)["wrap"],
       label: t("label.wrap"),
       help: t("help.wrap"),
-      dataSelect: ["soft", "hard", "off"]
+      options: ["off", "soft", "hard"]
     },
     {
       nameComp: "rows",
@@ -411,12 +362,12 @@ export const layoutConfigOptions = <
     //Button
     {
       id: "modeButton",
-      nameComp: "mode",
+      nameComp: "variant",
       typeComp: "select",
-      modelValue: (optionsValues as ButtonProps)["mode"],
+      modelValue: (optionsValues as ButtonProps)["variant"],
       label: t("label.mode"),
       help: t("help.mode"),
-      dataSelect: ["primary", "outline", "ghost"]
+      options: ["primary", "outline", "ghost"]
     },
     {
       nameComp: "size",
@@ -424,7 +375,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as ButtonProps)["size"],
       label: t("label.size"),
       help: t("help.size"),
-      dataSelect: ["xs", "sm", "md", "lg", "xl"]
+      options: ["xs", "sm", "md", "lg", "xl"]
     },
     {
       id: "roundedButton",
@@ -433,7 +384,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as ButtonProps)["rounded"],
       label: t("label.rounded"),
       help: t("help.rounded"),
-      dataSelect: ["none", "md", "lg", "full"]
+      options: ["md", "lg", "none", "full"]
     },
     {
       nameComp: "color",
@@ -441,14 +392,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as ButtonProps)["color"],
       label: t("label.color"),
       help: t("help.color"),
-      dataSelect: ["theme", "neutral", "creative", "destructive"]
-    },
-    {
-      nameComp: "classIcon",
-      modelValue: (optionsValues as ButtonProps)["classIcon"],
-      label: t("label.classIcon"),
-      help: t("help.classIcon"),
-      typeComp: "aria"
+      options: ["neutral", "theme", "creative", "destructive"]
     },
     {
       nameComp: "icon",
@@ -456,7 +400,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as ButtonProps)["icon"],
       label: t("label.icon"),
       help: t("help.icon"),
-      dataSelect: ["mdi-light:check", "mdi-light:alert-circle", "mdi-light:email", "mdi-light:lock"]
+      options: ["mdi-light:check", "mdi-light:alert-circle", "mdi-light:email", "mdi-light:lock"]
     },
     {
       nameComp: "iconPosition",
@@ -464,7 +408,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as ButtonProps)["iconPosition"],
       label: t("label.iconPosition"),
       help: t("help.iconPosition"),
-      dataSelect: ["left", "right"]
+      options: ["start", "end"]
     },
     {
       id: "typeButton",
@@ -473,34 +417,34 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as ButtonProps)["type"],
       label: t("label.type"),
       help: t("help.type"),
-      dataSelect: ["button", "reset", "submit", "icon"]
+      options: ["icon", "button", "reset", "submit"]
     },
     //Pagination
     {
-      nameComp: "sizePage",
+      nameComp: "pageSize",
       typeComp: "select",
-      modelValue: (optionsValues as PaginationProps)["sizePage"],
+      modelValue: (optionsValues as PaginationProps)["pageSize"],
       label: t("label.sizePage"),
       help: t("help.sizePage"),
-      dataSelect: [2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+      options: [2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
     },
     {
-      nameComp: "sizesSelector",
+      nameComp: "pageSizes",
       typeComp: "select",
-      modelValue: (optionsValues as PaginationProps)["sizesSelector"],
+      modelValue: (optionsValues as PaginationProps)["pageSizes"],
       label: t("label.sizesSelector"),
       help: t("help.sizesSelector"),
       multiple: true,
       maxVisible: 0,
-      dataSelect: [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+      options: [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
     },
     {
-      nameComp: "visibleNumberPages",
+      nameComp: "visiblePages",
       typeComp: "select",
-      modelValue: (optionsValues as PaginationProps)["visibleNumberPages"],
+      modelValue: (optionsValues as PaginationProps)["visiblePages"],
       label: t("label.visibleNumberPages"),
       help: t("help.visibleNumberPages"),
-      dataSelect: [5, 6, 7, 8, 9, 10, 11]
+      options: [5, 10, 6, 7, 8, 9, 11]
     },
     {
       nameComp: "total",
@@ -508,27 +452,27 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as PaginationProps)["total"],
       label: t("label.total"),
       help: t("help.total"),
-      dataSelect: [100, 200, 500, 1000, 2000, 3000]
+      options: [100, 200, 500, 1000, 2000, 3000]
     },
     {
-      nameComp: "isInfoText",
+      nameComp: "infoText",
       typeComp: "switch",
-      modelValue: (optionsValues as PaginationProps)["isInfoText"],
+      modelValue: (optionsValues as PaginationProps)["infoText"],
       label: t("label.isInfoText"),
       help: t("help.isInfoText")
     },
     {
-      nameComp: "isPageSizeSelector",
+      nameComp: "pageSizeSelector",
       typeComp: "switch",
-      modelValue: (optionsValues as PaginationProps)["isPageSizeSelector"],
+      modelValue: (optionsValues as PaginationProps)["pageSizeSelector"],
       label: t("label.isPageSizeSelector"),
       help: t("help.isPageSizeSelector")
     },
     {
-      nameComp: "isHiddenNavigationButtons",
+      nameComp: "navigationButtons",
       typeComp: "switch",
-      modelValue: (optionsValues as PaginationProps)["isHiddenNavigationButtons"],
-      label: t("label.isHiddenNavigationButtons"),
+      modelValue: (optionsValues as PaginationProps)["navigationButtons"],
+      label: "navigationButtons",
       help: t("help.isHiddenNavigationButtons")
     },
     //Accordion
@@ -538,36 +482,16 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as AccordionProps)["animationDuration"],
       label: t("label.animationDuration"),
       help: t("help.animationDuration"),
-      dataSelect: [100, 200, 500, 700, 1000, 1500, 2000]
-    },
-    {
-      nameComp: "classItem",
-      modelValue: (optionsValues as AccordionProps)["classItem"],
-      label: t("label.classItem"),
-      help: t("help.classItem"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classTitle",
-      modelValue: (optionsValues as AccordionProps)["classTitle"],
-      label: t("label.classTitle"),
-      help: t("help.classTitle"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classSubtitle",
-      modelValue: (optionsValues as AccordionProps)["classSubtitle"],
-      label: t("label.classSubtitle"),
-      help: t("help.classSubtitle"),
-      typeComp: "aria"
+      options: [100, 200, 500, 700, 1000, 1500, 2000]
     },
     //Separator
     {
-      nameComp: "vertical",
-      modelValue: (optionsValues as SeparatorProps)["vertical"],
+      nameComp: "orientation",
+      modelValue: (optionsValues as SeparatorProps)["orientation"],
       label: t("label.vertical"),
       help: t("help.vertical"),
-      typeComp: "switch"
+      typeComp: "select",
+      options: ["horizontal", "vertical"]
     },
     {
       nameComp: "contentPosition",
@@ -575,7 +499,7 @@ export const layoutConfigOptions = <
       label: t("label.contentPosition"),
       help: t("help.contentPosition"),
       typeComp: "select",
-      dataSelect: ["right", "left", "center", "full"]
+      options: ["center", "start", "end", "full"]
     },
     {
       nameComp: "gradient",
@@ -583,7 +507,7 @@ export const layoutConfigOptions = <
       label: t("label.gradient"),
       help: t("help.gradient"),
       typeComp: "select",
-      dataSelect: [true, 10, 30, 50, 70, 80]
+      options: [true, 10, 30, 50, 70, 80]
     },
     {
       nameComp: "depth",
@@ -591,56 +515,7 @@ export const layoutConfigOptions = <
       label: t("label.depth"),
       help: t("help.depth"),
       typeComp: "select",
-      dataSelect: [1, 2, 3, 4, 5, 6, 7]
-    },
-    {
-      nameComp: "classBodyLine",
-      modelValue: (optionsValues as SeparatorProps)["classBodyLine"],
-      label: t("label.classBodyLine"),
-      help: t("help.classBodyLine"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classLine",
-      modelValue: (optionsValues as SeparatorProps)["classLine"],
-      label: t("label.classLine"),
-      help: t("help.classLine"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classContent",
-      modelValue: (optionsValues as SeparatorProps)["classContent"],
-      label: t("label.classContent"),
-      help: t("help.classContent"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classBodyLineLeft",
-      modelValue: (optionsValues as SeparatorProps)["classBodyLineLeft"],
-      label: t("label.classBodyLineLeft"),
-      help: t("help.classBodyLineLeft"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classLineLeft",
-      modelValue: (optionsValues as SeparatorProps)["classLineLeft"],
-      label: t("label.classLineLeft"),
-      help: t("help.classLineLeft"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classBodyLineRight",
-      modelValue: (optionsValues as SeparatorProps)["classBodyLineRight"],
-      label: t("label.classBodyLineRight"),
-      help: t("help.classBodyLineRight"),
-      typeComp: "aria"
-    },
-    {
-      nameComp: "classLineRight",
-      modelValue: (optionsValues as SeparatorProps)["classLineRight"],
-      label: t("label.classLineRight"),
-      help: t("help.classLineRight"),
-      typeComp: "aria"
+      options: [0, 1, 2, 5, 6, 7, 3, 4]
     },
     //Dialog
     {
@@ -650,7 +525,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as DialogProps)["size"],
       label: t("label.size"),
       help: t("help.size"),
-      dataSelect: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"]
+      options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"]
     },
     {
       nameComp: "position",
@@ -658,13 +533,12 @@ export const layoutConfigOptions = <
       label: t("label.position"),
       help: t("help.position"),
       typeComp: "select",
-      dataSelect: ["top", "bottom", "left", "right", "center", "bottom-left", "top-left", "bottom-right", "top-right"]
+      options: ["top", "bottom", "center", "left", "right", "bottom-left", "top-left", "bottom-right", "top-right"]
     },
     {
-      nameComp: "notAnimate",
-      modelValue: (optionsValues as DialogProps)["notAnimate"],
-      label: t("label.notAnimate"),
-      help: t("help.notAnimate"),
+      nameComp: "animated",
+      modelValue: (optionsValues as DialogProps)["animated"],
+      label: "animated",
       typeComp: "switch"
     },
     {
@@ -675,27 +549,25 @@ export const layoutConfigOptions = <
       typeComp: "switch"
     },
     {
-      nameComp: "withoutMargin",
-      modelValue: (optionsValues as DialogProps)["withoutMargin"],
-      label: t("label.withoutMargin"),
-      help: t("help.withoutMargin"),
+      nameComp: "margin",
+      modelValue: (optionsValues as DialogProps)["margin"],
+      label: "margin",
       typeComp: "switch"
     },
     {
-      nameComp: "notCloseBackground",
-      modelValue: (optionsValues as DialogProps)["notCloseBackground"],
-      label: t("label.notCloseBackground"),
-      help: t("help.notCloseBackground"),
+      nameComp: "closeOnBackdrop",
+      modelValue: (optionsValues as DialogProps)["closeOnBackdrop"],
+      label: "closeOnBackdrop",
       typeComp: "switch"
     },
     //FixWindow
     {
-      nameComp: "typePosition",
-      modelValue: (optionsValues as FixWindowProps)["typePosition"],
+      nameComp: "strategy",
+      modelValue: (optionsValues as FixWindowProps)["strategy"],
       label: t("label.typePosition"),
       help: t("help.typePosition"),
       typeComp: "select",
-      dataSelect: ["absolute", "fixed"]
+      options: ["absolute", "fixed"]
     },
     {
       id: "positionFixWindow",
@@ -704,12 +576,12 @@ export const layoutConfigOptions = <
       label: t("label.position"),
       help: t("help.position"),
       typeComp: "select",
-      dataSelect: [
+      options: [
         "top",
         "bottom",
+        "center",
         "left",
         "right",
-        "center",
         "bottom-left",
         "top-left",
         "bottom-right",
@@ -730,7 +602,7 @@ export const layoutConfigOptions = <
       label: t("label.eventOpen"),
       help: t("help.eventOpen"),
       typeComp: "select",
-      dataSelect: ["hover", "click", "mousedown", "mouseup", "dblclick", "contextmenu", "none"]
+      options: ["none", "click", "hover", "mousedown", "mouseup", "dblclick", "contextmenu"]
     },
     {
       nameComp: "eventClose",
@@ -738,15 +610,15 @@ export const layoutConfigOptions = <
       label: t("label.eventClose"),
       help: t("help.eventClose"),
       typeComp: "select",
-      dataSelect: ["hover", "click", "mousedown", "mouseup", "dblclick", "contextmenu", "none"]
+      options: ["none", "click", "hover", "mousedown", "mouseup", "dblclick", "contextmenu"]
     },
     {
-      nameComp: "delay",
-      modelValue: (optionsValues as FixWindowProps)["delay"],
+      nameComp: "openDelay",
+      modelValue: (optionsValues as FixWindowProps)["openDelay"],
       label: t("label.delay"),
       help: t("help.delay"),
       typeComp: "select",
-      dataSelect: [
+      options: [
         { id: 100, value: "100 ms" },
         { id: 200, value: "200 ms" },
         { id: 300, value: "300 ms" },
@@ -793,7 +665,7 @@ export const layoutConfigOptions = <
       label: t("label.type"),
       help: t("help.type"),
       typeComp: "select",
-      dataSelect: ["success", "warning", "info", "error", "neutral"]
+      options: ["success", "warning", "info", "error", "neutral"]
     },
     {
       id: "positionAlert",
@@ -802,7 +674,7 @@ export const layoutConfigOptions = <
       label: t("label.position"),
       help: t("help.position"),
       typeComp: "select",
-      dataSelect: ["top", "bottom", "left", "right", "center", "bottom-left", "top-left", "bottom-right", "top-right"]
+      options: ["top", "bottom", "center", "start", "end"]
     },
     {
       id: "sizeAlert",
@@ -811,7 +683,7 @@ export const layoutConfigOptions = <
       label: t("label.size"),
       help: t("help.size"),
       typeComp: "select",
-      dataSelect: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"]
+      options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"]
     },
     {
       nameComp: "title",
@@ -825,7 +697,7 @@ export const layoutConfigOptions = <
       modelValue: (optionsValues as AlertProps)["subtitle"],
       label: t("label.subtitle"),
       help: t("help.subtitle"),
-      typeComp: "aria"
+      typeComp: "textarea"
     },
     {
       nameComp: "displayTime",
@@ -833,17 +705,17 @@ export const layoutConfigOptions = <
       label: t("label.displayTime"),
       help: t("help.displayTime"),
       typeComp: "select",
-      dataSelect: [1000, 2000, 3000, 4000, 5000]
+      options: [1000, 2000, 3000, 4000, 5000]
     },
     //Badge
     {
       id: "modeBadge",
-      nameComp: "mode",
+      nameComp: "variant",
       typeComp: "select",
-      modelValue: (optionsValues as BadgeProps)["mode"],
+      modelValue: (optionsValues as BadgeProps)["variant"],
       label: t("label.mode"),
       help: t("help.mode"),
-      dataSelect: ["primary", "secondary", "outline", "neutral"]
+      options: ["neutral", "primary", "secondary", "outline"]
     },
     {
       nameComp: "point",

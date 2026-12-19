@@ -9,7 +9,7 @@
     EllipsisHorizontalIcon
   } from "@heroicons/vue/20/solid"
   import type { PaginationEmits, PaginationProps, PaginationSelectProps } from "./Pagination"
-  import { SelectExpose, SelectProps } from "fishtvue/select"
+  import type { SelectExpose, SelectProps } from "fishtvue/select"
   import { cn, mergeClasses } from "fishtvue/utils/tailwindHandler"
   import { fieldsOmit } from "fishtvue/utils/objectHandler"
   import Button from "fishtvue/button/Button.vue"
@@ -84,7 +84,8 @@
       resultArray = resultArray.slice(beforeCount - 1, afterCount)
       // ---------------
       const first = resultArray[0],
-        last = resultArray[resultArray.length - 1]
+        last = resultArray.at(-1)
+      if (first === undefined || last === undefined) return [0]
       return [
         first !== 1 ? (first - 1 > 1 ? [1, 0] : [1]) : [],
         resultArray,
@@ -276,7 +277,7 @@
     if (Array.isArray(value)) {
       activePage.value = value
         .filter((i) => typeof i === "number")
-        ?.reduce((active, page, index, array) => {
+        .reduce<number | undefined>((active, page, index, array) => {
           if (page === (activePage.value ?? 1)) {
             return array[index + 1]
           }

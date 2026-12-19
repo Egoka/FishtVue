@@ -10,15 +10,15 @@ const {t} = useI18n()
 const { data } = useAsyncData("tableStylesMode", () =>
     Promise.resolve(generateData(500, 'fruits', ['name', 'color', 'weightGrams',]))
 );
-const modeStyle = ref<FormProps["modeStyle"]>()
+const modeStyle = ref<FormProps["mode"]>()
 </script>
 
 <template>
   <Select
       :label="t('label.mode')"
       :help="t('help.mode')"
-      :dataSelect="dataSelectMode"
-      v-model="modeStyle"/>
+      :options="dataSelectMode"
+      :model-value="modeStyle" @update:model-value="modeStyle = $event === 'filled' || $event === 'outlined' || $event === 'underlined' ? $event : undefined"/>
   <Separator></Separator>
-  <Table columns summary filter :mode="modeStyle" :data-source="data as any[]" :countVisibleRows="5"></Table>
+  <Table columns summary filter :mode="modeStyle" :data-source="data as any[]" :visibleRows="5"></Table>
 </template>

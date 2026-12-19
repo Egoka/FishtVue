@@ -13,7 +13,7 @@
           type: 'success',
           title: t('content.alert.type.neutral.title'),
           displayTime: 3000,
-          position: 'top-right'
+          position: 'top'
         })
       ">
       {{ t("button.onlyTitle") }}
@@ -24,7 +24,7 @@
           type: 'success',
           subtitle: t('content.alert.type.neutral.subtitle'),
           displayTime: 3000,
-          position: 'top-right'
+          position: 'top'
         })
       ">
       {{ t("button.onlySubtitle") }}
@@ -36,7 +36,7 @@
           title: t('content.alert.type.neutral.title'),
           subtitle: t('content.alert.type.neutral.subtitle'),
           displayTime: 3000,
-          position: 'top-right'
+          position: 'top'
         })
       ">
       {{ t("button.open") }}

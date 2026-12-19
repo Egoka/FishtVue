@@ -99,14 +99,21 @@ describe("Nuxt module — auto-import компонентов", () => {
     expect(phantom, `нет в корневом barrel: ${phantom.join(", ")}`).toEqual([])
   })
 
-  it("покрывает все 23 компонента библиотеки, включая VirtualScroller", async () => {
+  it("покрывает все 25 компонентов библиотеки, включая VirtualScroller", async () => {
     await runSetup()
     const registered = addComponent.mock.calls.map(([arg]) => arg.name)
 
-    expect(rootBarrelComponents()).toHaveLength(23)
+    expect(rootBarrelComponents()).toHaveLength(25)
     expect(registered).toContain("Table")
     // VirtualScroller добавлен в barrel позже остальных и до 2026-09-05 отсутствовал в сводке.
     expect(registered).toContain("VirtualScroller")
+    for (const [name, path] of [
+      ["DatePicker", "date-picker"],
+      ["TimePicker", "time-picker"]
+    ]) {
+      const entry = addComponent.mock.calls.find(([arg]) => arg.name === name)
+      expect(entry?.[0].filePath).toMatch(new RegExp("/" + path + "$"))
+    }
   })
 
   it("уважает prefix", async () => {

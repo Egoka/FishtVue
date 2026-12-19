@@ -19,8 +19,9 @@ export const useSeoMetaFromDoc = (doc: PageCollection | null) => {
   const title = doc?.seo?.title ?? doc?.title
   const description = doc?.seo?.description ?? doc?.description ?? t("seo.doc.description")
   const image = `${site.url}${doc?.seo?.ogImage ?? doc?.image ?? "/og/banner.png"}`
-  const ogType = doc?.seo?.ogType ?? doc?.ogType ?? "website"
-  const robots = doc?.seo?.robots ?? doc?.robots ?? "index, follow"
+  const ogType = doc?.seo?.ogType ?? (typeof doc.meta?.ogType === "string" ? doc.meta?.ogType : undefined) ?? "website"
+  const robots =
+    doc?.seo?.robots ?? (typeof doc.meta?.robots === "string" ? doc.meta?.robots : undefined) ?? "index, follow"
   const author = doc?.seo?.author ?? "Egoka"
   const keywords = doc?.seo?.keywords
     ? [...doc.seo.keywords, "fishtvue", "fisht"]

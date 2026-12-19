@@ -10,7 +10,7 @@
 </script>
 
 <template>
-  <Select :label="t('label.mode')" :help="t('help.mode')" :dataSelect="dataSelectMode" v-model="modeStyle" />
+  <Select :label="t('label.mode')" :help="t('help.mode')" :options="dataSelectMode" v-model="modeStyle" />
   <Separator class="w-full"></Separator>
   <div :class="cn(...classDiv, 'mt-5', isOpen ? classDivActive : '')">
     {{ t("title.manualControl") }}

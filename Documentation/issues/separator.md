@@ -1,7 +1,7 @@
 ---
 title: Issues — Separator
 summary: Аудит Separator — все пункты закрыты, включая B10 (semantic tokens). A4-5/C17/E29.1/F31/L53/A2/B10 закрыты.
-updated: 2026-09-14
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/separator/
 related-doc: ../components/separator.md
@@ -87,7 +87,7 @@ related-doc: ../components/separator.md
 
 ### Что было сделано
 
-Family rename (тот же numeric tone, значение не менялось) на новый `surface` semantic-слот ([lib/theme/primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317), дефолт — точная копия `gray`-шкалы; `ColorName` union в [Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178)):
+Family rename (тот же numeric tone, значение не менялось) на новый `surface` semantic-слот ([lib/theme/primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317), дефолт — точная копия `gray`-шкалы; `ColorName` union в [Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207)):
 
 - `via-neutral-200 dark:via-neutral-800 to-neutral-200 dark:to-neutral-800` → `via-surface-200 dark:via-surface-800 to-surface-200 dark:to-surface-800` ([Separator.vue:77,109](../../lib/separator/Separator.vue#L77))
 - `bg-neutral-200 dark:bg-neutral-800` → `bg-surface-200 dark:bg-surface-800` ([Separator.vue:78,110](../../lib/separator/Separator.vue#L78))

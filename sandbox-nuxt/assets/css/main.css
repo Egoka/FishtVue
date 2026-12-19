@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @source "../../../lib";
+@source not "../../../lib/**/*.test.ts";
 @source "../../../playground/shared";
 
 @custom-variant dark (&:where(.dark, .dark *));

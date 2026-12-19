@@ -63,7 +63,7 @@
   <Separator class="w-full" />
   <Split
     class="relative rounded-lg border dark:border-gray-800"
-    :styles="{ panel: 'h-28' }"
+    :classes="{ panel: 'h-28' }"
     :panels="[
       { name: 't1', title: 'First' },
       { name: 't2', title: 'Second' }

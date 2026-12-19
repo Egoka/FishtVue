@@ -66,11 +66,15 @@ describe("Issue 1 — fail-closed + dev-диагностика", () => {
     // shadow-3xs (не существует ни в v3, ни в v4): матчится правилом shadow, но значение пустое.
     // shadow-xs из исходного аудита реализован в волне 2 (Issue 5) — см. v4Extensions.test.ts,
     // transition-discrete — в волне 3 (Issue 4), см. v4Utilities.test.ts.
-    it.each(["shadow-3xs", "content-none"])("%s → undefined + warn", (classValue) => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-      expect(tailwind(classValue)).toBeUndefined()
-      expect(warn).toHaveBeenCalledTimes(1)
-    })
+    // content-none теперь поддерживается. Проверяем ошибочный суффикс и небезопасные значения.
+    it.each(["shadow-3xs", "content-none-invalid", "content-[]", "content-[x;color:red]", "content-[x{}]"])(
+      "%s → undefined + warn",
+      (classValue) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+        expect(tailwind(classValue)).toBeUndefined()
+        expect(warn).toHaveBeenCalledTimes(1)
+      }
+    )
 
     it("JS-интерполяция undefined в arbitrary value (кейс из сандбокса: Select ms-[undefinedpx])", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {})

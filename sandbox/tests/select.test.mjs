@@ -1,6 +1,12 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { chapters, groups, parseSelectJson, makeOptions, selectionText } from "../../playground/shared/testing/select.ts"
+import {
+  chapters,
+  groups,
+  parseSelectJson,
+  makeOptions,
+  selectionText
+} from "../../playground/shared/testing/select.ts"
 
 const cases = chapters.flatMap((c) => c.items)
 

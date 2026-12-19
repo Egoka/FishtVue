@@ -4,5 +4,5 @@ import {useI18n} from "vue-i18n";
 const {t} = useI18n()
 </script>
 <template>
-  <Table :noData="t('message.noData')"></Table>
+  <Table :emptyText="t('message.noData')"></Table>
 </template>

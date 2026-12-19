@@ -1,12 +1,5 @@
 <template>
-  <svg
-    version="1.1"
-    stroke="currentColor"
-    viewBox="0 0 80 80"
-    x="0px"
-    xml:space="preserve"
-    xmlns="http://www.w3.org/2000/svg"
-    y="0px">
+  <svg version="1.1" stroke="currentColor" viewBox="0 0 80 80" x="0px" xmlns="http://www.w3.org/2000/svg" y="0px">
     <path
       d="M10,40c0,0,0-0.4,0-1.1c0-0.3,0-0.8,0-1.3c0-0.3,0-0.5,0-0.8c0-0.3,0.1-0.6,0.1-0.9c0.1-0.6,0.1-1.4,0.2-2.1
 		c0.2-0.8,0.3-1.6,0.5-2.5c0.2-0.9,0.6-1.8,0.8-2.8c0.3-1,0.8-1.9,1.2-3c0.5-1,1.1-2,1.7-3.1c0.7-1,1.4-2.1,2.2-3.1

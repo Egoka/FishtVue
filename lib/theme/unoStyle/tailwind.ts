@@ -175,6 +175,8 @@ type ModifierClass = {
   abstract: string
 }
 type tailwindOptions = {
+  /** В class компонента могут находиться внешние CSS-классы без правила Uno. */
+  allowExternalClasses?: boolean
   selector: string
   darkSelector: string
 }
@@ -417,7 +419,7 @@ export function tailwind(
   } else {
     const groups = baseUtility.match(RegStyles)?.groups
     if (!(groups?.style && StylesNames.has(groups?.style))) {
-      warnUnsupported(classStyle, "no matching rule")
+      if (!options.allowExternalClasses || classStyle !== baseUtility) warnUnsupported(classStyle, "no matching rule")
       return
     }
     value = stylesRules[groups?.style].getValue(groups.className)

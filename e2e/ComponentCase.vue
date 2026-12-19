@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { onMounted, ref } from "vue"
+  import { computed, onMounted, ref } from "vue"
   import Button from "fishtvue/button"
   import Input from "fishtvue/input"
   import Textarea from "fishtvue/textarea"
@@ -15,25 +15,48 @@
   import Dialog from "fishtvue/dialog"
   import FixWindow from "fishtvue/fixwindow"
   import Menu, { MenuGroup, MenuItem } from "fishtvue/menu"
+  import type { SelectProps } from "fishtvue/select"
   import Select, { SelectGroup, SelectItem } from "fishtvue/select"
   import Pagination from "fishtvue/pagination"
-  import Calendar from "fishtvue/calendar"
+  import Calendar, { type CalendarValue } from "fishtvue/calendar"
+  import DatePicker from "fishtvue/date-picker"
+  import TimePicker from "fishtvue/time-picker"
   import TextEditor from "fishtvue/texteditor"
   import Form, { FormSection, FormField } from "fishtvue/form"
   import Table, { Column, ColumnGroup } from "fishtvue/table"
   import Split from "fishtvue/split"
   import VirtualScroller from "fishtvue/virtualscroller"
 
-  defineProps({ name: { type: String, required: true } })
+  const props = defineProps({ name: { type: String, required: true } })
   const ready = ref(false)
   const count = ref(0)
   const text = ref("")
-  const city = ref("")
+  const fruit = ref<SelectProps["modelValue"]>("")
+  const city = ref<SelectProps["modelValue"]>("")
   const active = ref(false)
   const visible = ref(true)
   const page = ref(1)
-  const date = ref(new Date(2024, 0, 10, 12))
-  const values = ref({ login: "" })
+  const date = ref<CalendarValue>(new Date("2024-01-10T12:00:00Z"))
+  const values = ref<Record<string, unknown>>({ login: "" })
+  const result = computed(() => {
+    switch (props.name) {
+      case "button":
+        return count.value
+      case "pagination":
+        return page.value
+      case "switch":
+        return active.value
+      case "select":
+        return fruit.value
+      case "calendar":
+      case "date-picker":
+        return date.value instanceof Date ? date.value.getUTCDate() : null
+      case "time-picker":
+        return date.value instanceof Date ? date.value.getUTCHours() : null
+      default:
+        return text.value
+    }
+  })
   const rows = [
     { name: "Zoe", age: 30 },
     { name: "Ada", age: 20 }
@@ -77,7 +100,7 @@
       ><MenuGroup title="File"><MenuItem v-on="{ click: () => (text = 'saved') }">Save</MenuItem></MenuGroup></Menu
     >
     <template v-else-if="name === 'select'">
-      <Select v-model="text" label="Fruit">
+      <Select v-model="fruit" label="Fruit">
         <SelectGroup title="Fruit"><SelectItem value="orange" label="Orange" /></SelectGroup>
       </Select>
       <div id="cities">
@@ -89,13 +112,20 @@
       </Select>
     </template>
     <Pagination v-else-if="name === 'pagination'" v-model="page" :total="100" :page-size="10" />
-    <Calendar v-else-if="name === 'calendar'" v-model="date" label="Date" />
+    <Calendar v-else-if="name === 'calendar'" v-model="date" timezone="UTC" label="Date" />
+    <DatePicker v-else-if="name === 'date-picker'" v-model="date" timezone="UTC" />
+    <TimePicker
+      v-else-if="name === 'time-picker'"
+      :model-value="date instanceof Date ? date : null"
+      timezone="UTC"
+      hour-cycle="24"
+      @update:model-value="date = $event" />
     <TextEditor v-else-if="name === 'texteditor'" v-model="text" label="Content" />
     <Form
       v-else-if="name === 'form'"
       v-model:form-fields="values"
       submit-button="Submit"
-      v-on="{ submit: () => (text = values.login) }">
+      v-on="{ submit: () => (text = String(values.login ?? '')) }">
       <FormSection title="User"
         ><FormField name="login" type-component="Input" label="Login" :rules="[{ type: 'required' }]"
       /></FormSection>
@@ -115,16 +145,6 @@
         ><div style="height: 40px">{{ item }}</div></template
       >
     </VirtualScroller>
-    <output>{{
-      name === "button"
-        ? count
-        : name === "pagination"
-          ? page
-          : name === "calendar"
-            ? date?.getDate()
-            : name === "switch"
-              ? active
-              : text
-    }}</output>
+    <output>{{ result }}</output>
   </main>
 </template>

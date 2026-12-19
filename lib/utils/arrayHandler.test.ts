@@ -299,6 +299,18 @@ describe("Testing array handler", () => {
   })
 
   describe("reorderArray function", () => {
+    it("не вставляет undefined при перестановке в пустом массиве", () => {
+      const empty: number[] = []
+      reorderArray(empty, 0, 1)
+      expect(empty).toStrictEqual([])
+    })
+
+    it("перемещает существующий элемент со значением undefined", () => {
+      const items = [undefined, 1]
+      reorderArray(items, 0, 1)
+      expect(items).toStrictEqual([1, undefined])
+    })
+
     it("should move element from index 2 to index 4", () => {
       const array = [1, 2, 3, 4, 5]
       reorderArray(array, 2, 4)

@@ -8,7 +8,7 @@
 </script>
 
 <template>
-  <Select :dataSelect="data" classMaskQuery="custom-mask-query-class" v-model="selectedItem"> </Select>
+  <Select :classes="{ mark: 'custom-mask-query-class' }" :options="data" v-model="selectedItem"> </Select>
 </template>
 
 <style scoped>

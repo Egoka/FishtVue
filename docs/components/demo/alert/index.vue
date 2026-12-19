@@ -15,14 +15,11 @@
     layoutConfigOptions<AlertProps>(optionsValues.value, [
       "title",
       "subtitle",
-      // @ts-ignore
       "typeAlert",
-      // @ts-ignore
       "sizeAlert",
-      // @ts-ignore
       "positionAlert",
       "displayTime",
-      "notAnimate",
+      "animated",
       "closeButton",
       "class"
     ])
@@ -31,7 +28,7 @@
 
 <template>
   <Demo v-model="optionsValues" :options="options" title="Alert">
-    <Button mode="outline" @click="openAlert(optionsValues)">
+    <Button variant="outline" @click="openAlert(optionsValues)">
       {{ t("button.open") }}
     </Button>
   </Demo>

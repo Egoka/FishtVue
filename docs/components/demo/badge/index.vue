@@ -5,14 +5,7 @@
 
   const optionsValues = ref<BadgeProps>({})
   const options = computed<DemoOption[]>(() =>
-    layoutConfigOptions<BadgeProps>(optionsValues.value, [
-      // @ts-ignore
-      "modeBadge",
-      "point",
-      "closeButton",
-      "class",
-      "classContent"
-    ])
+    layoutConfigOptions<BadgeProps>(optionsValues.value, ["modeBadge", "point", "closeButton", "class"])
   )
 </script>
 

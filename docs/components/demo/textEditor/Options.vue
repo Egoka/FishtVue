@@ -4,7 +4,7 @@
 
 <template>
   <TextEditor
-    :paramsTextEditor="{
+    :editorProps="{
       options: {
         debug: 'info',
         placeholder: 'Compose an epic...'

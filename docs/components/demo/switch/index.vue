@@ -8,7 +8,6 @@
   const options = computed<DemoOption[]>(() =>
     layoutConfigOptions<SwitchProps>(optionsValues.value, [
       "switchingType",
-      //@ts-ignore
       "modeSwitch",
       "rounded",
       "iconActive",

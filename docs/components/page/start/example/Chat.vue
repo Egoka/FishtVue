@@ -27,13 +27,13 @@
 </script>
 
 <template>
-  <Split :panels="panels" :styles="{ separator: 'bg-black/10 dark:bg-white/20' }">
+  <Split :panels="panels" :classes="{ separator: 'bg-black/10 dark:bg-white/20' }">
     <template #chats>
       <div class="overflow-auto flex flex-col gap-6 h-[82vh] max-h-[1040px]">
         <div class="flex flex-col gap-6 pt-7 pb-2 -mb-2 px-5 sticky top-0 bg-stone-100 dark:bg-stone-900 z-11">
           <div class="flex items-center justify-between gap-6 text-color">
             <div class="text-2xl font-medium text-black dark:text-zinc-300">{{ t("start.example.chat.title") }}</div>
-            <Button type="icon" icon="plus" mode="ghost"> {{ t("button.add") }}</Button>
+            <Button type="icon" icon="plus" variant="ghost"> {{ t("button.add") }}</Button>
           </div>
         </div>
         <div class="pr-5 pl-2">
@@ -106,9 +106,9 @@
             </div>
           </div>
           <div class="flex items-center gap-2 mt-3">
-            <Button type="icon" icon="phone" mode="ghost"> {{ t("button.add") }}</Button>
-            <Button type="icon" icon="magnifying-glass" mode="ghost"> {{ t("button.search") }}</Button>
-            <Button type="icon" icon="ellipsis-horizontal" mode="ghost"> {{ t("button.more") }}</Button>
+            <Button type="icon" icon="phone" variant="ghost"> {{ t("button.add") }}</Button>
+            <Button type="icon" icon="magnifying-glass" variant="ghost"> {{ t("button.search") }}</Button>
+            <Button type="icon" icon="ellipsis-horizontal" variant="ghost"> {{ t("button.more") }}</Button>
           </div>
         </div>
         <div ref="chatContainer" class="flex-1 overflow-y-auto flex flex-col gap-8 py-8 px-6">
@@ -149,11 +149,11 @@
         </div>
         <div class="p-4 flex items-end justify-between gap-2 border-t border-black/10 dark:border-white/20">
           <div class="flex items-end gap-1 flex-1">
-            <Button type="icon" icon="face-smile" mode="ghost"> {{ t("button.add") }}</Button>
-            <Button type="icon" icon="paper-clip" mode="ghost"> {{ t("button.add") }}</Button>
-            <Aria :rows="1" width="100%"></Aria>
+            <Button type="icon" icon="heroicons:face-smile" variant="ghost"> {{ t("button.add") }}</Button>
+            <Button type="icon" icon="paper-clip" variant="ghost"> {{ t("button.add") }}</Button>
+            <Textarea :rows="1" width="100%"></Textarea>
           </div>
-          <Button type="icon" icon="lucide:send" mode="ghost"> {{ t("button.add") }}</Button>
+          <Button type="icon" icon="lucide:send" variant="ghost"> {{ t("button.add") }}</Button>
         </div>
       </div>
     </template>

@@ -1,7 +1,7 @@
 ---
 title: Component class
 summary: Базовый класс Component<T>, lifecycle, инжекция стилей, getOptions/t/setStyle. t() с fallback chain (active → default → key) с 2026-05-20 + опциональный params для interpolation/CLDR-pluralization (Wave 3.5) с 2026-06-19. Generic narrowing contract (D21) + HMR style-dedup задокументированы 2026-06-14.
-updated: 2026-09-14
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -9,6 +9,8 @@ since: 0.2.11
 # Component class
 
 ## 1. Overview
+
+[ClassComponent](../../lib/types.d.ts#L82) выводит типы listener из всех перегрузок `Emits`. В шаблоне проверяются payload для `v-model` и обработчиков событий, в том числе с именами в kebab-case. Общие атрибуты включают `id`, `role`, `tabindex` и ARIA. [Component.setStyle](../../lib/component/index.ts#L164) допускает внешние имена CSS-классов.
 
 `Component<T>` — внутренний базовый класс, инстанцируемый каждым SFC из `lib/`. Он связывает компонент с активным `FishtVue` instance: резолвит `componentsOptions[T]`, читает локаль, инжектит стили в `@layer fishtvue`. Без `Component<T>` компонент не получит global config, локализацию и не интегрируется в общую CSS-инфраструктуру.
 
@@ -55,7 +57,7 @@ lib/component/
 
 Шаги стилизации:
 
-1. Внутри computed/SFC: `Button.setStyle([tw-классы], { consumer })` — как правило через `const { cls, raw, pick } = Button.resolveClasses(props)`: `cls(key, …base)` сам собирает `consumer` из `componentsOptions.Button.classes[key]`, `props.classes[key]` и (для `root`) `options.class`/`props.class` ([component/index.ts:182](../../lib/component/index.ts#L182), dev-patterns §2 B–D).
+1. Внутри computed/SFC: `Button.setStyle([tw-классы], { consumer })` — как правило через `const { cls, raw, pick } = Button.resolveClasses(props)`: `cls(key, …base)` сам собирает `consumer` из `componentsOptions.Button.classes[key]`, `props.classes[key]` и (для `root`) `options.class`/`props.class` ([component/index.ts:183](../../lib/component/index.ts#L183), dev-patterns §2 B–D).
 2. `cn(stylesComp, consumer)` (из `tailwindHandler`) сливает массив через `clsx + tailwind-merge`; сегмент потребителя всегда последний — twMerge отдаёт ему конфликт. Под `config.unstyled` шаги 3–6 пропускаются: возвращается `"fv " + consumer` ([component/index.ts:156](../../lib/component/index.ts#L156)) — UA-preflight `fv` и классы потребителя живут, тема нет.
 3. Каждый класс конвертится в CSS через `tailwind(item, { selector: ".fv-{name}", darkSelector })`.
 4. Уникальный CSS добавляется в `listOfCssComponents` (per-component реестр).
@@ -240,7 +242,7 @@ layers && layers.length
 
 ### Security
 
-- Инжекция через `useStyle` создаёт `<style>` element. Требует `style-src 'unsafe-inline'` или nonce в CSP. Опциональный `nonce` поддерживается через `StyleOptions.nonce` ([Theme.d.ts:249](../../lib/theme/Theme.d.ts#L249)) — но `Component.__setStyle()` его не пробрасывает (см. Known issues).
+- Инжекция через `useStyle` создаёт `<style>` element. Требует `style-src 'unsafe-inline'` или nonce в CSP. Опциональный `nonce` поддерживается через `StyleOptions.nonce` ([Theme.d.ts:252](../../lib/theme/Theme.d.ts#L252)) — но `Component.__setStyle()` его не пробрасывает (см. Known issues).
 - Нет `eval`, `new Function`, динамических импортов.
 - `cssComponents: Map<NamesComponents, string>` — глобальная мапа без TTL, может расти (за счёт уникальных tw-комбинаций).
 
@@ -349,7 +351,7 @@ describe("Component class", () => {
 
 ### Incomplete or stubbed behavior
 
-- `__setStyle` не пробрасывает `nonce` в `useStyle`, хотя `StyleOptions.nonce` поддерживается ([Theme.d.ts:249](../../lib/theme/Theme.d.ts#L249)). При жёстком CSP без `'unsafe-inline'` это блокер.
+- `__setStyle` не пробрасывает `nonce` в `useStyle`, хотя `StyleOptions.nonce` поддерживается ([Theme.d.ts:252](../../lib/theme/Theme.d.ts#L252)). При жёстком CSP без `'unsafe-inline'` это блокер.
 
 ### Skipped tests
 

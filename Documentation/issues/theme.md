@@ -1,7 +1,7 @@
 ---
 title: Issues — Theme system
 summary: Аудит theme. Issue 1 (runtime theme API usePreset/updatePreset/updatePrimaryPalette/updateSurfacePalette/$dt/palette) ✅ resolved 2026-07-02 через CSS-variable indirection — close Wave 3.3. B10 (surface-токен как 23-й именованный цвет + первый батч из 11 компонентов) ✅ resolved 2026-07-04 — theme-часть Wave 9 закрыта, residual (8 компонентов + Alert-эпик) трекается в issues/README.md. Остаются coverage themes/ (J46), tree-shaking primitive (K52), RTL tokens (F31).
-updated: 2026-09-06
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support
 source: lib/theme/
 related-doc: ../architecture/theme.md
@@ -247,7 +247,7 @@ Documentation [2.Theming.md](../../docs/content/ru/3.Configuration/2.Theming.md)
 
 - **Категория:** B10
 - **Severity:** ~~medium~~
-- **Где:** [primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317), [Theme.d.ts:163-187](../../lib/theme/Theme.d.ts#L163-L187)
+- **Где:** [primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317), [Theme.d.ts:181–211](../../lib/theme/Theme.d.ts#L181-L211)
 
 > **Status (2026-07-04): ✅ resolved (theme-часть Wave 9).** `updateSurfacePalette` (Issue 1, ✅ 2026-07-02) писал `semantic.surface`/`--fv-surface-{tone}`, но ни один компонент не ссылался на `bg-surface-*`/`text-surface-*`/etc. — `surface` не был именем в `primitive.ts.colors`, поэтому такие классы были бы fail-closed-дропнуты движком. Фикс — добавлен `surface` как 23-й именованный цвет (дефолт — точная копия `gray`), **без правок** `unoStyle/unoRules.ts` (цветовые regex собираются динамически через `Object.keys(colors).join("|")` — новое имя подхватывается автоматически). Тест: [unoStyle/colorVars.test.ts](../../lib/theme/unoStyle/colorVars.test.ts) `describe("surface slot — structural token, same mechanism as named colors (Wave 9)")`.
 >

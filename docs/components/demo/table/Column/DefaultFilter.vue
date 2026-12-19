@@ -10,8 +10,8 @@
   )
   const columns = ref<TableProps["columns"]>([
     { dataField: "model", caption: t("caption.model") },
-    { dataField: "color", caption: t("caption.color"), isFilter: true, defaultFilter: "Black" },
-    { dataField: "priceUSD", caption: t("caption.priceUSD"), isFilter: true }
+    { dataField: "color", caption: t("caption.color"), filterable: true, defaultFilter: "Black" },
+    { dataField: "priceUSD", caption: t("caption.priceUSD"), filterable: true }
   ])
 </script>
 

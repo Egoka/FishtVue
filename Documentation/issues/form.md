@@ -1,7 +1,7 @@
 ---
 title: Issues — Form
 summary: Аудит Form. Все numbered issues закрыты — XSS (1), validation i18n (6), branch coverage (8) 2026-06-03; compound `<Form><FormField>`/`<FormSection>` API (2), open typeField + registerFieldType (3), native submit + FormData (4), SSR/sideEffects/exports/unstyled (5), date locale via Calendar (7), motion/RTL/print + G34 expose (9) 2026-06-13; B10 color-часть (structural `gray-*` → `surface-*`) 2026-07-04. Severity matrix 0/0/0/0; файл остаётся active — историческая B10-заметка ниже уточнена (Form-инстанс мигрирован, библиотечная Wave 9 в целом — нет).
-updated: 2026-07-04
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/form/
 related-doc: ../components/form.md
@@ -155,7 +155,7 @@ Validation rules возвращали хардкоден английские de
 
 ### Что сделано ✅
 
-[calendar.md Issue 8](./calendar.md) закрыт 2026-05-11: Calendar сам прокидывает `getActiveLocale()` в `<DatePicker :locale>` (priority `props > options > active > "en"`, [Calendar.vue:101–104](../../lib/calendar/Calendar.vue#L101-L104)). Form **не инжектит** `locale`/`paramsDatePicker.locale` — поэтому Calendar-поля внутри Form наследуют активную локаль автоматически. Закрыто Form-scoped тестом ([Form.test.ts](../../lib/form/Form.test.ts) → "leaves date-field locale to Calendar self-localization under active locale").
+[calendar.md Issue 8](./calendar.md) закрыт 2026-05-11: Calendar сам прокидывает `getActiveLocale()` в `<DatePicker :locale>` (priority `props > options > active > "en"`, [Calendar.vue:55](../../lib/calendar/Calendar.vue#L55)). Form **не инжектит** `locale`/`paramsDatePicker.locale` — поэтому Calendar-поля внутри Form наследуют активную локаль автоматически. Закрыто Form-scoped тестом ([Form.test.ts](../../lib/form/Form.test.ts) → "leaves date-field locale to Calendar self-localization under active locale").
 
 ### Acceptance criteria
 
@@ -184,7 +184,7 @@ Branch coverage `Form.vue` поднят **78.91% → 80.6%** (statements 95.73%,
 
 ### ~~B10 (colors)~~ ✅ resolved 2026-07-04 (structural part)
 
-Все hardcoded `gray-*` structural-классы Form мигрированы на именованный semantic-цвет `surface` (23-й named color в [primitive.ts](../../lib/theme/primitive.ts), по умолчанию — точная копия `gray`-шкалы; включён в `ColorName` union, [Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178)) с сохранением тех же числовых tone и opacity-суффиксов — family rename, не value change:
+Все hardcoded `gray-*` structural-классы Form мигрированы на именованный semantic-цвет `surface` (23-й named color в [primitive.ts](../../lib/theme/primitive.ts), по умолчанию — точная копия `gray`-шкалы; включён в `ColorName` union, [Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207)) с сохранением тех же числовых tone и opacity-суффиксов — family rename, не value change:
 
 - Section-divider border: `border-gray-900/10 dark:border-gray-100/10` → `border-surface-900/10 dark:border-surface-100/10` ([Form.vue:203](../../lib/form/Form.vue#L203)).
 - `insert.beforeText` slot prefix: `text-gray-500` → `text-surface-500` (`classBeforeSlot`, [Form.vue:216](../../lib/form/Form.vue#L216)).

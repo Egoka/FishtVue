@@ -1,7 +1,7 @@
 ---
 title: Issues — Locale system
 summary: Аудит locale — coverage 0% (Issue 1 open). Fallback chain ✅ 2026-05-20, interpolation + pluralization ✅ 2026-06-19 (Wave 3.5, Component.t(key, params?) + Intl.PluralRules), packaging ✅ волна 2 (Issue 5). only en/ru bundled. Открыты: coverage, RTL-flag в NameLocale, date/number locale.
-updated: 2026-09-06
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support
 source: lib/locale/
 related-doc: ../architecture/locale.md
@@ -50,13 +50,13 @@ related-doc: ../architecture/locale.md
 
 ~~См. [config.md Issue 3](./done/config.md) — fallback логика должна быть в `t(key)` через config-уровень.~~
 
-> ✅ **resolved 2026-05-20** — `Component.t(key)` ([component/index.ts:191](../../lib/component/index.ts#L191)) реализует fallback chain `messages[active][key] → messages[default][key] → key` (dot-path через `objectHandler.get`), возвращает `string` (key как last resort). См. [locale.md §3/§18](../architecture/locale.md#3-how-it-works).
+> ✅ **resolved 2026-05-20** — `Component.t(key)` ([component/index.ts:234](../../lib/component/index.ts#L234)) реализует fallback chain `messages[active][key] → messages[default][key] → key` (dot-path через `objectHandler.get`), возвращает `string` (key как last resort). См. [locale.md §3/§18](../architecture/locale.md#3-how-it-works).
 
 ## ~~Issue 3: Нет interpolation / pluralization~~ ✅ resolved 2026-06-19 (Wave 3.5)
 
 - **Категория:** F30
 - **Severity:** ~~high~~ ✅ resolved
-- **Где:** [Component.t(key, params?)](../../lib/component/index.ts#L191), [stringHandler.interpolate / selectPlural](../../lib/utils/stringHandler.ts)
+- **Где:** [Component.t(key, params?)](../../lib/component/index.ts#L234), [stringHandler.interpolate / selectPlural](../../lib/utils/stringHandler.ts)
 
 ### Что найдено
 

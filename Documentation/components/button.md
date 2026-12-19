@@ -1,7 +1,7 @@
 ---
 title: Button
 summary: Универсальная кнопка с variants (primary/outline/ghost), color, size, rounded, icon, loading.
-updated: 2026-09-14
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -9,6 +9,8 @@ since: 0.2.11
 # Button
 
 ## 1. Overview
+
+Для размеров [lg и xl](../../lib/button/Button.vue#L289) базовый размер текста задаёт `text-base`. Для `xs`, `sm` и `md` используется `text-sm`.
 
 `Button` — стандартная кнопка с тремя визуальными вариантами (`variant: primary | outline | ghost`), четырьмя цветовыми темами (`theme | neutral | creative | destructive`), пятью размерами (`xs | sm | md | lg | xl`), четырьмя вариантами рамки (`none | md | lg | full`), поддержкой иконки (через [Icons](./icons.md)), loading-индикатора и icon-only режима с tooltip через [FixWindow](./fix-window.md).
 

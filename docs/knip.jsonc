@@ -7,13 +7,14 @@
     "{layouts,pages}/**/*.vue!",
     "components/**/*.vue!",
     "composables/**/*.ts!",
+    "middleware/**/*.ts!",
     "content.config.ts!"
   ],
   "project": [
-    "{app,components,composables,layouts,pages,server}/**/*.{ts,vue}!",
+    "{app,components,composables,layouts,middleware,pages,server,utils}/**/*.{ts,vue}!",
     "assets/**/*.css!",
     "*.{ts,vue}!",
-    "scripts/*.js"
+    "scripts/*.{js,mjs}"
   ],
   "paths": { "~/*": ["./*"], "@/*": ["./*"] }
 }

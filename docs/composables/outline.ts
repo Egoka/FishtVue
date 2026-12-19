@@ -119,7 +119,7 @@ export function resolveHeaders(headers: MenuItem[], range?: Outline | Outline["l
   return ret
 }
 
-export function useActiveAnchor(container: Ref<HTMLElement>, marker: Ref<HTMLElement>) {
+export function useActiveAnchor(container: Ref<HTMLElement | null>, marker: Ref<HTMLElement | null>) {
   const onScroll = throttleAndDebounce(setActiveLink, 100)
 
   let prevActiveLink: HTMLAnchorElement | null = null
@@ -183,6 +183,8 @@ export function useActiveAnchor(container: Ref<HTMLElement>, marker: Ref<HTMLEle
   }
 
   function activateLink(hash: string | null) {
+    // Отложенный обработчик прокрутки может выполниться после смены страницы.
+    if (!container.value) return
     if (prevActiveLink) {
       prevActiveLink.removeAttribute("data-active")
     }

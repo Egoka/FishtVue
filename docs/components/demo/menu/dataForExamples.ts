@@ -1,14 +1,13 @@
-import type { GroupMenu } from "#fishtvue/menu"
-
+import type { MenuGroupData } from "#fishtvue/menu"
 type Translate = (key: string) => string
 
-export const groupsMenu = (t: Translate): Array<GroupMenu> => [
+export const groupsMenu = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
         title: t("title.profile"),
         icon: "user",
-        info: "<div>+1</div>"
+        info: "+1"
       },
       {
         title: t("title.billing"),
@@ -141,13 +140,13 @@ export const groupsMenu = (t: Translate): Array<GroupMenu> => [
     ]
   }
 ]
-export const groupsMenuMini = (t: Translate): Array<GroupMenu> => [
+export const groupsMenuMini = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
         title: t("title.profile"),
         // icon: "user",
-        info: "<div>+1</div>"
+        info: "+1"
       },
       {
         title: t("title.billing"),
@@ -167,13 +166,13 @@ export const groupsMenuMini = (t: Translate): Array<GroupMenu> => [
     ]
   }
 ]
-export const groupsMenuSeparatorMini = (t: Translate): Array<GroupMenu> => [
+export const groupsMenuSeparatorMini = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
         title: t("title.profile"),
         // icon: "user",
-        info: "<div>+1</div>"
+        info: "+1"
       },
       {
         title: t("title.billing"),
@@ -202,7 +201,7 @@ export const groupsMenuSeparatorMini = (t: Translate): Array<GroupMenu> => [
     ]
   }
 ]
-export const groupsMenuSubmenuMini = (t: Translate): Array<GroupMenu> => [
+export const groupsMenuSubmenuMini = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
@@ -375,7 +374,7 @@ export const groupHorizontal = (t: Translate) => [
       {
         title: t("title.profile"),
         icon: "",
-        info: "<div>+1</div>"
+        info: "+1"
       },
       {
         title: t("title.billing"),
@@ -453,7 +452,7 @@ export const groupHorizontal = (t: Translate) => [
     ]
   }
 ]
-export const icons = (t: Translate): Array<GroupMenu> => [
+export const icons = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {
@@ -521,7 +520,7 @@ export const icons = (t: Translate): Array<GroupMenu> => [
     ]
   }
 ]
-export const onlyIcons = (t: Translate): Array<GroupMenu> => [
+export const onlyIcons = (t: Translate): Array<MenuGroupData> => [
   {
     items: [
       {

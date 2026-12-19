@@ -14,12 +14,12 @@
 
 <template>
   <Table
-    :countVisibleRows="5"
+    :visibleRows="5"
     :data-source="data as any[]"
     :pagination="{
       visible: true,
-      sizePage: 10,
-      sizesSelector: [10, 25, 50]
+      pageSize: 10,
+      pageSizes: [10, 25, 50]
     }">
   </Table>
 </template>

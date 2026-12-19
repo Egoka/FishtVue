@@ -22,8 +22,8 @@
         class="custom-toolbar-class flex flex-row items-center justify-between w-full px-5 text-left font-semibold text-xl">
         {{ t("nameTable") }}
         <div>
-          <Button type="icon" icon="material-symbols:add-rounded" mode="outline">Add</Button>
-          <Button type="icon" icon="material-symbols:refresh-rounded" mode="outline">Update</Button>
+          <Button type="icon" icon="material-symbols:add-rounded" variant="outline">Add</Button>
+          <Button type="icon" icon="material-symbols:refresh-rounded" variant="outline">Update</Button>
         </div>
       </div>
     </template>

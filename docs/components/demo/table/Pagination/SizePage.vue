@@ -19,15 +19,15 @@
     type="number"
     :label="t('label.sizePage')"
     :help="t('help.sizePage')"
-    :dataSelect="dataSelectMode"
-    v-model="sizePage" />
+    :model-value="sizePage"
+    @update:model-value="sizePage = Number($event) || 1" />
   <Separator></Separator>
   <Table
-    :countVisibleRows="5"
+    :visibleRows="5"
     :data-source="data as any[]"
     :pagination="{
       visible: true,
-      sizePage: +sizePage
+      pageSize: +sizePage
     }">
   </Table>
 </template>

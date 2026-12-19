@@ -8,7 +8,7 @@
     "3-dots-rotate",
     "3-dots-scale",
     "3-dots-scale-middle",
-    "4-dots-goeey",
+    "4-dots-gooey",
     "4-dots-rotate",
     "6-dots-rotate",
     "6-dots-scale",
@@ -127,7 +127,7 @@
       <div class="absolute text-sm text-neutral-400 dark:text-neutral-700" style="translate: 25px 38px">
         {{ key + 1 }}
       </div>
-      <FixWindow type-position="absolute" :margin-px="5">
+      <FixWindow strategy="absolute" :margin-px="5">
         <div class="text-neutral-400 dark:text-neutral-700">
           {{ item }}
         </div>

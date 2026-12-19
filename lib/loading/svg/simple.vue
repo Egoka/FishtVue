@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { LoadingProps } from "fishtvue/loading"
+  import type { LoadingProps } from "fishtvue/loading"
 
   withDefaults(defineProps<LoadingProps>(), {
     animationDuration: 1000,

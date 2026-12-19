@@ -27,6 +27,21 @@ const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "lib/package.json"), 
 }
 
 describe("lib/package.json publish contract", () => {
+  it("не требует внешнего календаря даже как optional peer", () => {
+    for (const manifest of [pkg, JSON.parse(readFileSync("package.json", "utf8"))]) {
+      for (const field of ["dependencies", "devDependencies", "peerDependencies", "peerDependenciesMeta"]) {
+        expect(manifest[field] ?? {}).not.toHaveProperty("v-calendar")
+      }
+    }
+  })
+  it.each([".", "sandbox", "sandbox-nuxt", "docs"])("не устанавливает v-calendar через %s", (dir) => {
+    const manifest = JSON.parse(readFileSync(resolve(dir, "package.json"), "utf8"))
+    for (const field of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
+      expect(manifest[field] ?? {}).not.toHaveProperty("v-calendar")
+    }
+    const lock = readFileSync(resolve(dir, "pnpm-lock.yaml"), "utf8")
+    expect(lock.match(/\bv-calendar(?:@|:)/g)).toBeNull()
+  })
   it("marks the package side-effect-free for tree-shaking (Issue 5 — A2)", () => {
     // CSS инжектится в рантайме через lifecycle (onServerPrefetch/onMounted), а не на
     // import-time — поэтому модули чисты и `false` безопасен для tree-shaker'а.
@@ -72,9 +87,9 @@ describe("lib/package.json publish contract", () => {
  * Контракт зависимостей (Wave 2.1, категории A3 / I44 / K49). Vue-библиотека НЕ должна нести
  * `vue` в `dependencies` — иначе npm может поставить вторую копию Vue у потребителя (ломается
  * provide/inject, reactivity-контексты, plugin-дубли). Тяжёлые single-purpose deps
- * (v-calendar / @vueup/vue-quill / quill / gsap) тянулись ВСЕМИ потребителями даже без
- * Calendar/TextEditor/Select-анимации → переведены в optional peerDependencies (Calendar/
- * TextEditor lazy-грузят их, Select деградирует без gsap). См. calendar.md Issue 2/3,
+ * (@vueup/vue-quill / quill / gsap) тянулись ВСЕМИ потребителями даже без
+ * TextEditor/Select-анимации → переведены в optional peerDependencies.
+ * TextEditor загружает их по запросу, Select работает без gsap. См.
  * texteditor.md Issue 3, nuxt-module.md Issue 4.
  */
 describe("lib/package.json dependency contract (Wave 2.1)", () => {
@@ -91,7 +106,7 @@ describe("lib/package.json dependency contract (Wave 2.1)", () => {
   })
 
   it("moves heavy single-purpose deps to OPTIONAL peers (I44 — bundle bloat)", () => {
-    for (const dep of ["v-calendar", "@vueup/vue-quill", "quill", "gsap"]) {
+    for (const dep of ["@vueup/vue-quill", "quill", "gsap"]) {
       expect(deps[dep], `${dep} must NOT be a runtime dependency`).toBeUndefined()
       expect(peers[dep], `${dep} must be a peer dependency`).toBeDefined()
       expect(peersMeta[dep]?.optional, `${dep} must be optional`).toBe(true)
@@ -197,6 +212,17 @@ describe.skipIf(!hasDist)("dist/package.json root exports map (Issue 5c-b)", () 
 
   it("resolves fishtvue/module to the emitted Nuxt module entry (nuxt-module.md Issue 10)", () => {
     expect(exp["./module"]).toMatchObject({ types: "./module/index.d.ts", import: "./module/index.mjs" })
+  })
+
+  it("публикует Calendar, DatePicker и TimePicker без прежнего движка", () => {
+    const dist = resolve(process.cwd(), "dist")
+    const manifest = JSON.parse(readFileSync(resolve(dist, "package.json"), "utf8"))
+    for (const entry of ["./calendar", "./date-picker", "./time-picker", "./utils/calendarHandler"]) {
+      for (const field of ["import", "types"]) {
+        const body = readFileSync(resolve(dist, manifest.exports[entry][field]), "utf8")
+        expect(body).not.toContain("v-calendar")
+      }
+    }
   })
 
   it("points every concrete export target at a file that exists in dist (Issue 10)", () => {

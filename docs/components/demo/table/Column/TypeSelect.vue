@@ -9,12 +9,12 @@
     Promise.resolve(generateData(500, "hotels", ["name", "country", "stars"]))
   )
   const columns = ref<TableProps["columns"]>([
-    { dataField: "name", caption: t("caption.name"), type: "string", isFilter: true },
-    { dataField: "country", caption: t("caption.country"), type: "select", isFilter: true },
-    { dataField: "stars", caption: t("caption.stars"), type: "select", isFilter: true }
+    { dataField: "name", caption: t("caption.name"), type: "string", filterable: true },
+    { dataField: "country", caption: t("caption.country"), type: "select", filterable: true },
+    { dataField: "stars", caption: t("caption.stars"), type: "select", filterable: true }
   ])
 </script>
 
 <template>
-  <Table :data-source="data as any[]" :countVisibleRows="5" :columns="columns"></Table>
+  <Table :data-source="data as any[]" :visibleRows="5" :columns="columns"></Table>
 </template>

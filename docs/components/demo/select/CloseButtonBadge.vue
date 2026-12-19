@@ -8,5 +8,5 @@
 </script>
 
 <template>
-  <Select :dataSelect="data" multiple closeButtonBadge v-model="selectedItems" />
+  <Select :options="data" multiple badgeCloseButton v-model="selectedItems" />
 </template>

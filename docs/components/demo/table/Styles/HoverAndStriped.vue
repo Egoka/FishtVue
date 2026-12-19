@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type {ITableStyles} from "fishtvue/table"
+import type {TableProps} from "fishtvue/table"
 import generateData from "~/components/demo/table/dataForExample";
 import {useI18n} from "vue-i18n";
 import { useAsyncData } from "#imports";
@@ -8,13 +8,13 @@ const {t} = useI18n()
 const { data } = useAsyncData("tableStylesHoverAndStriped", () =>
     Promise.resolve(generateData(5, 'fruits', ['name', 'color', 'weightGrams',]))
 );
-const styles = reactive<ITableStyles>({
-  hoverRows: "hover:bg-theme-100/10 dark:hover:bg-theme-900/10",
-  isStripedRows: false
+const styles = reactive<TableProps>({
+  classes: { rowHover: "hover:bg-theme-100/10 dark:hover:bg-theme-900/10" },
+  stripedRows: false
 })
 const hoverRows = ref(true)
 watch(hoverRows, () => {
-  styles.hoverRows = hoverRows.value ? "hover:bg-theme-100/10 dark:hover:bg-theme-900/10" : ""
+  styles.classes = { rowHover: hoverRows.value ? "hover:bg-theme-100/10 dark:hover:bg-theme-900/10" : "" }
 })
 </script>
 
@@ -27,14 +27,14 @@ watch(hoverRows, () => {
     </Switch>
     <Switch
         :label="t('label.isStripedRows')"
-        v-model="styles.isStripedRows"
+        v-model="styles.stripedRows"
         :switching-type="'switch'">
     </Switch>
   </div>
   <Separator></Separator>
   <Table
       :data-source="data as any[]"
-      :countVisibleRows="5"
-      :styles="styles">
+      :visibleRows="5"
+      v-bind="styles">
   </Table>
 </template>

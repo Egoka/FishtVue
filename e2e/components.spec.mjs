@@ -1,8 +1,6 @@
 import { test, expect } from "@playwright/test"
 import { names } from "../scripts/playgrounds.mjs"
 
-// Только ещё не опубликованные компоненты. После первого релиза удалить запись.
-const unpublished = new Set([])
 const scenarios = {
   Button: async (page, result) => {
     const button = page.getByRole("button", { name: "Increment" })
@@ -45,6 +43,7 @@ const scenarios = {
   Loading: async (page) => {
     await expect(page.locator("[data-loading]")).toHaveAttribute("role", "status")
     await expect(page.locator("[data-loading]")).toBeVisible()
+    await expect(page.locator("[data-loading] svg line")).toHaveCount(8)
   },
   Accordion: async (page) => {
     const trigger = page.getByText("Question")
@@ -97,13 +96,34 @@ const scenarios = {
     await expect(result).toHaveText("3")
   },
   Calendar: async (page, result) => {
-    await page.locator("[data-calendar]").first().click()
-    await page.locator(".vc-day.in-month").getByText("15", { exact: true }).first().click()
+    await page.locator("[data-calendar-control]").click()
+    await page.locator('[data-date-picker-day][data-date="2024-01-15"][data-outside=false]').click()
+    await expect(result).toHaveText("15")
+  },
+  DatePicker: async (page, result) => {
+    const day = page.locator('[data-date-picker-day][data-date="2024-01-15"][data-outside=false]')
+    await day.click()
+    await expect(day).toHaveAttribute("data-selected", "true")
+    await expect(result).toHaveText("15")
+  },
+  TimePicker: async (page, result) => {
+    const hours = page.locator("[data-time-picker]").getByRole("combobox").first()
+    await hours.click()
+    await page.getByRole("option", { name: "15", exact: true }).click()
+    await expect(hours).toHaveText("15")
     await expect(result).toHaveText("15")
   },
   TextEditor: async (page, result) => {
     await page.locator(".ql-editor").first().fill("Hello")
     await expect(result).toContainText("Hello")
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.locator("[data-switch-size]").click()
+    const editor = page.locator(".editor .ql-container")
+    await expect(editor).toBeVisible()
+    await expect(page.locator(".editor [data-button]")).toHaveAttribute("aria-label", /.+/)
+    await expect(editor).toHaveCSS("height", "674px")
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(editor).toHaveCSS("height", "480px")
   },
   Form: async (page, result) => {
     const submit = page.getByText("Submit", { exact: true }).first()
@@ -154,29 +174,12 @@ for (const name of names.values()) {
   if (name !== "Config" && !scenarios[name]) throw new Error("Добавьте E2E для " + name)
 }
 
-// Исключение только для уже опубликованного Split 1.0.2. Проверки local всегда строгие.
-function publishedSplitMismatch(messages) {
-  const details = messages.filter((m) => m !== "Hydration completed but contains mismatches.")
-  return (
-    details.length > 0 &&
-    details.every(
-      (m) =>
-        m.includes("Hydration style mismatch") &&
-        m.includes('rendered on server: style="flex: 50 1 0px"') &&
-        m.includes('expected on client: style="flex: 0 1 0px"') &&
-        m.includes("at <Split ")
-    )
-  )
-}
-
 for (const [name, check] of Object.entries(scenarios))
   test(name, async ({ page }, testInfo) => {
     const { source, version, entries, app } = testInfo.project.metadata
-    const key = name.toLowerCase()
-    if (source === "npm" && !entries.includes("./" + key)) {
-      test.skip(unpublished.has(name), "Ещё нет в npm " + version)
-      throw new Error("Пропал публичный компонент " + name)
-    }
+    const key = [...names].find(([, component]) => component === name)?.[0]
+    expect(key).toBeTruthy()
+    if (source === "npm") expect(entries, "Экспорт " + name).toContain("./" + key)
     const { errors, documents } = watchPageLoad(page)
     const hydration = []
     const configRequests = []
@@ -188,7 +191,10 @@ for (const [name, check] of Object.entries(scenarios))
     page.on("pageerror", (error) => errors.push(error.message))
     page.on("console", (message) => {
       if (/hydration.*mismatch/i.test(message.text())) hydration.push(message.text())
-      else if (/failed to resolve component|injection .* not found/i.test(message.text())) errors.push(message.text())
+      else if (
+        /failed to resolve component|missing template or render function|injection .* not found/i.test(message.text())
+      )
+        errors.push(message.text())
     })
     if (name === "Pagination") await page.setViewportSize({ width: 1280, height: 720 })
     const response = await page.goto("/e2e/" + key)
@@ -219,25 +225,54 @@ for (const [name, check] of Object.entries(scenarios))
     expect(errors).toEqual([])
     expect(configRequests.length, "Загрузка fishtvue/config").toBeGreaterThan(0)
     for (const url of configRequests) expect(url.includes("/lib/config/index.ts"), url).toBe(source === "local")
-    if (
-      app === "nuxt" &&
-      source === "npm" &&
-      name === "Split" &&
-      version === "1.0.2" &&
-      !process.env.FISHTVUE_STRICT_HYDRATION &&
-      publishedSplitMismatch(hydration)
-    ) {
-      test.fail(true, "Известное расхождение hydration в " + name + " 1.0.2")
-    }
     expect(hydration).toEqual([])
   })
-test("Демонстрационная страница", async ({ page }) => {
+test("Демонстрационная страница", async ({ page }, testInfo) => {
   const { errors, documents } = watchPageLoad(page)
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (/hydration.*mismatch|invalid prop: type check failed|failed to resolve component/i.test(message.text()))
+      errors.push(message.text())
+  })
   await page.goto("/")
   // SourceLink заполняет href только после mount. Одного заголовка из SSR недостаточно.
   await expect(page.locator("#playground-source")).toHaveAttribute("href", /^http/, { timeout: 20000 })
   expect(documents, "Первичная загрузка без перезагрузок Vite").toHaveLength(1)
   await expect(page.getByRole("heading", { name: /Welcome to the sandbox/ })).toBeVisible()
+  const background = page.locator("canvas[data-dot-background]")
+  await expect(background).toHaveAttribute("aria-hidden", "true")
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect
+      .poll(() =>
+        background.evaluate((canvas) => {
+          const ratio = window.devicePixelRatio
+          if (
+            canvas.width !== Math.round(window.innerWidth * ratio) ||
+            canvas.height !== Math.round(window.innerHeight * ratio)
+          )
+            return false
+          const pixels = canvas.getContext("2d").getImageData(0, 0, 100, 100).data
+          return pixels[3] === 255 && pixels.some((channel, i) => i % 4 === 0 && channel !== pixels[0])
+        })
+      )
+      .toBe(true)
+  }
+  if (testInfo.project.metadata.app === "nuxt") {
+    // Проверяем смену палитры уже смонтированного Canvas, включая режим reduced motion.
+    for (const colorScheme of ["dark", "light"]) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" })
+      await expect
+        .poll(() =>
+          background.evaluate((canvas) => {
+            const pixels = canvas.getContext("2d").getImageData(0, 0, 32, 32).data
+            const red = pixels.filter((_, i) => i % 4 === 0)
+            return red.sort()[red.length / 2]
+          })
+        )
+        .toBe(colorScheme === "dark" ? 0x17 : 0xf5)
+    }
+  }
   expect(errors).toEqual([])
 })
 
@@ -252,3 +287,32 @@ function watchPageLoad(page) {
   })
   return { errors, documents }
 }
+
+test("Общая страница Calendar сохраняет выбранные даты при пересоздании", async ({ page }) => {
+  const { errors, documents } = watchPageLoad(page)
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (/hydration.*mismatch|failed to resolve|unresolvable type reference/i.test(message.text()))
+      errors.push(message.text())
+  })
+  const response = await page.goto("/components/calendar#multiple")
+  expect(response.status()).toBe(200)
+  const section = page.locator("section#multiple")
+  const control = section.locator("[data-calendar-control]")
+  const model = section.locator("dl code")
+  await expect(control).toBeVisible()
+  await expect(model).toContainText("2026-12-12")
+  await expect(model).toContainText("2026-12-16")
+  await control.click()
+  await page.locator('[data-date-picker-day][data-date="2026-12-17"][data-outside=false]').click()
+  await expect(model).toContainText("2026-12-17")
+  await expect(section.locator("dl")).toContainText("Открыто")
+  await section.getByRole("button", { name: "Пересоздать" }).click()
+  await expect(section.locator("dl")).toContainText("Закрыто")
+  await expect(model).toContainText("2026-12-17")
+  await section.getByRole("button", { name: "Сбросить", exact: true }).click()
+  await expect(model).not.toContainText("2026-12-17")
+  await expect(model).toContainText("2026-12-12")
+  expect(documents).toHaveLength(1)
+  expect(errors).toEqual([])
+})

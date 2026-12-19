@@ -8,7 +8,7 @@
   type OptionInput = BaseOption & { typeComp: "input" } & InputProps
   type OptionSelect = BaseOption & { typeComp: "select" } & SelectProps
   type OptionSwitch = BaseOption & { typeComp: "switch" } & SwitchProps
-  type OptionTextarea = BaseOption & { typeComp: "aria" } & TextareaProps
+  type OptionTextarea = BaseOption & { typeComp: "textarea" } & TextareaProps
   export type DemoOption = OptionInput | OptionSelect | OptionSwitch | OptionTextarea
   export type DemoEmits = {
     (event: "update:modelValue", payload: any): void
@@ -18,11 +18,11 @@
 <script setup lang="ts">
   import { cn } from "#imports"
   import { ref, watch } from "vue"
-  import { createHighlighter } from "shiki"
-  import { isClient, useClipboard } from "@vueuse/core"
+  import { getDemoHighlighter } from "~/utils/demoHighlighter"
+  import { isClient, useClipboard, useElementSize } from "@vueuse/core"
   import { useI18n } from "vue-i18n"
-  import { process } from "std-env"
-  const { t } = useI18n()
+  import { generateExample } from "~/utils/generateExample"
+  const { t, locale } = useI18n()
   const props = defineProps<{
     modelValue: any
     title?: string
@@ -35,51 +35,59 @@
   // Стили
   const classes = ref({
     root:
-      "rounded-sm w-full relative my-4" +
+      "rounded-sm w-full relative my-4 " +
       "border border-dashed border-neutral-200 dark:border-neutral-700 " +
       "bg-neutral-50/70 dark:bg-neutral-800/70",
     demo:
-      "flex justify-center items-center overflow-auto p-8 gap-4 w-full h-full " +
+      "flex justify-center items-center overflow-auto px-2 py-6 gap-4 w-full min-h-40 min-w-0 " +
       "rounded-sm border border-neutral-200 dark:border-neutral-700 " +
       "text-neutral-950/5 dark:text-neutral-50/5 bg-[size:10px_10px] bg-fixed bg-[image:repeating-linear-gradient(315deg,currentColor_0,currentColor_1px,_transparent_0,_transparent_50%)]",
-    title: "font-asap font-bold text-neutral-400 dark:text-neutral-400",
+    title: "font-asap font-bold text-neutral-600 dark:text-neutral-300",
     blockBorder: "rounded-sm border border-neutral-200 dark:border-neutral-700"
   })
 
   // Инициализация Shiki
-  const highlighter = await createHighlighter({
-    themes: ["vitesse-light", "vitesse-dark"],
-    langs: ["vue", "javascript"]
-  })
+  const highlighter = import.meta.client ? await getDemoHighlighter() : null
 
-  const optionsValues = reactive<Record<string, any>>(props.modelValue)
+  const initialValues = { ...props.modelValue }
+  const fieldKeys = ["base", "label", "help", "message", "before", "after", "animation"]
+  const classKeys: Record<string, string[]> = {
+    InputLayout: fieldKeys,
+    Input: [...fieldKeys, "control", "passwordToggle"],
+    Textarea: [...fieldKeys, "control"],
+    Select: [...fieldKeys, "control", "list", "option", "mark"],
+    Accordion: ["item", "title", "header", "panel", "content"],
+    Alert: ["body", "title", "subtitle", "close", "icon", "content"],
+    Badge: ["content", "close", "point"],
+    Button: ["icon", "loading"],
+    Dialog: ["content", "backdrop", "close"],
+    FixWindow: ["content", "close"],
+    Separator: ["segment", "segmentStart", "segmentEnd", "line", "lineStart", "lineEnd", "content"],
+    Switch: ["control", "label", "help"]
+  }
+
+  function updateClass(key: string, value: unknown) {
+    const classes = { ...props.modelValue.classes }
+    if (value) classes[key] = value
+    else delete classes[key]
+    updateValue("classes", Object.keys(classes).length ? classes : undefined)
+  }
   const generatedCode = ref("")
   const highlightedCode = ref("")
-  const isMoveCode = ref(false)
+  const editor = ref<HTMLElement>()
+  const { width } = useElementSize(editor)
+  const narrow = computed(() => width.value < 720)
+  const expanded = ref(false)
 
   function updateGeneratedCode() {
-    const componentName = props.title
-    const optionsForComponent = props.options.filter((opt) => opt.nameComp && opt.modelValue)
-    if (optionsForComponent.length === 0) {
-      generatedCode.value = `<${componentName}></${componentName}>`
-    } else {
-      const attrs = optionsForComponent
-        .map((item) => {
-          if (item.typeComp === "switch") return item.modelValue ? item.nameComp : false
-          if (item.typeComp === "select" && item.multiple) return `${item.nameComp}="[${item.modelValue}]"`
-          return `${item.nameComp}="${item.modelValue}"`
-        })
-        .filter(Boolean)
-        .join("\n ")
-      generatedCode.value = `<${componentName} ${attrs ? `\n ${attrs}\n` : ""}></${componentName}>`
-    }
-    if (isClient) {
+    generatedCode.value = generateExample(props.title ?? "Component", props.modelValue)
+    if (isClient && highlighter) {
       const theme = colorMode.value === "light" ? "vitesse-light" : colorMode.value === "dark" ? "vitesse-dark" : ""
       highlightedCode.value = highlighter.codeToHtml(generatedCode.value, { lang: "vue", theme })
     }
   }
 
-  watch(() => props.options, updateGeneratedCode, { deep: true })
+  watch(() => props.modelValue, updateGeneratedCode, { deep: true })
 
   watch(() => colorMode.value, updateGeneratedCode)
 
@@ -90,8 +98,9 @@
   const clipboard = useClipboard()
   const copied = ref(false)
   let timeoutId: ReturnType<typeof setTimeout> | null = null
-  function copy() {
-    clipboard.copy(generatedCode.value || "")
+  async function copy() {
+    await clipboard.copy(generatedCode.value)
+    if (timeoutId) clearTimeout(timeoutId)
 
     copied.value = true
 
@@ -104,110 +113,132 @@
   })
 
   function updateValue(name: string, value: any) {
-    optionsValues[name] = value
-    emit("update:modelValue", optionsValues)
-  }
-  function useDevice() {
-    const userAgent = process.client ? navigator.userAgent.toLowerCase() : ""
-    const isMobile = /iphone|ipad|ipod|android|blackberry|windows phone|opera mini|silk/i.test(userAgent)
-    return {
-      isMobile
-    }
+    emit("update:modelValue", { ...props.modelValue, [name]: value })
   }
 </script>
-
 <template>
-  <div :class="cn(classes.root, props.class)">
-    <Split
-      :panels="[{ name: 'right' }, { name: 'left', size: 50, maxSize: 70, minSize: 25 }]"
-      class="min-h-[15rem] relative"
-      units="percentages">
-      <template #right>
-        <Split
-          direction="vertical"
-          units="percentages"
-          :panels="[{ name: 'component' }, { name: 'code', size: 30, maxSize: 70, minSize: 25 }]">
-          <template #component>
-            <div :class="cn('absolute top-2 left-3 pt-5 pl-4', classes.title)">
-              {{ props.title ?? t("Component") }}
-            </div>
-            <div :class="cn(classes.demo, props.classDemo)">
+  <div ref="editor" data-editor :data-narrow="narrow" :class="cn(classes.root, props.class)">
+    <ClientOnly>
+      <Split
+        :panels="[
+          { name: 'example', minSize: 42 },
+          { name: 'options', size: 45, minSize: 42, maxSize: 58 }
+        ]"
+        units="percentages"
+        class="relative min-h-60">
+        <template #example>
+          <div class="w-full min-w-0 p-2">
+            <h3 :class="cn('px-2 py-3', classes.title)">{{ props.title ?? t("Component") }}</h3>
+            <div data-editor-preview :class="cn(classes.demo, props.classDemo)">
               <slot />
             </div>
-          </template>
-          <template #code>
-            <div
-              :class="
-                cn('group', 'w-full h-full p-4 pt-10 overflow-auto', 'bg-white dark:bg-[#121212]', classes.blockBorder)
-              "
-              @pointermove="isMoveCode = true"
-              @pointerout="isMoveCode = false">
-              <div :class="cn('absolute top-2 left-5 rounded-sm px-2', 'bg-white dark:bg-[#121212]', classes.title)">
-                {{ t("Code") }}
+            <div :class="cn('mt-3 p-3 bg-white dark:bg-[#121212]', classes.blockBorder)">
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  v-if="narrow"
+                  type="button"
+                  class="py-2 font-semibold underline"
+                  :aria-expanded="expanded"
+                  @click="expanded = !expanded">
+                  {{ t("Code") }} {{ expanded ? "−" : "+" }}
+                </button>
+                <span v-else :class="classes.title">{{ t("Code") }}</span>
+                <button type="button" data-copy-example class="p-2 text-sm underline" @click="copy">
+                  {{ copied ? "✓" : t("CopyCode") }}
+                </button>
               </div>
-              <Button
-                type="icon"
-                :icon="copied ? 'lucide:check' : 'lucide:copy'"
-                classIcon="size-4 transition-all duration-300"
-                color="neutral"
-                mode="outline"
-                size="xs"
-                :aria-label="t('CopyCode')"
-                :class="[
-                  'absolute m-0 top-[11px] right-[11px] transition',
-                  useDevice().isMobile || isMoveCode ? 'opacity-100' : 'opacity-0'
-                ]"
-                tabindex="-1"
-                @click="copy" />
-              <div class="shiki" v-html="highlightedCode"></div>
-            </div>
-          </template>
-        </Split>
-      </template>
-      <template #left>
-        <div :class="cn('p-4', classes.blockBorder)">
-          <div :class="cn('p-4', classes.title)">
-            {{ t("Options") }}
-          </div>
-          <div :class="cn('relative flex flex-col gap-4 pt-4 overflow-auto min-h-96 max-h-[70vh]')">
-            <div v-for="option in options" :key="option.nameComp">
-              <Input
-                v-if="option.typeComp === 'input'"
-                v-bind="option"
-                mode="filled"
-                autocomplete="off"
-                clear
-                @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
-              <Select
-                v-if="option.typeComp === 'select'"
-                v-bind="option"
-                mode="filled"
-                noQuery
-                clear
-                @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
-              <Switch
-                v-if="option.typeComp === 'switch'"
-                v-bind="option"
-                switchingType="switch"
-                @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
-              <Textarea
-                v-if="option.typeComp === 'aria'"
-                v-bind="option"
-                mode="filled"
-                autocomplete="off"
-                clear
-                @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
+              <div
+                v-show="!narrow || expanded"
+                class="shiki max-h-72 overflow-auto"
+                data-example-code
+                v-html="highlightedCode"></div>
             </div>
           </div>
-        </div>
-      </template>
-    </Split>
+        </template>
+        <template #options>
+          <div :class="cn('min-w-0 p-3', classes.blockBorder)">
+            <div :class="cn('px-2 py-3', classes.title)">{{ t("Options") }}</div>
+            <div class="flex flex-col gap-5 px-1 pb-4" :class="{ 'max-h-[70vh] overflow-auto': !narrow }">
+              <button type="button" class="my-2 underline" @click="emit('update:modelValue', { ...initialValues })">
+                {{ locale === "ru" ? "Сбросить настройки" : "Reset options" }}
+              </button>
+              <div v-for="option in options" :key="option.nameComp" :data-option="option.nameComp">
+                <Input
+                  v-if="option.typeComp === 'input'"
+                  v-bind="option"
+                  mode="filled"
+                  autocomplete="off"
+                  clearable
+                  @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
+                <Select
+                  v-if="option.typeComp === 'select'"
+                  v-bind="option"
+                  mode="filled"
+                  :searchable="false"
+                  clearable
+                  @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
+                <Switch
+                  v-if="option.typeComp === 'switch'"
+                  v-bind="option"
+                  switchingType="switch"
+                  @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
+                <Textarea
+                  v-if="option.typeComp === 'textarea'"
+                  v-bind="option"
+                  mode="filled"
+                  autocomplete="off"
+                  clearable
+                  @update:modelValue="(value: any) => updateValue(option.nameComp, value)" />
+              </div>
+              <details v-if="title && classKeys[title]" class="py-2">
+                <summary class="cursor-pointer">classes</summary>
+                <Input
+                  v-for="key in classKeys[title]"
+                  :key="key"
+                  :label="key"
+                  :model-value="modelValue.classes?.[key]"
+                  clearable
+                  @update:model-value="updateClass(key, $event)" />
+              </details>
+            </div>
+          </div>
+        </template>
+      </Split>
+    </ClientOnly>
   </div>
 </template>
 <style scoped>
-  :deep(.shiki span.line) {
+  [data-editor-preview] {
+    justify-content: safe center;
+  }
+  [data-option] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  [data-option] :deep([data-switch-label]) {
+    white-space: normal;
+  }
+  /* Оставляем экземпляры контролов смонтированными при изменении ширины. */
+  [data-narrow="true"] :deep([data-split]) {
     display: block;
-    line-height: 0;
+    height: auto !important;
+  }
+  [data-narrow="true"] :deep([data-split] > [data-split-item]) {
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    overflow: visible;
+  }
+  [data-narrow="true"] :deep([data-split] > [data-split-separator]) {
+    display: none;
+  }
+  [data-example-code] :deep(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  :deep(.shiki span.line) {
+    line-height: 1.5;
   }
 
   :deep(.shiki span.line.highlight) {

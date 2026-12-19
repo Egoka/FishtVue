@@ -5,7 +5,7 @@
   const { t } = useI18n()
 </script>
 <template>
-  <div :class="[classDiv, 'mt-10']">
+  <div data-hover-demo :class="[classDiv, 'mt-10']">
     {{ t("title.hoverMe") }}
     <FixWindow>{{ t("title.dynamicWindow") }}</FixWindow>
   </div>

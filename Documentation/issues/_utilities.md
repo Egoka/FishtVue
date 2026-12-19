@@ -1,7 +1,7 @@
 ---
 title: Issues — Utilities (consolidated)
 summary: Сводный аудит 11 utility-handlers — большинство пунктов закрыто (`crypto.randomUUID`, locale-aware phone, Unicode caseing, rules i18n hook, packaging metadata, sort-stability документирована 2026-09-05, coverage dateHandler 72.61 → 92.2 с фиксом регистра AM/PM). Открытых пунктов нет.
-updated: 2026-09-05
+updated: 2026-12-19
 audit-checklist: 60-point (subset relevant) + Configuration support
 source: lib/utils/
 related-doc: ../utilities/
@@ -104,7 +104,7 @@ Issue снимается без действий.
 
 - **Категория:** D22 / API consistency
 - **Severity:** ~~low~~
-- **Где:** [objectHandler.ts:406](../../lib/utils/objectHandler.ts#L406)
+- **Где:** [objectHandler.ts:412](../../lib/utils/objectHandler.ts#L412)
 
 Поведение явно зафиксировано в JSDoc и регрессионном тесте. **Канон:** `deepMerge` мутирует и возвращает первый non-empty object аргумент; subsequent objects merge into it. Безопасный паттерн — `deepMerge(deepCopy(defaults), overrides)`. Тесты — [objectHandler.test.ts](../../lib/utils/objectHandler.test.ts) (`should mutate and return the first non-empty object argument`, `should preserve later inputs unchanged when first argument is deep-cloned`).
 

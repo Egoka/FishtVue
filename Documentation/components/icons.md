@@ -11,6 +11,8 @@ since: 0.2.11
 
 ## 1. Overview
 
+[Загрузка иконок](../../lib/icons/Icons.vue#L255) синхронно ищет локальную Heroicon при SSR. Если её нет, компонент обращается к Iconify после `onMounted`. При смене типа или размонтировании результат предыдущего запроса игнорируется.
+
 `Icons` — универсальный icon-компонент. Принимает `type: IconType` — имя из [Heroicons](https://heroicons.com) или [Iconify](https://icon-sets.iconify.design). Поддерживает `outline`/`solid` стили (для Heroicons) через `variant`. Опциональный `label` превращает декоративную иконку в семантическую (`role="img"` + `aria-label` на wrapper). Style/class — стандартные CSS.
 
 Stability: `stable` — 101 кейс (incl. tree-shaking it.each 37×2), coverage `Icons.vue` 93.93%+.
@@ -249,7 +251,7 @@ Wrapper-based pattern:
 ### Security
 
 - **Heroicons** — tree-shakeable const-реестр explicit named-импортов из `@heroicons/vue` (Issue 1), безопасны (модули из node_modules, без внешней сети).
-- **Iconify CDN risk.** `@iconify/vue` lazy-загружает SVG-data с `https://api.iconify.design` при первом render'е. Это создаёт:
+- **Iconify CDN risk.** `@iconify/vue` lazy-загружает SVG-data с `https://api.iconify.design` после монтирования. Это создаёт:
   - **CSP-конфликт.** Strict-CSP `connect-src 'self'` блокирует загрузку — иконки не появятся (тихая ошибка). Multi-tenant SaaS и enterprise обычно имеют такой CSP.
   - **Supply-chain risk.** Зависимость от внешнего CDN; компрометация `api.iconify.design` повлияет на потребителей.
   - **Offline failure.** Без сетевого доступа Iconify-иконки не отрисуются.

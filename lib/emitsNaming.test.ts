@@ -96,7 +96,7 @@ describe("Cross-cutting guard — emits naming (dev-patterns §2 H)", () => {
     // Точное число, а не `> 30`: при потере видимости событий (напр. новая форма сигнатуры)
     // счётчик просядет и тест упадёт, вместо того чтобы молча пропустить объявление.
     const total = files.reduce((sum, file) => sum + emitsOf(file).length, 0)
-    expect(total).toBe(70)
+    expect(total).toBe(83)
   })
 
   it("имена событий — kebab-case или update:/change:<camelProp>, без on*/is*/get*", () => {

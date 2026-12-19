@@ -6,7 +6,7 @@
 
   const { t } = useI18n()
   const optionsValues = ref<AccordionProps>({
-    dataSource: [
+    items: [
       {
         title: t("content.accordion.index.profileTitle"),
         subtitle: t("content.accordion.index.profileSubtitle")
@@ -31,15 +31,7 @@
     ]
   })
   const options = computed<DemoOption[]>(() =>
-    layoutConfigOptions<AccordionProps>(optionsValues.value, [
-      "multiple",
-      "animationDuration",
-      "icon",
-      "class",
-      "classItem",
-      "classTitle",
-      "classSubtitle"
-    ])
+    layoutConfigOptions<AccordionProps>(optionsValues.value, ["multiple", "animationDuration", "icon", "class"])
   )
 </script>
 

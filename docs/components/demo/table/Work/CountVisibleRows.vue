@@ -16,8 +16,9 @@
   <Select
     :label="t('label.countVisibleRows')"
     :help="t('help.countVisibleRows')"
-    :dataSelect="[3, 4, 5, 6, 7, 8]"
-    v-model="countVisibleRows" />
+    :options="[3, 4, 5, 6, 7, 8]"
+    :model-value="countVisibleRows"
+    @update:model-value="countVisibleRows = Number($event)" />
   <Separator></Separator>
-  <Table :countVisibleRows="countVisibleRows" :data-source="data as any[]"></Table>
+  <Table :visibleRows="countVisibleRows" :data-source="data as any[]"></Table>
 </template>

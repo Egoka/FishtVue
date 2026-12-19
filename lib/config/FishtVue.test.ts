@@ -7,6 +7,15 @@ import FishtVue, { useFishtVue, FishtVueSymbol } from "fishtvue/config"
 import { getDefaultLocale } from "fishtvue/config"
 import { cssComponents } from "fishtvue/component"
 
+vi.mock("vue", async () => {
+  const actualVue = await vi.importActual<typeof import("vue")>("vue")
+
+  return {
+    ...actualVue,
+    inject: () => undefined
+  }
+})
+
 describe("Testing config", () => {
   const expectText = "Start use FishtVue"
   const App = {
@@ -112,16 +121,6 @@ describe("Testing config", () => {
     beforeEach(() => {
       // Создаем приложение Vue
       app = createApp(App)
-      beforeEach(() => {
-        vi.mock("vue", async () => {
-          const actualVue = await vi.importActual<typeof import("vue")>("vue")
-
-          return {
-            ...actualVue,
-            inject: () => undefined
-          }
-        })
-      })
     })
     afterEach(() => {
       // @ts-ignore

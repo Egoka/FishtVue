@@ -326,15 +326,21 @@ export function fieldsPick<Structure extends Record<string | number, any>>(
   return pickFields?.reduce((acc, field) => {
     const value = get(structure, field as any)
     if (value !== undefined) {
-      const path = `${field as any}`.split(".")
-      let current = acc
-      for (let i = 0; i < path.length - 1; i++) {
-        // @ts-ignore
-        if (!current[path[i]]) current[path[i]] = {}
-        current = current[path[i]]
+      const path = String(field).split(".")
+      const leaf = path.pop()
+      if (leaf === undefined) return acc
+      let current: object = acc
+      for (const part of path) {
+        const child: unknown = Object.hasOwn(current, part) ? Reflect.get(current, part) : undefined
+        if (child && typeof child === "object") {
+          current = child
+        } else {
+          const nested = {}
+          Object.defineProperty(current, part, { value: nested, writable: true, enumerable: true, configurable: true })
+          current = nested
+        }
       }
-      // @ts-ignore
-      current[path[path.length - 1]] = value
+      Object.defineProperty(current, leaf, { value, writable: true, enumerable: true, configurable: true })
     }
     return acc
   }, {} as Structure) as unknown as Pick<Structure, Array<keyof Structure>[number]>
@@ -617,7 +623,7 @@ export function deepEquals<A, B>(a: A, b: B): boolean {
   if (a && b && typeof a == "object" && typeof b == "object") {
     const arrA = Array.isArray(a),
       arrB = Array.isArray(b)
-    let i, length, key
+    let i, length
 
     if (arrA && arrB) {
       length = a.length
@@ -644,9 +650,8 @@ export function deepEquals<A, B>(a: A, b: B): boolean {
     const keys = Object.keys(a)
     length = keys.length
     if (length !== Object.keys(b).length) return false
-    for (i = length; i-- !== 0; ) if (!Object.prototype.hasOwnProperty.call(b, keys[i])) return false
-    for (i = length; i-- !== 0; ) {
-      key = keys[i]
+    for (const key of keys) if (!Object.prototype.hasOwnProperty.call(b, key)) return false
+    for (const key of keys) {
       if (!deepEquals((a as Record<string, any>)[key], (b as Record<string, any>)[key])) return false
     }
     return true

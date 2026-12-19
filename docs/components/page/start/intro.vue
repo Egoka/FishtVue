@@ -33,7 +33,7 @@
         <Button
           icon="chevron-right"
           size="lg"
-          mode="outline"
+          variant="outline"
           class="font-semibold bg-neutral-100 dark:bg-neutral-900"
           @click="toPath('/components/components')">
           {{ t("start.intro.exploreComponent") }}

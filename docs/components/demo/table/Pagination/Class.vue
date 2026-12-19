@@ -11,7 +11,7 @@
 
 <template>
   <Table
-    :countVisibleRows="5"
+    :visibleRows="5"
     :data-source="data as any[]"
     :pagination="{
       visible: true,

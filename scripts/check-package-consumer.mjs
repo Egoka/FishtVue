@@ -83,9 +83,15 @@ assert.ok(html.includes("${label}"), html)
 `
     ])
   } else {
+    // Тот же переход на Vite 8, что и в песочнице Nuxt 4. Проект остаётся изолированным.
+    if (consumer === "nuxt4") {
+      copyFileSync(new URL("./nuxt-css-sourcemap.mjs", import.meta.url), join(workspace, "nuxt-css-sourcemap.mjs"))
+    }
     writeFileSync(
       join(workspace, "nuxt.config.ts"),
-      `export default defineNuxtConfig({
+      `${consumer === "nuxt4" ? 'import nuxtCssSourcemap from "./nuxt-css-sourcemap.mjs"' : ""}
+export default defineNuxtConfig({
+  ${consumer === "nuxt4" ? "vite: { plugins: [nuxtCssSourcemap] }," : ""}
   modules: ["fishtvue/module"],
   fishtvue: { prefix: "Fv" },
   nitro: { prerender: { routes: ["/"], failOnError: true } }

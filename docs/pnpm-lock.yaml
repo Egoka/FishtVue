@@ -49,23 +49,17 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       fishtvue:
-        specifier: ^1.0.2
-        version: 1.0.2(@nuxt/schema@3.21.11)(@vueup/vue-quill@1.5.5(vue@3.5.47(typescript@5.9.3)))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(gsap@3.13.0)(jiti@2.7.0)(magic-string@0.30.21)(mlly@1.8.2)(nuxt@3.21.11(@oxc-project/types@0.159.0)(@vue/compiler-sfc@3.5.47)(acorn@8.15.0)(better-sqlite3@12.11.1)(cac@6.7.14)(confbox@0.3.2)(db0@0.3.4(better-sqlite3@12.11.1))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(ioredis@5.8.1)(lightningcss@1.33.0)(magicast@0.5.5)(optionator@0.9.4)(rollup-plugin-visualizer@7.3.0(rollup@4.71.1))(rollup@4.71.1)(srvx@0.11.22)(terser@5.51.4)(typescript@5.9.3)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))(yaml@2.9.1))(oxc-parser@0.143.0)(quill@2.0.2)(unplugin@3.8.0(esbuild@0.28.2)(rollup@4.71.1)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)))(v-calendar@3.1.2(@popperjs/core@2.11.8)(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
+        specifier: file:../dist
+        version: file:../dist(@nuxt/schema@3.21.11)(@vueup/vue-quill@1.5.5(vue@3.5.47(typescript@5.9.3)))(gsap@3.13.0)(nuxt@3.21.11(@oxc-project/types@0.159.0)(@vue/compiler-sfc@3.5.47)(acorn@8.15.0)(better-sqlite3@12.11.1)(cac@6.7.14)(confbox@0.3.2)(db0@0.3.4(better-sqlite3@12.11.1))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(ioredis@5.8.1)(lightningcss@1.33.0)(magicast@0.5.5)(optionator@0.9.4)(rollup-plugin-visualizer@7.3.0(rollup@4.71.1))(rollup@4.71.1)(srvx@0.11.22)(terser@5.51.4)(typescript@5.9.3)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))(yaml@2.9.1))(quill@2.0.2)(vue@3.5.47(typescript@5.9.3))
       fuse.js:
         specifier: ^7.1.0
         version: 7.1.0
       gsap:
         specifier: ^3.12.5
         version: 3.13.0
-      lodash:
-        specifier: ^4.18.1
-        version: 4.18.1
       nuxt:
         specifier: ^3.21.11
         version: 3.21.11(@oxc-project/types@0.159.0)(@vue/compiler-sfc@3.5.47)(acorn@8.15.0)(better-sqlite3@12.11.1)(cac@6.7.14)(confbox@0.3.2)(db0@0.3.4(better-sqlite3@12.11.1))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(ioredis@5.8.1)(lightningcss@1.33.0)(magicast@0.5.5)(optionator@0.9.4)(rollup-plugin-visualizer@7.3.0(rollup@4.71.1))(rollup@4.71.1)(srvx@0.11.22)(terser@5.51.4)(typescript@5.9.3)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))(yaml@2.9.1)
-      p5i:
-        specifier: ^0.6.0
-        version: 0.6.0
       quill:
         specifier: 2.0.2 || ^2.0.4
         version: 2.0.2
@@ -75,9 +69,6 @@ importers:
       sanitize-html:
         specifier: ^2.16.0
         version: 2.17.0
-      std-env:
-        specifier: ^3.9.0
-        version: 3.10.0
       tailwind-merge:
         specifier: ^3.0.2
         version: 3.3.1
@@ -87,9 +78,6 @@ importers:
       ufo:
         specifier: ^1.6.1
         version: 1.6.4
-      v-calendar:
-        specifier: ^3.1.2
-        version: 3.1.2(@popperjs/core@2.11.8)(vue@3.5.47(typescript@5.9.3))
       vue:
         specifier: 3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -100,9 +88,6 @@ importers:
         specifier: ^4.6.4
         version: 4.6.5(vue@3.5.47(typescript@5.9.3))
     devDependencies:
-      '@types/lodash':
-        specifier: ^4.17.16
-        version: 4.17.20
       '@types/sanitize-html':
         specifier: ^2.15.0
         version: 2.16.0
@@ -112,6 +97,9 @@ importers:
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
+      playwright-core:
+        specifier: 1.66.0
+        version: 1.66.0
       shiki:
         specifier: ^3.2.1
         version: 3.13.0
@@ -274,10 +262,6 @@ packages:
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
-
-  '@babel/runtime@7.28.4':
-    resolution: {integrity: sha512-Q/N6JNWvIvPnLDvjlE1OUBLPQHH6l3CltCEsHIujp45zQUSSh8K+gHnaEX45yAT1nyngnINhvWtzN+Nb9D8RAQ==}
-    engines: {node: '>=6.9.0'}
 
   '@babel/template@7.27.2':
     resolution: {integrity: sha512-LPDZ85aEJyYSd18/DkjNh4/y1ntkE5KwUHWTiqgRxruuZL2F1yuHligVHLvcHY2vMHXttKFpJn6LwfI7cw7ODw==}
@@ -1724,9 +1708,6 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@popperjs/core@2.11.8':
-    resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
-
   '@poppinss/colors@4.1.6':
     resolution: {integrity: sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg==}
 
@@ -2296,9 +2277,6 @@ packages:
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
-  '@types/lodash@4.17.20':
-    resolution: {integrity: sha512-H3MHACvFUEiujabxhaI/ImO6gUrd8oOurg7LQtS7mbwIXA/cUqWrvBsaeJ23aZEPk1TAYkurjfMbSELfoCXlGA==}
-
   '@types/mdast@4.0.4':
     resolution: {integrity: sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==}
 
@@ -2308,9 +2286,6 @@ packages:
   '@types/parse-path@7.1.0':
     resolution: {integrity: sha512-EULJ8LApcVEPbrfND0cRQqutIOdiIgJ1Mgrhpy755r14xMohPTEpkV/k28SJvuOs9bHRFW8x+KeDAEPiGQPB9Q==}
     deprecated: This is a stub types definition. parse-path provides its own type definitions, so you do not need this installed.
-
-  '@types/resize-observer-browser@0.1.11':
-    resolution: {integrity: sha512-cNw5iH8JkMkb3QkCoe7DaZiawbDQEUX8t7iuQaRTyLOyQCR2h+ibBD4GJt7p5yhUHrlOeL7ZtbxNHeipqNsBzQ==}
 
   '@types/resolve@1.20.2':
     resolution: {integrity: sha512-60BCwRFOZCQhDncwQdxxeOEEkbc5dIMccYLwbxsS4TUNeVECQ/pBJ0j09mrHOl/JJvpRPGwO9SvE4nR2Nb/a4Q==}
@@ -2935,20 +2910,8 @@ packages:
     resolution: {integrity: sha512-0LrrStPOdJj+SPCCrGhzryycLjwcgUSHBtxNA8aIDxf0GLsRh1cKYhB00Gd1lDOS4yGH69+SNn13+TWbVHETFQ==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0, npm: '>=7.0.0'}
 
-  csstype@3.1.3:
-    resolution: {integrity: sha512-M1uQkMl8rQK/szD0LNhtqxIPLpimGm8sOBwU7lLnCpSbTyY3yeU1Vc7l4KT5zT4s/yOxHH5O7tIuuLOCnLADRw==}
-
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
-
-  date-fns-tz@2.0.1:
-    resolution: {integrity: sha512-fJCG3Pwx8HUoLhkepdsP7Z5RsucUi+ZBOxyM5d0ZZ6c4SdYustq0VMmOu6Wf7bli+yS/Jwp91TOCqn9jMcVrUA==}
-    peerDependencies:
-      date-fns: 2.x
-
-  date-fns@2.30.0:
-    resolution: {integrity: sha512-fnULvOpxnC5/Vg3NCiWelDsLiUc9bRwAPs/+LfTLNvetFCtCTN+yQz15C/fs4AwX1R9K5GLtLfn8QW+dWisaAw==}
-    engines: {node: '>=0.11'}
 
   date-fns@4.1.0:
     resolution: {integrity: sha512-Ukq0owbQXxa/U3EGtsdVBkR1w7KOQ5gIBqdH2hkvknzZPYvBxb/aa6E8L7tmjFtkwZBu3UXBbjIgPo/Ez4xaNg==}
@@ -3296,17 +3259,16 @@ packages:
     resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
     engines: {node: '>=8'}
 
-  fishtvue@1.0.2:
-    resolution: {integrity: sha512-i+DhQwta5stNN5ythFR6b5IW2e6KBBmxsGrJMDxxMaoEk7+9kv0FMRIX0nfy4E3+eEF/VIVjDNVo+DpkbUF7oA==}
+  fishtvue@file:../dist:
+    resolution: {directory: ../dist, type: directory}
     engines: {node: '>=18'}
     peerDependencies:
       '@nuxt/schema': '>=3.0.0'
-      '@vueup/vue-quill': ^1.2.0
+      '@vueup/vue-quill': ^1.5.5
       gsap: ^3.12.0
       nuxt: '>=3.0.0'
-      quill: ^2.0.0
-      v-calendar: ^3.0.0
-      vue: ^3.5.0
+      quill: 2.0.2 || ^2.0.4
+      vue: ^3.5.42
     peerDependenciesMeta:
       '@nuxt/schema':
         optional: true
@@ -3317,8 +3279,6 @@ packages:
       nuxt:
         optional: true
       quill:
-        optional: true
-      v-calendar:
         optional: true
 
   flat@6.0.1:
@@ -3863,9 +3823,6 @@ packages:
   lodash.uniq@4.5.0:
     resolution: {integrity: sha512-xfBaXQd9ryd9dlSDvnvI0lvxfLJlYAZzXomUYzLKtUeOQvOP5piqAWuGtrhWeqaXK9hhoM/iyJc5AV+XfsX3HQ==}
 
-  lodash@4.18.1:
-    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
-
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
 
@@ -4304,9 +4261,6 @@ packages:
       rolldown:
         optional: true
 
-  p5i@0.6.0:
-    resolution: {integrity: sha512-Hw+J6Fq0ovVnC/h+6wInwZZyAu63eUzFW030+OksWs+MGftExxckKpKG8BRMQakj27oLpVwZEt63jNO17fYwcw==}
-
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
 
@@ -4393,6 +4347,11 @@ packages:
 
   pkg-types@2.4.0:
     resolution: {integrity: sha512-07Fys7iVx0X6TcviMOgogM1Lk33ZyqOezMnU79S+kffWqwolG/5W9V8EgQSeYCIfFTYVgssRbnH630Oa2+soBA==}
+
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   postcss-calc@10.1.1:
     resolution: {integrity: sha512-NYEsLHh8DgG/PRH2+G9BTuUdtf9ViS+vdoQ0YA5OQdGsfN4ztiwtDWNtBl9EKeqNMFnIu8IKZ0cLxEQ5r5KVMw==}
@@ -4961,9 +4920,6 @@ packages:
     resolution: {integrity: sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==}
     engines: {node: '>= 0.8'}
 
-  std-env@3.10.0:
-    resolution: {integrity: sha512-5GS12FdOZNliM5mAOxFRg7Ir0pWz8MdpYm6AY6VPkGpbA7ZzmbzNcBJQ0GPvvyWgcY7QAhCgf9Uy89I03faLkg==}
-
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
@@ -5405,12 +5361,6 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
-  v-calendar@3.1.2:
-    resolution: {integrity: sha512-QDWrnp4PWCpzUblctgo4T558PrHgHzDtQnTeUNzKxfNf29FkCeFpwGd9bKjAqktaa2aJLcyRl45T5ln1ku34kg==}
-    peerDependencies:
-      '@popperjs/core': ^2.0.0
-      vue: ^3.2.0
-
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
     engines: {node: '>=18.12.0'}
@@ -5595,11 +5545,6 @@ packages:
         optional: true
       vite:
         optional: true
-
-  vue-screen-utils@1.0.0-beta.13:
-    resolution: {integrity: sha512-EJ/8TANKhFj+LefDuOvZykwMr3rrLFPLNb++lNBqPOpVigT2ActRg6icH9RFQVm4nHwlHIHSGm5OY/Clar9yIg==}
-    peerDependencies:
-      vue: ^3.2.0
 
   vue@3.5.47:
     resolution: {integrity: sha512-eb2WX28Y895u9wSVVDXr5pvipHb3U8wSvYqoT5UUqG5idmNjT169BDnhigOfkEP+zI6nDVnhHqZgrERpJ90M0w==}
@@ -5915,8 +5860,6 @@ snapshots:
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.20)
     transitivePeerDependencies:
       - supports-color
-
-  '@babel/runtime@7.28.4': {}
 
   '@babel/template@7.27.2':
     dependencies:
@@ -7440,8 +7383,6 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@popperjs/core@2.11.8': {}
-
   '@poppinss/colors@4.1.6':
     dependencies:
       kleur: 4.1.5
@@ -7868,8 +7809,6 @@ snapshots:
 
   '@types/json-schema@7.0.15': {}
 
-  '@types/lodash@4.17.20': {}
-
   '@types/mdast@4.0.4':
     dependencies:
       '@types/unist': 3.0.3
@@ -7879,8 +7818,6 @@ snapshots:
   '@types/parse-path@7.1.0':
     dependencies:
       parse-path: 7.1.0
-
-  '@types/resize-observer-browser@0.1.11': {}
 
   '@types/resolve@1.20.2': {}
 
@@ -8553,17 +8490,7 @@ snapshots:
     dependencies:
       css-tree: 2.2.1
 
-  csstype@3.1.3: {}
-
   csstype@3.2.4: {}
-
-  date-fns-tz@2.0.1(date-fns@2.30.0):
-    dependencies:
-      date-fns: 2.30.0
-
-  date-fns@2.30.0:
-    dependencies:
-      '@babel/runtime': 7.28.4
 
   date-fns@4.1.0: {}
 
@@ -8866,13 +8793,12 @@ snapshots:
     dependencies:
       to-regex-range: 5.0.1
 
-  fishtvue@1.0.2(@nuxt/schema@3.21.11)(@vueup/vue-quill@1.5.5(vue@3.5.47(typescript@5.9.3)))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(gsap@3.13.0)(jiti@2.7.0)(magic-string@0.30.21)(mlly@1.8.2)(nuxt@3.21.11(@oxc-project/types@0.159.0)(@vue/compiler-sfc@3.5.47)(acorn@8.15.0)(better-sqlite3@12.11.1)(cac@6.7.14)(confbox@0.3.2)(db0@0.3.4(better-sqlite3@12.11.1))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(ioredis@5.8.1)(lightningcss@1.33.0)(magicast@0.5.5)(optionator@0.9.4)(rollup-plugin-visualizer@7.3.0(rollup@4.71.1))(rollup@4.71.1)(srvx@0.11.22)(terser@5.51.4)(typescript@5.9.3)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))(yaml@2.9.1))(oxc-parser@0.143.0)(quill@2.0.2)(unplugin@3.8.0(esbuild@0.28.2)(rollup@4.71.1)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)))(v-calendar@3.1.2(@popperjs/core@2.11.8)(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3)):
+  fishtvue@file:../dist(@nuxt/schema@3.21.11)(@vueup/vue-quill@1.5.5(vue@3.5.47(typescript@5.9.3)))(gsap@3.13.0)(nuxt@3.21.11(@oxc-project/types@0.159.0)(@vue/compiler-sfc@3.5.47)(acorn@8.15.0)(better-sqlite3@12.11.1)(cac@6.7.14)(confbox@0.3.2)(db0@0.3.4(better-sqlite3@12.11.1))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(ioredis@5.8.1)(lightningcss@1.33.0)(magicast@0.5.5)(optionator@0.9.4)(rollup-plugin-visualizer@7.3.0(rollup@4.71.1))(rollup@4.71.1)(srvx@0.11.22)(terser@5.51.4)(typescript@5.9.3)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))(yaml@2.9.1))(quill@2.0.2)(vue@3.5.47(typescript@5.9.3)):
     dependencies:
       '@heroicons/vue': 2.2.0(vue@3.5.47(typescript@5.9.3))
       '@iconify/vue': 4.3.0(vue@3.5.47(typescript@5.9.3))
-      '@nuxt/kit': 4.7.1(@nuxt/schema@3.21.11)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@0.30.21)(mlly@1.8.2)(oxc-parser@0.143.0)(unplugin@3.8.0(esbuild@0.28.2)(rollup@4.71.1)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)))
       clsx: 2.1.1
-      csstype: 3.1.3
+      csstype: 3.2.4
       date-fns: 4.1.0
       lodash-es: 4.18.1
       tailwind-merge: 3.4.0
@@ -8883,17 +8809,6 @@ snapshots:
       gsap: 3.13.0
       nuxt: 3.21.11(@oxc-project/types@0.159.0)(@vue/compiler-sfc@3.5.47)(acorn@8.15.0)(better-sqlite3@12.11.1)(cac@6.7.14)(confbox@0.3.2)(db0@0.3.4(better-sqlite3@12.11.1))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(ioredis@5.8.1)(lightningcss@1.33.0)(magicast@0.5.5)(optionator@0.9.4)(rollup-plugin-visualizer@7.3.0(rollup@4.71.1))(rollup@4.71.1)(srvx@0.11.22)(terser@5.51.4)(typescript@5.9.3)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))(yaml@2.9.1)
       quill: 2.0.2
-      v-calendar: 3.1.2(@popperjs/core@2.11.8)(vue@3.5.47(typescript@5.9.3))
-    transitivePeerDependencies:
-      - confbox
-      - dotenv
-      - giget
-      - jiti
-      - magic-string
-      - mlly
-      - oxc-parser
-      - rolldown
-      - unplugin
 
   flat@6.0.1: {}
 
@@ -9502,8 +9417,6 @@ snapshots:
   lodash.memoize@4.1.2: {}
 
   lodash.uniq@4.5.0: {}
-
-  lodash@4.18.1: {}
 
   longest-streak@3.1.0: {}
 
@@ -10501,8 +10414,6 @@ snapshots:
       '@oxc-project/types': 0.159.0
       oxc-parser: 0.159.0
 
-  p5i@0.6.0: {}
-
   package-manager-detector@1.10.0: {}
 
   pako@1.0.11: {}
@@ -10586,6 +10497,8 @@ snapshots:
       confbox: 0.3.2
       exsolve: 1.3.1
       pathe: 2.0.3
+
+  playwright-core@1.66.0: {}
 
   postcss-calc@10.1.1(postcss@8.5.35):
     dependencies:
@@ -11316,8 +11229,6 @@ snapshots:
 
   statuses@2.0.2: {}
 
-  std-env@3.10.0: {}
-
   std-env@4.3.0: {}
 
   streamx@2.23.0:
@@ -11791,17 +11702,6 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  v-calendar@3.1.2(@popperjs/core@2.11.8)(vue@3.5.47(typescript@5.9.3)):
-    dependencies:
-      '@popperjs/core': 2.11.8
-      '@types/lodash': 4.17.20
-      '@types/resize-observer-browser': 0.1.11
-      date-fns: 2.30.0
-      date-fns-tz: 2.0.1(date-fns@2.30.0)
-      lodash: 4.18.1
-      vue: 3.5.47(typescript@5.9.3)
-      vue-screen-utils: 1.0.0-beta.13(vue@3.5.47(typescript@5.9.3))
-
   verkit@0.5.0: {}
 
   vfile-location@5.0.3:
@@ -11978,10 +11878,6 @@ snapshots:
       - rollup
       - unloader
       - webpack
-
-  vue-screen-utils@1.0.0-beta.13(vue@3.5.47(typescript@5.9.3)):
-    dependencies:
-      vue: 3.5.47(typescript@5.9.3)
 
   vue@3.5.47(typescript@5.9.3):
     dependencies:

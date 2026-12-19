@@ -1,8 +1,33 @@
 import test from "node:test"
+import nuxtCssSourcemap from "./nuxt-css-sourcemap.mjs"
 import assert from "node:assert/strict"
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { playground, sourceEntry, lib, repo } from "./playgrounds.mjs"
+import { playground, sourceEntry, lib, repo, names } from "./playgrounds.mjs"
+
+test("локальный typecheck завершается с ошибкой при единственной диагностике в ../lib/", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "fishtvue-types-"))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const cwd = join(root, "sandbox")
+  mkdirSync(cwd)
+  mkdirSync(join(root, "lib"))
+  writeFileSync(
+    join(cwd, "tsconfig.json"),
+    JSON.stringify({ files: ["index.ts"], compilerOptions: { strict: true, types: [] } })
+  )
+  writeFileSync(join(cwd, "index.ts"), 'import "../lib/example"')
+  writeFileSync(join(root, "lib/example.ts"), 'export const count: number = "wrong"')
+  const result = spawnSync(process.execPath, [join(repo, "scripts/typecheck-playground.mjs")], {
+    cwd,
+    env: { ...process.env, FISHTVUE_SOURCE: "local" },
+    encoding: "utf8"
+  })
+  assert.ifError(result.error)
+  assert.equal(result.status, 2)
+  assert.match(result.stdout + result.stderr, /\.\.[\\/]lib[\\/]example\.ts.*error TS2322/)
+})
 
 test("локальные entry и опубликованный пакет не смешиваются", () => {
   assert.throws(() => playground("vue", "unknown"), /FISHTVUE_SOURCE/)
@@ -23,7 +48,8 @@ test("локальные entry и опубликованный пакет не �
   assert.equal(sourceEntry("button"), join(lib, "button/Button.vue"))
   assert.equal(sourceEntry("plugins/nuxt.mjs"), join(lib, "plugins/nuxt.ts"))
   for (const [, name] of readFileSync(join(lib, "index.ts"), "utf8").matchAll(/default as (\w+)/g)) {
-    assert.ok(existsSync(sourceEntry(name.toLowerCase())), name)
+    const key = [...names].find(([, component]) => component === name)?.[0]
+    assert.ok(key && existsSync(sourceEntry(key)), name)
   }
 })
 
@@ -58,4 +84,18 @@ test("общие страницы покрывают все карточки к�
   for (const slug of slugs)
     assert.match(pages, new RegExp(`(?:^|\\n)\\s*"?${slug.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"?:`), slug)
   assert.equal(slugs.length, 21)
+})
+
+test("Nuxt 4 переносит css.devSourcemap в Vite 8 с сохранением явных настроек", () => {
+  for (const css of [true, false]) {
+    const config = { css: { devSourcemap: css }, dev: { sourcemap: { js: false } } }
+    assert.deepEqual(nuxtCssSourcemap.config(config), { dev: { sourcemap: { js: false, css } } })
+    assert.deepEqual(config.css, {})
+    assert.equal(nuxtCssSourcemap.config(config), undefined)
+  }
+  for (const sourcemap of [true, false, { css: true }, { css: false }]) {
+    const config = { css: { devSourcemap: true }, dev: { sourcemap } }
+    assert.equal(nuxtCssSourcemap.config(config), undefined)
+    assert.deepEqual(config, { css: {}, dev: { sourcemap } })
+  }
 })

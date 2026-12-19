@@ -4,7 +4,7 @@
   const { t } = useI18n()
 </script>
 <template>
-  <Button id="target-element" mode="outline">
+  <Button id="target-element" variant="outline">
     {{ t("title.hoverMe") }}
   </Button>
   <FixWindow :el="'#target-element'" mode="outlined">

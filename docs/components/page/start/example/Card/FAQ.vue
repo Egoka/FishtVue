@@ -38,6 +38,6 @@
       FAQ
       <span class="text-neutral-300 dark:text-neutral-700 font-normal">({{ t("start.FAQ.header") }})</span>
     </h1>
-    <Accordion :dataSource="faqData" class="h-80 max-h-80 overflow-auto" />
+    <Accordion :items="faqData" class="h-80 max-h-80 overflow-auto" />
   </div>
 </template>

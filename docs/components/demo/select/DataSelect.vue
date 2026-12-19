@@ -8,5 +8,5 @@
 </script>
 
 <template>
-  <Select :label="t('label.fruits')" :dataSelect="data" v-model="selectedValues" />
+  <Select :label="t('label.fruits')" :options="data" v-model="selectedValues" />
 </template>

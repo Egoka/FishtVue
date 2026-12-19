@@ -9,14 +9,14 @@
     Promise.resolve(generateData(500, "events", ["name", "createdAt", "updatedAt", "startDate", "endDate"]))
   )
   const columns = ref<TableProps["columns"]>([
-    { dataField: "name", caption: t("caption.name"), type: "string", isFilter: true },
-    { dataField: "createdAt", caption: t("caption.createdAt"), type: "date", isFilter: true },
-    { dataField: "updatedAt", caption: t("caption.updatedAt"), type: "date", isFilter: true },
-    { dataField: "startDate", caption: t("caption.startDate"), type: "date", isFilter: true },
-    { dataField: "endDate", caption: t("caption.endDate"), type: "date", isFilter: true }
+    { dataField: "name", caption: t("caption.name"), type: "string", filterable: true },
+    { dataField: "createdAt", caption: t("caption.createdAt"), type: "date", filterable: true },
+    { dataField: "updatedAt", caption: t("caption.updatedAt"), type: "date", filterable: true },
+    { dataField: "startDate", caption: t("caption.startDate"), type: "date", filterable: true },
+    { dataField: "endDate", caption: t("caption.endDate"), type: "date", filterable: true }
   ])
 </script>
 
 <template>
-  <Table :data-source="data" :countVisibleRows="5" :columns="columns"></Table>
+  <Table :data-source="data ?? []" :visibleRows="5" :columns="columns"></Table>
 </template>

@@ -1,11 +1,12 @@
 <script setup lang="ts">
+  import type { FormValues } from "fishtvue/form"
   import type { FieldInput, FormProps } from "#fishtvue/form"
   import { structureFields } from "./dataForExample"
   import { useI18n } from "vue-i18n"
   import { fruits } from "~/components/demo/select/dataForExample"
 
   const { t, locale } = useI18n()
-  const formValues = ref({
+  const formValues = ref<FormValues>({
     username: "",
     email: "",
     password: "",
@@ -283,11 +284,10 @@
           label: t("label.compareRuleCustom"),
           rules: {
             required: t("message.requiredRule"),
-            compare: {
-              compareFields: ["password"],
-              validationCallback(value, compareFields) {
+            custom: {
+              validationCallback(value) {
                 return {
-                  isInvalid: compareFields["password"] !== value,
+                  isInvalid: formValues.value.password !== value,
                   message: t("message.compareRule", { mail: value })
                 }
               }
@@ -299,10 +299,10 @@
           label: t("label.compareRuleBase"),
           rules: {
             required: true,
-            compare: {
-              validationCallback(value, compareFields) {
+            custom: {
+              validationCallback(value) {
                 return {
-                  isInvalid: compareFields["password"] !== value
+                  isInvalid: formValues.value.password !== value
                 }
               }
             }
@@ -314,12 +314,12 @@
 </script>
 
 <template>
-  <Form :structure="structure" structureClass="pb-6" structureClassGrid="mt-2" v-model:formFields="formValues">
+  <Form :classes="{ section: 'pb-6', grid: 'mt-2' }" :structure="structure" v-model:formFields="formValues">
     <template #itemTitle="{ structure }">
-      <h2 v-if="structure?.title?.length" class="mt-5 text-xl font-semibold leading-7 text-gray-900 dark:text-gray-100">
+      <h2 v-if="structure?.title" class="mt-5 text-xl font-semibold leading-7 text-gray-900 dark:text-gray-100">
         {{ structure?.title }}
       </h2>
-      <p v-if="structure?.description?.length" class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
+      <p v-if="structure?.description" class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
         {{ structure?.description }}
       </p>
     </template>

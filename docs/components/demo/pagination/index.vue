@@ -8,12 +8,12 @@
     layoutConfigOptions<PaginationProps>(optionsValues.value, [
       "total",
       "mode",
-      "sizePage",
-      "sizesSelector",
-      "visibleNumberPages",
-      "isInfoText",
-      "isPageSizeSelector",
-      "isHiddenNavigationButtons",
+      "pageSize",
+      "pageSizes",
+      "visiblePages",
+      "infoText",
+      "pageSizeSelector",
+      "navigationButtons",
       "class"
     ])
   )

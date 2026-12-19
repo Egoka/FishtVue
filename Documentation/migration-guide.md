@@ -6,6 +6,8 @@ updated: 2026-12-18
 
 # Migration guide
 
+> Для текущей версии Calendar используй [отдельный раздел миграции](#calendar-native). Разделы 1–15 описывают предыдущий переход на 1.0.0.
+
 Библиотека выпускает **один глобальный major** после закрытия аудит-сводки, а не серию мелких breaking-релизов (решение R5). Поэтому все ломающие изменения собраны здесь, в одном месте.
 
 Guide состоит из двух блоков и одного отдельного пункта, и они очень разные по объёму работы:
@@ -590,3 +592,37 @@ rg -n -o -r '$name' '\b(icon|iconActive|iconInactive|separatorType)\s*:\s*["\x27
 - **Expose-поля не переименованы.** `classBase`, `isInvalid`, `isFocused` и прочее в `defineExpose` — это состояние компонента, а не его props; их имена вне контракта props. Исключение — `styles`, снятый из expose Table/Menu/Split вместе с самим bag'ом.
 - **Асимметрии оставлены осознанно.** `rounded` у Button принимает токены, у Switch — пиксели; у Split своя пара событий изменения размеров; `focus`/`blur` есть у Input и Textarea, но не у Select/Calendar/TextEditor. Всё это зафиксировано в §18 соответствующих документов как известные отклонения, а не приведено к одному виду задним числом.
 - **`sandbox-nuxt` и публичный сайт отстают.** Первый стоит на опубликованном `fishtvue@^0.2.x`, второй ведётся отдельно (R32) — примеры с `Aria` и старыми именами props на fisht.org какое-то время будут расходиться с библиотекой. Оба подтянутся после публикации 1.0.0.
+<a id="calendar-native"></a>
+
+## Переход на встроенный Calendar
+
+Это breaking change после 1.0.x. Поле по-прежнему импортируется из `fishtvue/calendar`. Удали установку plugin и импорт `v-calendar/style.css`, если другие части приложения их не используют. После переноса последнего потребителя удали зависимость `v-calendar`. Для встроенных панелей доступны `fishtvue/date-picker` и `fishtvue/time-picker`. В Nuxt проверь конфликты имён при auto-import.
+
+| Прежняя настройка | Текущая настройка |
+| --- | --- |
+| `range`, `isRange` | `selection="range"`, одиночный выбор по умолчанию |
+| `datePickerProps.mode` | `type="date"`, `type="datetime"` или `type="time"`. Внешний `mode` отвечает за оформление поля |
+| `datePickerProps.mask`, `masks` | `format` для поля, `formats` для отдельных подписей |
+| `datePickerProps.minDate`, `maxDate`, `disabledDates`, `attributes`, `locale`, `timezone` | Одноимённые props прямо на Calendar или DatePicker |
+| `showWeeknumbers`, `showIsoWeeknumbers` | `weekNumbers`, `weekNumberPosition`, `isoWeekNumbers` |
+| `initialPagePosition`, `navVisibility` | `initialPagePosition` для позиции в видимой сетке и `navVisibility` для открытия панели с заголовка. Отключение через `:navigation="false"` |
+| `initialPage`, `transition`, `borderless`, `isDark` | `page` с датой, `pageTransition`, `:bordered="false"`, тема FishtVue |
+| `is24hr`, `rules`, `isRequired` | `hourCycle="24"`, `timeRules`, `required` |
+| `selectAttribute`, `dragAttribute` | `selectionAttribute`, `previewAttribute` |
+| `fillMode`, `customData` в атрибутах | `fill`, `data` |
+| Дни недели от 1 (вс) до 7 (сб) | Нумерация ISO от 1 (пн) до 7 (вс). Выходные теперь `[6, 7]` |
+| `@ready`, `calendarPicker.move()` | template ref с `open()`, `moveTo(date)`, `moveBy(n)`, `moveToToday()`, `setView(view)` |
+| `CalendarRangeValue`, `CalendarMasks`, `CalendarPicker` | `CalendarRange`, `CalendarFormats`, `CalendarExpose` |
+| CSS `.vc-*` | `classes`, `componentsOptions.DatePicker.classes`, `componentsOptions.TimePicker.classes`, `data-*` |
+
+```vue
+<Calendar v-model="period" type="datetime" selection="range" format="DD.MM.YYYY HH:mm"
+  hour-cycle="24" :time-rules="{ minutes: { interval: 15 } }" />
+<Calendar v-model="days" selection="multiple" :max-selected="7" clearable />
+```
+
+Для входных строк используется `formats.input`, затем `format` и маска текущего типа из `formats`. Значения вне `timeRules` остаются видимыми до явного изменения. Для одинакового SSR и клиентского отображения укажи `timezone`. Вместо объекта Locale передай код `locale`, `firstDayOfWeek` и `formats` отдельно.
+
+Старый `moveToValue("end")` заменяется на `moveToSelection("end")`. Методы `openCalendar`, `closeCalendar` и `clearDataPicker` заменены на `open`, `close` и `clear`. Для пользовательского вывода текста используй slot `value`, для изменения данных — `select`. Вместо `footerPicker` используй `footer`. Внутренние refs движка больше не экспортируются. `fixWindowProps.eventOpen` управляет открытием мышью. По умолчанию внешний клик закрывает окно, для закрытия при уходе курсора задай `eventClose: "hover"`.
+
+Перенеси настройки также в `componentsOptions`, `Form.structure`, `Table.filterProps` и `editable.editorProps`. На выходе даты всегда имеют тип Date. Для API со строками или timestamp преобразуй результат при сохранении. Диапазон обновляется только после второго клика. Множественный выбор сразу возвращает отсортированный массив, кнопка «Готово» только закрывает поле. Для подробностей см. [Calendar](./components/calendar.md), [DatePicker](./components/date-picker.md) и [TimePicker](./components/time-picker.md).

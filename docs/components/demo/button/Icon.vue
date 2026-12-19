@@ -5,9 +5,11 @@
 </script>
 <template>
   <div class="flex flex-wrap">
-    <Button mode="primary" size="md" color="theme" icon="check">{{ t("button.WithIcon") }}</Button>
-    <Button mode="primary" size="md" color="theme" icon="check" iconPosition="left">{{ t("button.IconLeft") }}</Button>
-    <Button mode="primary" size="md" color="theme" icon="check" iconPosition="right">
+    <Button variant="primary" size="md" color="theme" icon="check">{{ t("button.WithIcon") }}</Button>
+    <Button variant="primary" size="md" color="theme" icon="check" iconPosition="start">{{
+      t("button.IconLeft")
+    }}</Button>
+    <Button variant="primary" size="md" color="theme" icon="check" iconPosition="end">
       {{ t("button.IconRight") }}
     </Button>
   </div>

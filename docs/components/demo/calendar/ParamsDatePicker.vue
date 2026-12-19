@@ -6,6 +6,5 @@
 </script>
 
 <template>
-  <Calendar :paramsDatePicker="{ isRange: true, placeholder: t('placeholder.selectDateRange') }" v-model="date">
-  </Calendar>
+  <Calendar selection="range" :placeholder="t('placeholder.selectDateRange')" v-model="date"> </Calendar>
 </template>

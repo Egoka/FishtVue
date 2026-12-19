@@ -1,5 +1,5 @@
 <template>
-  <Input classBody="custom-body-class" />
+  <Input :classes="{ base: 'custom-body-class' }" />
 </template>
 
 <style scoped>

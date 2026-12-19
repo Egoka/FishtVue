@@ -57,10 +57,10 @@
         <div v-if="links?.length || !!slots.links" class="flex flex-wrap items-center gap-1.5">
           <slot name="links">
             <NuxtLink v-for="(link, index) in links" :key="index" :to="link.to" :target="link.target ?? '_blank'">
-              <Button v-if="link.label" :icon="link?.icon" color="neutral" mode="primary" v-bind="link">
+              <Button v-if="link.label" :icon="link?.icon" color="neutral" variant="primary" v-bind="link">
                 {{ link.label }}
               </Button>
-              <Button v-else :icon="link?.icon" color="neutral" mode="primary" type="icon" v-bind="link" />
+              <Button v-else :icon="link?.icon" color="neutral" variant="primary" type="icon" v-bind="link" />
             </NuxtLink>
           </slot>
         </div>

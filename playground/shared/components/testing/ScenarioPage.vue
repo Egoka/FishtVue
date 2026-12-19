@@ -21,18 +21,19 @@
   const route = useRoute()
   const firstScenario = scenarios[0]?.id ?? ""
   const firstChapter = chapters[0]?.title ?? ""
-  const active = ref(route.hash.slice(1) || firstScenario)
+  // Сервер не получает fragment URL. До mount обе стороны показывают первый пример.
+  const mounted = ref(false)
+  const target = computed(() => (mounted.value ? route.hash.slice(1) : "") || firstScenario)
+  const active = ref(firstScenario)
   // До scrollBehavior отрисовываем и предыдущую секцию, чтобы она не сдвинула якорь.
   const destination = computed(() => {
-    const index = scenarios.findIndex((s) => s.id === route.hash.slice(1))
+    const index = scenarios.findIndex((s) => s.id === target.value)
     return index < 0 ? scenarios.slice(0, 1) : scenarios.slice(Math.max(index - 1, 0), index + 1)
   })
   const filtered = computed(() =>
     chapters.map((c) => ({ ...c, items: c.items.filter((s) => matches(s, query.value)) })).filter((c) => c.items.length)
   )
-  const expanded = ref<string[]>([
-    chapters.find((c) => c.items.some((s) => s.id === active.value))?.title ?? firstChapter
-  ])
+  const expanded = ref<string[]>([firstChapter])
   function resetAll() {
     generation.value++
     query.value = ""
@@ -54,7 +55,9 @@
   }
   let removeScrollListener: (() => void) | undefined
   onMounted(() => {
-    updateActive()
+    mounted.value = true
+    active.value = target.value
+    expanded.value = [chapters.find((c) => c.items.some((s) => s.id === active.value))?.title ?? firstChapter]
     window.addEventListener("scroll", updateActive, { passive: true })
     removeScrollListener = () => window.removeEventListener("scroll", updateActive)
   })

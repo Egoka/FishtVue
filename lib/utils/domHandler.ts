@@ -207,7 +207,7 @@ export function setAttributes(element: HTMLElement, attributes = {}): void {
       if (value !== undefined && value !== null) {
         const matchedEvent = key.match(/^on(.+)/)
 
-        if (matchedEvent) {
+        if (matchedEvent?.[1]) {
           element.addEventListener(matchedEvent[1].toLowerCase(), value as any)
         } else if (key === "p-bind") {
           setAttributes(element, value as object)

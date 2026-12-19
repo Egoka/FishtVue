@@ -1,7 +1,7 @@
 ---
 title: Issues — Table
 summary: Аудит Table — оба CRITICAL закрыты 2026-06-07 (XSS через 5 v-html сайтов → safe <mark>/text + opt-in slots; IntersectionObserver + window-listeners cleanup). Также закрыты Issue 6 (unstyled regression), 8 (caption; scope уже был), 9 (aria-live), 4 (dependency-free virtualization), 7 (branch coverage 80%) и packaging/SSR bundle (Issue 5 partial — SSR C17 + sideEffects A2; 13 — sourcemaps/files; 14 — junk-exclusion). Issue 3 (compound `<Column>`/`<ColumnGroup>` + Pagination/Loading overrides) закрыт 2026-06-07. 2026-06-11 закрыты Issue 10 (filter popovers via FixWindow scrollableEl), 11 (RTL — dir-aware resize + logical props), 12 (reduced-motion/print/forced-colors) и 5c (root `exports` map + Menu publish-gap fix, verified npm pack/install). Все аудит-issue 1–14 закрыты; остаются только cross-cutting категории G34 (medium) / D26 (low) без отдельной Table-секции. 2026-07-05 — Issue 12/B10 дополнен: структурные нейтрали (gray-*/stone-*/neutral-*, ~24 occurrences) мигрированы на semantic `surface` token (family rename, та же тональность); Table снята из «residual» Wave 9. 2026-08-02 — закрыт G34 (`componentTable` + `focus()` в `defineExpose`/`TableExpose`); дополнительно: `aria-sort` + клавиатурная активация сортировки, `isDark` учитывает `optionsTheme.darkModeSelector`, `IColumnPrivate.isEdit` помечен internal, сохранён UA-reset нативного триггера под `unstyled`. Остаётся открытым только D26 (low).
-updated: 2026-12-18
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/table/
 related-doc: ../components/table.md
@@ -26,11 +26,11 @@ related-doc: ../components/table.md
 
 - **Категория:** C13 + security
 - **Severity:** ~~**critical**~~ → resolved
-- **Где:** [Table.vue:1842](../../lib/table/Table.vue#L1842), [Table.vue:1939](../../lib/table/Table.vue#L1939), [Table.vue:1999](../../lib/table/Table.vue#L1999), [Table.vue:2011](../../lib/table/Table.vue#L2011), [Table.vue:2026](../../lib/table/Table.vue#L2026)
+- **Где:** [Table.vue:1848](../../lib/table/Table.vue#L1848), [Table.vue:1945](../../lib/table/Table.vue#L1945), [Table.vue:2005](../../lib/table/Table.vue#L2005), [Table.vue:2017](../../lib/table/Table.vue#L2017), [Table.vue:2032](../../lib/table/Table.vue#L2032)
 
 > **Resolution (2026-06-07).** Все 5 `v-html` устранены:
 >
-> - **Cell content** → безопасный render через `markerParts()` ([Table.vue:1448](../../lib/table/Table.vue#L1448)): текст разбивается на части, совпадения с query/filter оборачиваются в `<mark :class="classMaskQuery">` через `<template v-for>` (без `v-html`). `setMarker()` сохранён только для `valueWithMarker` payload (`click-cell`) и slot-prop. Кастомный HTML на ячейку — через существующий per-column slot.
+> - **Cell content** → безопасный render через `markerParts()` ([Table.vue:1454](../../lib/table/Table.vue#L1454)): текст разбивается на части, совпадения с query/filter оборачиваются в `<mark :class="classMaskQuery">` через `<template v-for>` (без `v-html`). `setMarker()` сохранён только для `valueWithMarker` payload (`click-cell`) и slot-prop. Кастомный HTML на ячейку — через существующий per-column slot.
 > - **Summary** → text-render `{{ summaryColumns[column.dataField] }}`.
 > - **noData / noColumn / noFilter** → `<slot name="empty|empty-columns|empty-filter">{{ ... }}</slot>` (text по умолчанию, HTML только через explicit slot).
 > - Regex query экранируется (`escapeRegExp`) — нет regex-injection.
@@ -101,9 +101,9 @@ related-doc: ../components/table.md
 
 - **Категория:** H41 (memory leaks)
 - **Severity:** ~~**critical** (если unmount во время drag)~~ → resolved
-- **Где:** [Table.vue:1519-1527](../../lib/table/Table.vue#L1519-L1527), [Table.vue:1553-1554](../../lib/table/Table.vue#L1553-L1554), [Table.vue:972-974](../../lib/table/Table.vue#L972-L974)
+- **Где:** [Table.vue:1525-1533](../../lib/table/Table.vue#L1525-L1533), [Table.vue:1559-1560](../../lib/table/Table.vue#L1559-L1560), [Table.vue:978-980](../../lib/table/Table.vue#L978-L980)
 
-> **Resolution (2026-06-07).** `onUnmounted` ([Table.vue:1053](../../lib/table/Table.vue#L1053)) расширен: помимо `tableObserver.disconnect()` теперь `lastRowVisibleObserver?.disconnect()` + `window.removeEventListener("mousemove"/"mouseup", ...)` (внутри `isClient()` guard) — закрывает leak IntersectionObserver и drag-listeners при unmount-during-resize. Тест: `Table.test.ts` describe «Issue 2 — observer / listener cleanup on unmount».
+> **Resolution (2026-06-07).** `onUnmounted` ([Table.vue:1059](../../lib/table/Table.vue#L1059)) расширен: помимо `tableObserver.disconnect()` теперь `lastRowVisibleObserver?.disconnect()` + `window.removeEventListener("mousemove"/"mouseup", ...)` (внутри `isClient()` guard) — закрывает leak IntersectionObserver и drag-listeners при unmount-during-resize. Тест: `Table.test.ts` describe «Issue 2 — observer / listener cleanup on unmount».
 
 ### Что найдено
 
@@ -136,7 +136,7 @@ onUnmounted(() => {
 
 ### Что нужно сделать
 
-1. В [Table.vue:972](../../lib/table/Table.vue#L972) расширить cleanup:
+1. В [Table.vue:978](../../lib/table/Table.vue#L978) расширить cleanup:
    ```ts
    onUnmounted(() => {
      if (isClient()) {
@@ -318,7 +318,7 @@ Coverage statements 85.93% — OK, но branch 67.74% — много untested у
 - **Severity:** ~~medium~~ → resolved
 - **Где:** [Table.vue](../../lib/table/Table.vue) (table render)
 
-> **Resolution (2026-06-07).** `scope` уже присутствовал (аудит-текст устарел): `<th scope="col">` ([Table.vue:1832](../../lib/table/Table.vue#L1832)), group `<th scope="colgroup">` ([Table.vue:1932](../../lib/table/Table.vue#L1932)), tfoot `<th scope="col">` ([Table.vue:2089](../../lib/table/Table.vue#L2089)). Добавлен `<caption>`: новый prop `caption?: string` + slot `#caption`, рендерится как `sr-only` `<caption data-table-caption>` первым child `<table>` ([Table.vue](../../lib/table/Table.vue)). Тесты: `Table.test.ts` describe «Issue 8 — caption + scope» (4 кейса, включая scope-regression).
+> **Resolution (2026-06-07).** `scope` уже присутствовал (аудит-текст устарел): `<th scope="col">` ([Table.vue:1838](../../lib/table/Table.vue#L1838)), group `<th scope="colgroup">` ([Table.vue:1938](../../lib/table/Table.vue#L1938)), tfoot `<th scope="col">` ([Table.vue:2095](../../lib/table/Table.vue#L2095)). Добавлен `<caption>`: новый prop `caption?: string` + slot `#caption`, рендерится как `sr-only` `<caption data-table-caption>` первым child `<table>` ([Table.vue](../../lib/table/Table.vue)). Тесты: `Table.test.ts` describe «Issue 8 — caption + scope» (4 кейса, включая scope-regression).
 
 ### Что найдено
 
@@ -398,11 +398,11 @@ Cross-cutting. См. [button.md](./button.md).
 > - `classIcon`/`classSortIcon` ([Table.vue:808](../../lib/table/Table.vue#L808)) — `text-gray-400 dark:text-gray-600` → `text-surface-400 dark:text-surface-600`.
 > - `classIconClearFilter` — тот же family rename для gray-часть; `group-hover:text-red-400 group-hover:dark:text-red-600` **осознанно не тронут** (semantic "danger" intent, отдельный vocabulary, вне scope B10).
 > - `classNotFilter`, `classThSummaryText`, `classBodySlotHeader`, `classSlotFooterBody`, `classIsLoading`, `classNoData` — `text-gray-400/500` → `text-surface-400/500` (несколько occurrences, идентичный паттерн).
-> - `classResize` ([Table.vue:905](../../lib/table/Table.vue#L905)) — `bg-neutral-300 dark:bg-neutral-600` → `bg-surface-300 dark:bg-surface-600`.
-> - `classGroup`/`classColumnTd` ([Table.vue:914](../../lib/table/Table.vue#L914)) — `text-gray-800 dark:text-gray-300` → `text-surface-800 dark:text-surface-300`.
-> - `classTr` zebra-striping 3-way ternary ([Table.vue:940](../../lib/table/Table.vue#L940)) — `odd:bg-stone-100 even:bg-stone-50 dark:odd:bg-stone-900 dark:even:bg-stone-950` / `odd:bg-white even:bg-neutral-50 dark:odd:bg-neutral-950 dark:even:bg-neutral-900` / `odd:bg-stone-50 even:bg-stone-100 dark:odd:bg-stone-950 dark:even:bg-neutral-900` → surface-эквиваленты (`odd:`/`even:` структура сохранена один-в-один).
-> - `classIsLoadingBody` (loading overlay, [Table.vue:1008](../../lib/table/Table.vue#L1008)) — `bg-neutral-100/70 dark:bg-neutral-800/50` → `bg-surface-100/70 dark:bg-surface-800/50` (opacity-суффиксы сохранены).
-> - Clear-filter button chrome ([Table.vue:1942](../../lib/table/Table.vue#L1942)) — отдельный occurrence `bg-stone-100 dark:bg-stone-900` → `bg-surface-100 dark:bg-surface-900`.
+> - `classResize` ([Table.vue:911](../../lib/table/Table.vue#L911)) — `bg-neutral-300 dark:bg-neutral-600` → `bg-surface-300 dark:bg-surface-600`.
+> - `classGroup`/`classColumnTd` ([Table.vue:920](../../lib/table/Table.vue#L920)) — `text-gray-800 dark:text-gray-300` → `text-surface-800 dark:text-surface-300`.
+> - `classTr` zebra-striping 3-way ternary ([Table.vue:946](../../lib/table/Table.vue#L946)) — `odd:bg-stone-100 even:bg-stone-50 dark:odd:bg-stone-900 dark:even:bg-stone-950` / `odd:bg-white even:bg-neutral-50 dark:odd:bg-neutral-950 dark:even:bg-neutral-900` / `odd:bg-stone-50 even:bg-stone-100 dark:odd:bg-stone-950 dark:even:bg-neutral-900` → surface-эквиваленты (`odd:`/`even:` структура сохранена один-в-один).
+> - `classIsLoadingBody` (loading overlay, [Table.vue:1014](../../lib/table/Table.vue#L1014)) — `bg-neutral-100/70 dark:bg-neutral-800/50` → `bg-surface-100/70 dark:bg-surface-800/50` (opacity-суффиксы сохранены).
+> - Clear-filter button chrome ([Table.vue:1948](../../lib/table/Table.vue#L1948)) — отдельный occurrence `bg-stone-100 dark:bg-stone-900` → `bg-surface-100 dark:bg-surface-900`.
 >
 > Тесты: `Table.test.ts` describe «Table Component - B10 semantic surface tokens» (18 кейсов — по одному на каждый затронутый class-site + zebra-striping/modeStyle 3-way `it.each`), плюс regression-фикс в существующем «applies striped background for rows» (default zebra теперь `even:bg-surface-50`). Whole-file coverage: 141/141 green. Table теперь снята из «residual» Wave 9 (см. [issues/README.md](./README.md)).
 

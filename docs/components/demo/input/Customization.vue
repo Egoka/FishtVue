@@ -3,7 +3,7 @@
   const { t } = useI18n()
 </script>
 <template>
-  <Input :label="t('label.text')" classInput="text-theme-700 dark:text-theme-300">
+  <Input :classes="{ control: 'text-theme-700 dark:text-theme-300' }" :label="t('label.text')">
     <template #before>
       <Icons type="bi:body-text" />
     </template>

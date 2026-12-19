@@ -16,10 +16,7 @@
     "border-theme-600 dark:border-theme-400 bg-theme-600/20 dark:bg-theme-400/20"
   ]
 
-  const classWindow = [
-    "font-asap tracking-wide font-semibold text-xl",
-    "px-2 py-1 rounded-sm bg-neutral-300 dark:bg-neutral-800"
-  ]
+  const classWindow = ["tracking-wide font-semibold text-xl", "px-2 py-1 rounded-sm bg-neutral-300 dark:bg-neutral-800"]
 
   const isOpen = ref(false)
 </script>
@@ -34,7 +31,7 @@
       eventOpen="hover"
       eventClose="hover"
       v-on="{ open: () => (isOpen = true), close: () => (isOpen = false) }">
-      Opened on hover
+      <span class="font-asap">Opened on hover</span>
     </FixWindow>
   </div>
 </template>

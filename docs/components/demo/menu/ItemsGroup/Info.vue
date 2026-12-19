@@ -6,7 +6,7 @@
 
 <template>
   <Menu
-    :styles="{ width: '300px' }"
+    v-bind="{ width: '300px' }"
     :groups="[
       {
         items: [

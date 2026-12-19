@@ -1,10 +1,9 @@
 <script setup lang="ts">
-  import { useI18n } from "vue-i18n"
-  import { groupsMenu } from "~/components/demo/menu/dataForExamples"
-
   const { t } = useI18n()
+  import Menu from "fishtvue/menu"
+  import { groupsMenu } from "~/components/demo/menu/dataForExamples"
 </script>
 
 <template>
-  <Menu :groups="groupsMenu(t)" icons></Menu>
+  <Menu :groups="groupsMenu(t)" onlyIcons></Menu>
 </template>
