@@ -115,6 +115,13 @@ const scenarios = {
   TextEditor: async (page, result) => {
     await page.locator(".ql-editor").first().fill("Hello")
     await expect(result).toContainText("Hello")
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.locator("[data-switch-size]").click()
+    const editor = page.locator(".editor .ql-container")
+    await expect(editor).toBeVisible()
+    await expect(editor).toHaveCSS("height", "674px")
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(editor).toHaveCSS("height", "480px")
   },
   Form: async (page, result) => {
     const submit = page.getByText("Submit", { exact: true }).first()
