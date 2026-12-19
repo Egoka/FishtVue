@@ -7,7 +7,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { playground, sourceEntry, lib, names, repo } from "../scripts/playgrounds.mjs"
 const env = playground("nuxt")
-const demoDependencies = ["@vueuse/core"]
+const demoDependencies = ["@vueuse/core", "p5i"]
 
 function localModule() {
   // Модуль выполняется раньше Vite. Для его imports используем тот же lib/ и kit приложения.
@@ -24,8 +24,18 @@ export default defineNuxtConfig({
     tsConfig: {
       compilerOptions: {
         paths: env.local
-          ? { fishtvue: [join(lib, "index.ts")], "fishtvue/*": [join(lib, "*")] }
-          : { "fishtvue/*": [join(env.root, "*")] }
+          ? {
+              fishtvue: [join(lib, "index.ts")],
+              "fishtvue/*": [join(lib, "*")],
+              "@playground/*": [join(repo, "playground/shared/*")],
+              "@vueuse/core": [join(env.dir, "node_modules/@vueuse/core")]
+            }
+          : {
+              fishtvue: [join(env.root, "index.d.ts")],
+              "fishtvue/*": [join(env.root, "*")],
+              "@playground/*": [join(repo, "playground/shared/*")],
+              "@vueuse/core": [join(env.dir, "node_modules/@vueuse/core")]
+            }
       }
     }
   },
@@ -46,7 +56,10 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ["~/assets/css/main.css"],
   // В local-режиме исходники lib/ и песочница используют один экземпляр Iconify.
-  alias: env.local ? { "@iconify/vue": fileURLToPath(import.meta.resolve("@iconify/vue")) } : {},
+  alias: {
+    "@playground": join(repo, "playground/shared"),
+    ...(env.local ? { "@iconify/vue": fileURLToPath(import.meta.resolve("@iconify/vue")) } : {})
+  },
   vite: {
     // Nuxt загружает страницы лениво. Оптимизируем config и компоненты одним проходом,
     // чтобы Vite не менял URL уже запрошенных модулей при открытии первой страницы.
@@ -72,7 +85,10 @@ export default defineNuxtConfig({
         },
     cacheDir: "node_modules/.vite-" + env.cacheKey,
     server: { fs: { allow: [repo] } },
-    resolve: { dedupe: ["vue", "nuxt", "fishtvue"], alias: env.alias },
+    resolve: {
+      dedupe: ["vue", "nuxt", "fishtvue"],
+      alias: [...env.alias, { find: /^@playground(?:\/|$)/, replacement: join(repo, "playground/shared") + "/" }]
+    },
     plugins: [
       tailwindcss(),
       env.guard,

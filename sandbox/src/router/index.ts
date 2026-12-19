@@ -1,23 +1,38 @@
 import { createRouter, createWebHistory } from "vue-router"
-import HomeView from "../views/HomeView.vue"
-
+import { components } from "@playground/catalog"
+import ComponentRoute from "@playground/components/ComponentRoute.vue"
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, _from, saved) {
+    const target = to.hash && document.getElementById(to.hash.slice(1))
+    if (target) return { el: target, top: window.innerWidth < 768 ? 150 : 90, behavior: "instant" }
+    if (saved) return { ...saved, behavior: "instant" }
+    return { top: 0, behavior: "instant" }
+  },
   routes: [
+    ...components.map((item) => ({
+      path: "/components/" + item.slug,
+      name: item.slug,
+      component: ComponentRoute,
+      props: { slug: item.slug },
+      meta: { title: item.name }
+    })),
     {
       path: "/",
       name: "home",
-      component: HomeView
+      component: () => import("../views/HomeView.vue")
     },
     {
       path: "/about",
       name: "about",
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
       component: () => import("../views/AboutView.vue")
-    }
+    },
+    { path: "/:pathMatch(.*)*", redirect: "/" }
   ]
+})
+
+router.afterEach((to) => {
+  document.title = (to.meta.title ? to.meta.title + " · " : "") + "FishtVue Sandbox"
 })
 
 export default router

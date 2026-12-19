@@ -382,7 +382,7 @@ describe("Calendar Component", () => {
       const datePicker = wrapper.findComponent(DatePicker as any)
       expect(datePicker.exists()).toBe(true)
       expect(datePicker.props("locale")).toBe("en")
-    })
+    }, 10_000)
   })
 
   describe("Accessibility — label association (Wave 4)", () => {

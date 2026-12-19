@@ -85,8 +85,16 @@ const scenarios = {
     await expect(page.locator("#empty-list")).toHaveText("No entries")
   },
   Pagination: async (page, result) => {
-    await page.getByText("2", { exact: true }).first().click()
+    const pageTwo = page.getByRole("button", { name: "Page 2", exact: true })
+    await expect(pageTwo).toBeVisible()
+    await pageTwo.click()
     await expect(result).toHaveText("2")
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    const mobileNext = page.locator("[data-pagination-short-next]")
+    await expect(mobileNext).toBeVisible()
+    await mobileNext.click()
+    await expect(result).toHaveText("3")
   },
   Calendar: async (page, result) => {
     await page.locator("[data-calendar]").first().click()
@@ -182,6 +190,7 @@ for (const [name, check] of Object.entries(scenarios))
       if (/hydration.*mismatch/i.test(message.text())) hydration.push(message.text())
       else if (/failed to resolve component|injection .* not found/i.test(message.text())) errors.push(message.text())
     })
+    if (name === "Pagination") await page.setViewportSize({ width: 1280, height: 720 })
     const response = await page.goto("/e2e/" + key)
     expect(response.status()).toBe(200)
     if (app === "nuxt" && name === "Select") {

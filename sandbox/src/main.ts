@@ -12,16 +12,16 @@ const App = scenario
   ? defineAsyncComponent(() => import("../../e2e/ComponentCase.vue"))
   : defineAsyncComponent(() => import("./App.vue"))
 const app = createApp({
-  render: () => [h(SourceLink, { info: __FISHTVUE__ }), h(App, scenario ? { name: scenario } : {})]
+  render: () => [
+    h(SourceLink, { info: __FISHTVUE__, key: router.currentRoute.value.fullPath }),
+    h(App, scenario ? { name: scenario } : {})
+  ]
 })
 
 app.use(createPinia())
 if (!scenario) app.use(router)
 app.use(FishtVue, {
-  optionsTheme: {
-    // isNotMinifyCSS: true,
-    // darkModeSelector: "html.dark"
-  }
+  optionsTheme: scenario ? {} : { darkModeSelector: "html.dark" }
 })
 
 app.mount("#app")

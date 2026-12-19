@@ -41,6 +41,7 @@
     "fishtvue": "^1.0.2",
     "gsap": "^3.12.5",
     "nuxt": "^4.7.1",
+    "p5i": "^0.6.0",
     "tailwind-merge": "^3.3.0",
     "tailwindcss": "^4.3.5",
     "v-calendar": "^3.1.2",
