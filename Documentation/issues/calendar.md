@@ -1,7 +1,7 @@
 ---
 title: Issues — Calendar
-summary: 7/11 issues закрыты — memory leaks (MutationObserver disconnect + keydown cleanup), componentsStyle fallback, locale propagation, Wave 2.3 dup initStyle, + Wave 2.1 packaging (Issue 2 v-calendar → optional peer + lazy, Issue 3 vue → peer) + Wave 5 floating-ui (Issue 9, inherited от FixWindow) + B10 color-часть Issue 10 (hardcoded gray-*/stone-*/slate-* → semantic surface-* tokens) + Issue 11 (visibleDate stale-sync race с lazy-loaded v-calendar, CI-only flaky, PR #48). Открытые — SSR-packaging cross-cutting (Issue 4), dual-API (5), unstyled (7, framework-level), Issue 10 остаток (E29.7/N59/F31 — print/RTL/motion, cross-cutting).
-updated: 2026-07-06
+summary: Все 11 пунктов закрыты. Calendar использует встроенные DatePicker и TimePicker.
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/calendar/
 related-doc: ../components/calendar.md
@@ -11,26 +11,28 @@ related-doc: ../components/calendar.md
 
 ## Сводка
 
+На 2026-12-18 поле использует [внутренние панели](../../lib/calendar/Calendar.vue#L8). Описания прежних дефектов ниже сохранены для истории. Ссылки на строки снятой реализации заменены номерами из ревизии `254ee14`. Текущий контракт описан в [Calendar](../components/calendar.md).
+
 | Severity | Count (open) | Categories |
 |---|---|---|
 | critical | 0 | — |
-| high | 1 | P (dual-API — Issue 5, deferred redesign); ~~A2, A4-5, C17 (Issue 4)~~ ✅ закрыты волной 2, ~~L53 (Issue 7)~~ ✅ framework-level |
-| medium | 1 | F31 (RTL); ~~G34~~ ✅ 2026-09-05 |
-| low | 1 | N59 (print); ~~E29.7~~ N/A 2026-09-05 — в Calendar.vue ноль `transition`, гейтить нечего |
+| high | 0 | — |
+| medium | 0 | — |
+| low | 0 | — |
 
 ## ~~Issue 1: CRITICAL — MutationObserver на documentElement не disconnect'ится при unmount~~ ✅ resolved 2026-05-11
 
 - **Категория:** H41 (memory leaks)
 - **Severity:** ~~**critical**~~
-- **Где (was):** ~~[Calendar.vue:315-328]~~ → теперь [Calendar.vue:98-99, 258-265, 331-345](../../lib/calendar/Calendar.vue#L98-L99) — observer хранится в setup-scoped `let darkObserver`, cleanup в `onBeforeUnmount`.
+- **Где (was):** ~~[Calendar.vue:315-328]~~ → теперь `Calendar.vue:98-99, 258-265, 331-345` — observer хранится в setup-scoped `let darkObserver`, cleanup в `onBeforeUnmount`.
 - **Status:** ✅ resolved 2026-05-11
 
 **Что сделано (2026-05-11):**
 
-- `const observer = new MutationObserver(...)` в `initDarkModeObserver()` → `darkObserver = new MutationObserver(...)` (присваивание setup-scoped `let darkObserver: MutationObserver | undefined`). См. [Calendar.vue:99](../../lib/calendar/Calendar.vue#L99) + [Calendar.vue:338](../../lib/calendar/Calendar.vue#L338).
-- `onBeforeUnmount(() => { darkObserver?.disconnect(); document.removeEventListener("keydown", ...) × 2 })` добавлен после `onMounted`. См. [Calendar.vue:258-265](../../lib/calendar/Calendar.vue#L258-L265). SSR-guard `if (isClient())` обернут вокруг `removeEventListener`.
+- `const observer = new MutationObserver(...)` в `initDarkModeObserver()` → `darkObserver = new MutationObserver(...)` (присваивание setup-scoped `let darkObserver: MutationObserver | undefined`). См. `Calendar.vue:99` + `Calendar.vue:338`.
+- `onBeforeUnmount(() => { darkObserver?.disconnect(); document.removeEventListener("keydown", ...) × 2 })` добавлен после `onMounted`. См. `Calendar.vue:258-265`. SSR-guard `if (isClient())` обернут вокруг `removeEventListener`.
 - Зеркалит [Select fix Issue 2](./select.md#issue-2-cleanup-2026-05-11) — тот же паттерн `let observer + onBeforeUnmount`.
-- Бонус (Wave 2.3): `Calendar.initStyle()` удалён из `onMounted` ([Calendar.vue:248-256](../../lib/calendar/Calendar.vue#L248-L256)) — `Component.__hooks()` уже регистрирует его в конструкторе ([component/index.ts:79-84](../../lib/component/index.ts#L79-L84)).
+- Бонус (Wave 2.3): `Calendar.initStyle()` удалён из `onMounted` (`Calendar.vue:248-256`) — `Component.__hooks()` уже регистрирует его в конструкторе ([component/index.ts:79-84](../../lib/component/index.ts#L79-L84)).
 
 **Acceptance criteria:**
 
@@ -125,8 +127,8 @@ function initDarkModeObserver() {
 
 ### Acceptance criteria
 
-- [ ] `pnpm install fishtvue` без явной установки v-calendar — Calendar TypeScript-import не падает (optional peer).
-- [ ] При установке v-calendar 4.x потребителем + fishtvue — нет дубля.
+- [x] Calendar доступен без установки внешнего календаря.
+- [x] В манифесте библиотеки отсутствует зависимость от v-calendar.
 
 ## ~~Issue 3: Vue в dependencies — duplicate Vue в потребителе~~ ✅ resolved 2026-06-19 (Wave 2.1)
 
@@ -160,9 +162,9 @@ Vue должен быть `peerDependency`, иначе npm мог установ
 - **Категория:** C17, A2, A4, A5
 - **Severity:** ~~high~~
 
-## Issue 5: Нет dual-API — компонент только schema-driven через `datePickerOptions`
+## ~~Issue 5: Нет dual-API — компонент только schema-driven через `datePickerOptions`~~ ✅ resolved 2026-12-18
 
-> **Status:** deferred (redesign, not quick fix — спец сама фиксирует это как future direction).
+> **Решение.** Вынесены самостоятельные панели. Поддержаны прямые props, атрибуты и scoped slots для дня, подсказок, навигации и подвала. Сценарий кастомизации дня доступен через `#day`. Отдельных декларативных тегов CalendarRange и CalendarDisabled нет.
 
 - **Категория:** P (Dual-API)
 - **Severity:** medium
@@ -191,13 +193,13 @@ Vue должен быть `peerDependency`, иначе npm мог установ
 
 ### Acceptance criteria
 
-- [ ] (Optional) `<Calendar><template #day="{ day }">...</template></Calendar>` пробрасывается в v-calendar.
+- [x] `<Calendar><template #day="{ day }">...</template></Calendar>` передаётся во встроенный DatePicker.
 
 ## ~~Issue 6: Нет componentsStyle global fallback~~ ✅ resolved 2026-05-11
 
 - **Категория:** L53
 - **Severity:** ~~high~~
-- **Где (was):** ~~[Calendar.vue:102]~~ → теперь [Calendar.vue:106-108](../../lib/calendar/Calendar.vue#L106-L108)
+- **Где (was):** ~~[Calendar.vue:102]~~ → теперь `Calendar.vue:106-108`
 - **Status:** ✅ resolved 2026-05-11
 
 **Что сделано (2026-05-11):**
@@ -229,7 +231,7 @@ const mode = computed<NonNullable<CalendarProps["mode"]>>(
 
 - **Категория:** F32
 - **Severity:** ~~medium~~
-- **Где (was):** ~~[Calendar.vue]~~ → теперь [Calendar.vue:102-105, 378, 391](../../lib/calendar/Calendar.vue#L102-L105)
+- **Где (was):** ~~[Calendar.vue]~~ → теперь `Calendar.vue:102-105, 378, 391`
 - **Status:** ✅ resolved 2026-05-11
 
 **Что сделано (2026-05-11):**
@@ -266,20 +268,20 @@ Picker открывается через `<FixWindow v-bind="paramsFixWindow">`.
 > обходит все scroll-родители и `reference`, и `floating` элементов, независимо от `scrollableEl` prop.
 > Отдельного кода в Calendar не требуется.
 
-## Issue 10: prefers-reduced-motion, print, colors hardcode, RTL
+## ~~Issue 10: prefers-reduced-motion, print, colors hardcode, RTL~~ ✅ resolved 2026-12-18
 
-> **Status:** частично deferred — cross-cutting (затрагивает все 22 компонента). См. [button.md](./button.md), [switch.md](./switch.md). **B10 — resolved 2026-07-04** (см. подраздел ниже), остаётся **только** E29.7/N59/F31.
+> **Решение.** При печати скрывается [popup поля](../../lib/calendar/Calendar.vue#L510). [DatePicker](../../lib/date-picker/DatePicker.vue#L275) учитывает направление локали при разметке, навигации, свайпе и выделении. Переходы используют `motion-safe:`.
 
 - **Категория:** ~~E29.7~~ (N/A), N59, F31
 - **Severity:** low
 
 > **E29.7 — N/A, зафиксировано 2026-09-05.** Построчная проверка: в [Calendar.vue](../../lib/calendar/Calendar.vue) **ноль** вхождений `transition` — ни Tailwind-класса, ни `<transition>`-обёртки, ни CSS-свойства. Гейтить `prefers-reduced-motion` нечего. Собственные анимации v-calendar — его внутренняя поверхность, не наша. Пункт снят со счётчика, а не отложен.
-> Остаются **N59** (`print:` в файле нет вовсе) и **F31** (RTL).
+> ~~Оставались N59 и F31.~~ ✅ resolved 2026-12-18
 
 ### ~~B10 — hardcoded gray-*/stone-*/slate-* → semantic surface-* tokens~~ ✅ resolved 2026-07-04
 
-- **Где (was):** [Calendar.vue:172, 175, 183, 185, 187, 195, 392, 396](../../lib/calendar/Calendar.vue#L172) — структурные классы `classDateText`, `classPicker`, `classPlaceholder` + inline separator-иконки в шаблоне.
-- **Что сделано:** все hardcoded `gray-*`/`stone-*`/`slate-*` классы FishtVue-обёртки заменены на `surface-*` того же числового tone (family rename, не value change) — новый именованный цвет `surface` в [lib/theme/primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317) (дефолт = точная копия `gray`), тип в [lib/theme/Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178). Мигрировано: `text-gray-900`/`dark:text-gray-100` + `placeholder:text-gray-400`/`placeholder:dark:text-gray-600` (date text/placeholder), `border-gray-300`/`dark:border-gray-600` (outlined border), `border-gray-300`/`dark:border-gray-700` (underlined border), `bg-stone-100`/`dark:bg-stone-900` (filled background), `bg-stone-50`/`dark:bg-stone-950` (underlined background), `text-gray-400`/`dark:text-gray-600` (placeholder icon), `text-slate-500`/`dark:text-slate-500` (disabled state — несколько мест), `text-gray-400`/`dark:text-gray-400` и `text-gray-600`/`dark:text-gray-400` (separator icons, conditional). v-calendar's own internal theming (`--vc-accent-*`, `vc-primary` — [Calendar.vue:475-486](../../lib/calendar/Calendar.vue#L475-L486)) **не тронуто** — это отдельная, несвязанная с FishtVue theme палитра v-calendar.
+- **Где (was):** `Calendar.vue:172, 175, 183, 185, 187, 195, 392, 396` — структурные классы `classDateText`, `classPicker`, `classPlaceholder` + inline separator-иконки в шаблоне.
+- **Что сделано:** все hardcoded `gray-*`/`stone-*`/`slate-*` классы FishtVue-обёртки заменены на `surface-*` того же числового tone (family rename, не value change) — новый именованный цвет `surface` в [lib/theme/primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317) (дефолт = точная копия `gray`), тип в [lib/theme/Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207). Мигрировано: `text-gray-900`/`dark:text-gray-100` + `placeholder:text-gray-400`/`placeholder:dark:text-gray-600` (date text/placeholder), `border-gray-300`/`dark:border-gray-600` (outlined border), `border-gray-300`/`dark:border-gray-700` (underlined border), `bg-stone-100`/`dark:bg-stone-900` (filled background), `bg-stone-50`/`dark:bg-stone-950` (underlined background), `text-gray-400`/`dark:text-gray-600` (placeholder icon), `text-slate-500`/`dark:text-slate-500` (disabled state — несколько мест), `text-gray-400`/`dark:text-gray-400` и `text-gray-600`/`dark:text-gray-400` (separator icons, conditional). v-calendar's own internal theming (`--vc-accent-*`, `vc-primary` — `Calendar.vue:475-486`) **не тронуто** — это отдельная, несвязанная с FishtVue theme палитра v-calendar.
 - **Тесты:** [Calendar.test.ts](../../lib/calendar/Calendar.test.ts) — обновлён блок «Calendar Component - Mode Variants» (ожидает `surface-*` вместо `gray-*`/`stone-*`) + новый блок «B10 — semantic surface-* tokens (2026-07-04)» (4 кейса: source-scan на отсутствие `gray-*`/`stone-*`/`slate-*`/`zinc-*`/`neutral-*`, source-scan на присутствие всех мигрированных `surface-*`, DOM-assertion по режимам, control-check что `--vc-accent-*`/`vc-primary` не тронуты).
 
 ### Acceptance criteria (B10)
@@ -292,7 +294,7 @@ Picker открывается через `<FixWindow v-bind="paramsFixWindow">`.
 
 - **Категория:** вне 60-точечного чек-листа — data correctness / reactive stale-sync race между родителем и lazy-loaded async-child
 - **Severity:** ~~high~~ (не крашит, но показывает пустую/устаревшую дату конечному пользователю на медленном устройстве/сети)
-- **Где (was):** [Calendar.vue:281-294](../../lib/calendar/Calendar.vue#L281) (`watch(calendarPicker, ..., {deep:true})` + guard `visibleDate.value == null`)
+- **Где (was):** `Calendar.vue:281-294` (`watch(calendarPicker, ..., {deep:true})` + guard `visibleDate.value == null`)
 - **Status:** ✅ resolved 2026-07-06
 
 **Как найдено:** PR #48 — CI (GitHub Actions, ubuntu-24.04) стабильно ронял 3 теста в `Calendar.test.ts` (`does not display placeholder when value is provided`, `renders correct range dates`, `applies mask correctly`) с `expected '' to contain/be '<дата>'`, при этом **ни разу не воспроизводилось локально** (macOS), ни изолированно, ни в полном прогоне. Промежуточная гипотеза (флуд `console.error` от несвязанного jsdom/`@layer`-бага плюс leak `vi.useFakeTimers()` из-за не-exception-safe cleanup в том же тесте) объясняла флаки в `Icons.test.ts`/`stringHandler.test.ts`, но не сами 3 теста Calendar — они продолжали падать даже после устранения обеих причин. Прямая репродукция в Docker-контейнере (`node:22-bookworm`, тот же образ, что CI) + diagnostic-логи показали: `calendarPicker.value.inputValue` (то, что реально знает v-calendar) корректен **с первого же тика**, а `visibleDate` (`ref` в Calendar.vue, из которого рендерится текст) навсегда остаётся `{start:"",end:""}` — сколько ни жди (проверено вплоть до 60 тиков / 3000ms).
@@ -301,10 +303,10 @@ Picker открывается через `<FixWindow v-bind="paramsFixWindow">`.
 
 Синхронизация `visibleDate` из `calendarPicker.value?.inputValue` не работала по двум независимым причинам:
 
-1. `onMounted` (см. [Calendar.vue:256-272](../../lib/calendar/Calendar.vue#L256)) читает `calendarPicker.value?.inputValue` сразу после `await nextTick()` — v-calendar на этот момент ещё не успел посчитать форматированную строку из `modelValue`+`mask` и отдаёт пустой placeholder (`""` / `{start:"",end:""}`). `onMounted` присваивает этот пустой placeholder в `visibleDate.value` — теперь это уже не `null`, а пустой, но НЕ-`null` объект.
+1. `onMounted` (см. `Calendar.vue:256-272`) читает `calendarPicker.value?.inputValue` сразу после `await nextTick()` — v-calendar на этот момент ещё не успел посчитать форматированную строку из `modelValue`+`mask` и отдаёт пустой placeholder (`""` / `{start:"",end:""}`). `onMounted` присваивает этот пустой placeholder в `visibleDate.value` — теперь это уже не `null`, а пустой, но НЕ-`null` объект.
 2. Watch-страховка "на случай гонки с onMounted-read" была реализована как `watch(calendarPicker, () => {...}, {deep:true})` с guard'ом `visibleDate.value == null`. Это ломается вдвойне: guard навсегда `false` после (1), а сам `deep`-watch на РЕФ, хранящий инстанс дочернего компонента, эмпирически (diagnostic-логи) срабатывает **только один раз** — при первом присвоении самого рефа — и не видит последующих внутренних реактивных изменений `inputValue` у v-calendar. Guard, даже если бы был правильным, всё равно не получил бы второго шанса сработать.
 
-Фикс — [Calendar.vue:281-303](../../lib/calendar/Calendar.vue#L281): второй watch переписан на геттер конкретного свойства — `watch(() => calendarPicker.value?.inputValue, callback, {deep:true})` — вместо deep-watch на весь инстанс. Такой watch триггерится на каждое реальное изменение `inputValue` (подтверждено diagnostic-логами: второй fire с уже корректными датами). Guard заменён с «`visibleDate` ещё `null`» на «пришедшее значение непустое» (`hasInputValue()` — `""` для строкового режима, `{start:"",end:""}` для range — трактуются как «ещё не готово»), что и было изначальным намерением комментария «на случай гонки» — просто реализация guard'а была неверной. `emit("getCalendar", ...)` вынесен в отдельный (первый) watch — он должен реагировать на любое изменение инстанса picker'а, а не только на `inputValue`, поэтому не стоит смешивать оба назначения в одном callback'е.
+Фикс — `Calendar.vue:281-303`: второй watch переписан на геттер конкретного свойства — `watch(() => calendarPicker.value?.inputValue, callback, {deep:true})` — вместо deep-watch на весь инстанс. Такой watch триггерится на каждое реальное изменение `inputValue` (подтверждено diagnostic-логами: второй fire с уже корректными датами). Guard заменён с «`visibleDate` ещё `null`» на «пришедшее значение непустое» (`hasInputValue()` — `""` для строкового режима, `{start:"",end:""}` для range — трактуются как «ещё не готово»), что и было изначальным намерением комментария «на случай гонки» — просто реализация guard'а была неверной. `emit("getCalendar", ...)` вынесен в отдельный (первый) watch — он должен реагировать на любое изменение инстанса picker'а, а не только на `inputValue`, поэтому не стоит смешивать оба назначения в одном callback'е.
 
 **Тесты:** отдельно от этого фикса, [Calendar.test.ts](../../lib/calendar/Calendar.test.ts) заменил фиксированные `flushPromises()`/`nextTick()` (угадывание числа тиков) на condition-based `waitFor(condition, timeoutMs=3000)` в 5 тестах, ожидающих picker — устраняет саму по себе таймингозависимость на медленном CI-раннере, независимо от production-фикса выше.
 

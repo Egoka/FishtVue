@@ -13,6 +13,24 @@ export default <DefaultMessages>{
   find: "Найти...",
   copy: "Копировать",
   clear: "Очистить",
+  calendar: {
+    today: "Сегодня",
+    done: "Готово",
+    start: "Начало",
+    end: "Конец",
+    hours: "Часы",
+    minutes: "Минуты",
+    seconds: "Секунды",
+    milliseconds: "Миллисекунды",
+    choose: "Выберите дату",
+    selected: "Выбрано",
+    week: "Неделя",
+    time: "Время",
+    invalidTime: "Выберите допустимое время",
+    unavailable: "Нет доступной даты",
+    month: "Месяц",
+    year: "Год"
+  },
   inputLayout: {
     copied: "Скопировано"
   },

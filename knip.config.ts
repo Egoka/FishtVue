@@ -16,7 +16,7 @@ for (const dir of readdirSync("lib", { withFileTypes: true })) {
   if (!existsSync(`${root}/package.json`)) continue
   const file = existsSync(`${root}/index.ts`)
     ? "index.ts"
-    : readdirSync(root).find((name) => name.toLowerCase() === `${dir.name}.vue`)
+    : readdirSync(root).find((name) => name.toLowerCase() === `${dir.name.replaceAll("-", "")}.vue`)
   if (file) paths[`fishtvue/${dir.name}`] = [`${root}/${file}`]
 }
 

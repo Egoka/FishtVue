@@ -9,7 +9,7 @@ const ports = { vue: 5173, nuxt: 3000 }
 // Тот же список публичных компонентов, что проверяется в lib/module/nuxt.test.ts.
 export const names = new Map(
   Array.from(
-    readFileSync(join(lib, "index.ts"), "utf8").matchAll(/export \{ default as (\w+) \} from "fishtvue\/(\w+)"/g),
+    readFileSync(join(lib, "index.ts"), "utf8").matchAll(/export \{ default as (\w+) \} from "fishtvue\/([\w-]+)"/g),
     ([, name, key]) => [key, name]
   )
 )

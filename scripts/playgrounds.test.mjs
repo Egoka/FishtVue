@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
-import { playground, sourceEntry, lib, repo } from "./playgrounds.mjs"
+import { playground, sourceEntry, lib, repo, names } from "./playgrounds.mjs"
 
 test("локальные entry и опубликованный пакет не смешиваются", () => {
   assert.throws(() => playground("vue", "unknown"), /FISHTVUE_SOURCE/)
@@ -23,7 +23,8 @@ test("локальные entry и опубликованный пакет не �
   assert.equal(sourceEntry("button"), join(lib, "button/Button.vue"))
   assert.equal(sourceEntry("plugins/nuxt.mjs"), join(lib, "plugins/nuxt.ts"))
   for (const [, name] of readFileSync(join(lib, "index.ts"), "utf8").matchAll(/default as (\w+)/g)) {
-    assert.ok(existsSync(sourceEntry(name.toLowerCase())), name)
+    const key = [...names].find(([, component]) => component === name)?.[0]
+    assert.ok(key && existsSync(sourceEntry(key)), name)
   }
 })
 

@@ -1,7 +1,7 @@
 ---
 title: Issues — Textarea
 summary: Аудит Textarea. 8/11 issues закрыто 2026-05-11 (type bug change:modelValue → string + cross-cutting TextEditor, dup initStyle removal, componentsStyle fallback, unstyled regression test, modelValue type narrow, typed before/after slot props, motion-safe placeholder, print styles). Issue 11 B10-часть (hardcode gray-* → surface-*) закрыта 2026-07-04. Issue 6 (rename Aria → Textarea) закрыт 2026-09-06. Открытых позиций нет.
-updated: 2026-09-14
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/textarea/
 related-doc: ../components/textarea.md
@@ -206,7 +206,7 @@ Runtime передаёт `string` (содержимое textarea), но тип �
 ### ~~Hardcode цветов~~ ✅ resolved 2026-07-04 (B10)
 
 - **Где:** [Textarea.vue:63-64](../../lib/textarea/Textarea.vue#L63-L64).
-- **Resolution:** `text-gray-900 dark:text-gray-100` (основной текст textarea) и `focus:placeholder:text-gray-400 focus:placeholder:dark:text-gray-500` (focus-placeholder) заменены на `text-surface-900 dark:text-surface-100` / `focus:placeholder:text-surface-400 focus:placeholder:dark:text-surface-500` — family rename без изменения числового тона. Инфраструктура готова заранее: `surface` — 23-й именованный цвет в [primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317) (default = точная копия `gray`), `ColorName` union в [Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178) уже включает `"surface"` — `text-surface-{tone}` работает как любой другой named color без engine-изменений. `placeholder:select-none` — не hardcode цвета, не тронут. Зеркалит [input.md Issue 15](./input.md) ✅ pattern (идентичная family rename в `Input.vue`). Покрыто 2 regression-тестами в [Textarea.test.ts](../../lib/textarea/Textarea.test.ts) блок «Issue 11 — B10 hardcode: gray-* → surface-* (design-token migration)» (текст textarea + focus-placeholder, оба с negative-assertion на отсутствие `gray-*`).
+- **Resolution:** `text-gray-900 dark:text-gray-100` (основной текст textarea) и `focus:placeholder:text-gray-400 focus:placeholder:dark:text-gray-500` (focus-placeholder) заменены на `text-surface-900 dark:text-surface-100` / `focus:placeholder:text-surface-400 focus:placeholder:dark:text-surface-500` — family rename без изменения числового тона. Инфраструктура готова заранее: `surface` — 23-й именованный цвет в [primitive.ts:305-317](../../lib/theme/primitive.ts#L305-L317) (default = точная копия `gray`), `ColorName` union в [Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207) уже включает `"surface"` — `text-surface-{tone}` работает как любой другой named color без engine-изменений. `placeholder:select-none` — не hardcode цвета, не тронут. Зеркалит [input.md Issue 15](./input.md) ✅ pattern (идентичная family rename в `Input.vue`). Покрыто 2 regression-тестами в [Textarea.test.ts](../../lib/textarea/Textarea.test.ts) блок «Issue 11 — B10 hardcode: gray-* → surface-* (design-token migration)» (текст textarea + focus-placeholder, оба с negative-assertion на отсутствие `gray-*`).
 - **Out of scope (не в этом фиксе):** `caret-theme-500` в той же строке `classInput` — уже theme-токен, не hardcode, не тронут. RTL-часть этого issue (см. выше) и N59-часть (print/motion) остаются в прежнем статусе — не пересматривались в рамках B10.
 
 ## Cross-cutting: Configuration support

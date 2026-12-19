@@ -404,7 +404,7 @@ since: <версия fishtvue>
 
 ### Опции компонентов в `componentsOptions`
 
-`FishtVueConfiguration.componentsOptions` ([config/FishtVue.d.ts:166–189](../lib/config/FishtVue.d.ts#L166-L189)) перечисляет 22 ключа. Textarea, Loading, Icons, FixWindow, Form, Switch, Calendar, TextEditor — присутствуют как ключи, но реальная глубина опций каждого компонента варьируется. Полный аудит — в документах компонентов (раздел Known issues).
+`FishtVueConfiguration.componentsOptions` ([config/FishtVue.d.ts:213–239](../lib/config/FishtVue.d.ts#L213-L239)) перечисляет 25 ключей. Textarea, Loading, Icons, FixWindow, Form, Switch, Calendar, TextEditor — присутствуют как ключи, но реальная глубина опций каждого компонента варьируется. Полный аудит — в документах компонентов (раздел Known issues).
 
 ### Реактивные словари TW-классов
 
@@ -412,7 +412,7 @@ since: <версия fishtvue>
 
 ### `componentsStyle` flag
 
-`StyleMode` ("filled" | "outlined" | "underlined") объявлен в `FishtVueConfiguration` ([FishtVue.d.ts:128](../lib/config/FishtVue.d.ts#L128)), но обработка распределена между компонентами через `Component.componentsStyle()` ([component/index.ts:194–196](../lib/component/index.ts#L194-L196)). Использование разрозненное (Label применяет, Button — нет). Канон: либо все form-controls читают, либо удаляем глобальный флаг.
+`StyleMode` ("filled" | "outlined" | "underlined") объявлен в `FishtVueConfiguration` ([FishtVue.d.ts:128](../lib/config/FishtVue.d.ts#L128)), но обработка распределена между компонентами через `Component.componentsStyle()` ([component/index.ts:254](../lib/component/index.ts#L254)). Использование разрозненное (Label применяет, Button — нет). Канон: либо все form-controls читают, либо удаляем глобальный флаг.
 
 ### Diff на уровне отдельных компонентов
 

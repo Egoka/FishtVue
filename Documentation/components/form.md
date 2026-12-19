@@ -1,7 +1,7 @@
 ---
 title: Form
 summary: Динамическая форма из FormStructure ИЛИ compound `<Form><FormSection><FormField>`. Валидация в трёх режимах, поля Input/Select/Calendar/TextEditor/Switch/Custom + произвольные через `registerFieldType`. Native submit + FormData. Validation messages локализуются через активную локаль.
-updated: 2026-09-14
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -102,7 +102,7 @@ const structure: FormStructure[] = [
 - `FieldInput` — `typeComponent: "Input"`, поля Input + rules.
 - `FieldTextarea` — `typeComponent: "Textarea"` (бывший `FieldAria`).
 - `FieldSelect` — `typeComponent: "Select"`, поля Select.
-- `FieldCalendar` — `typeComponent: "Calendar"`.
+- `FieldCalendar` — `typeComponent: "Calendar"`. Поля `type` и `selection` задаются на уровне поля Form. Для `selection: "multiple"` используй `modelValue: []`. При `required: true` пустой массив блокирует submit.
 - `FieldTextEditor` — `typeComponent: "TextEditor"`.
 - `FieldSwitch` — `typeComponent: "Switch"`.
 - `FieldCustom` — `typeComponent: "Custom"`, рендерится через slot `[nameTemplate]`.

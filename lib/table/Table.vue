@@ -69,7 +69,7 @@
   import { StyleClass, TLoading } from "fishtvue/types"
   import { BaseInputProps } from "fishtvue/input"
   import { BaseSelectProps } from "fishtvue/select"
-  import { BaseCalendarProps, CalendarRangeValue } from "fishtvue/calendar"
+  import { BaseCalendarProps, CalendarRange } from "fishtvue/calendar"
   import { InputLayoutProps } from "fishtvue/inputlayout"
   import { isClient } from "fishtvue/utils/domHandler"
   import { formatDate } from "fishtvue/utils/dateHandler"
@@ -574,23 +574,16 @@
             }
             case "date": {
               options.filterProps = {
-                range: true,
-                datePickerProps: {
-                  attributes: [
-                    {
-                      highlight: { fillMode: "light" },
-                      dates:
-                        LD.uniq(
-                          LD.map(allData.value, (item) =>
-                            item[options.dataField] ? String(item[options.dataField]) : null
-                          )
-                        ).filter((v) => v !== null && v !== undefined) ?? []
-                    }
-                  ],
-                  mask:
-                    (column.filterProps as Partial<BaseCalendarProps>)?.datePickerProps?.masks?.modelValue ??
-                    "DD.MM.YYYY"
-                },
+                selection: "range",
+                attributes: [
+                  {
+                    highlight: { fill: "light" },
+                    dates: LD.uniq(
+                      (allData.value ?? []).map((item) => item[options.dataField]).filter((value) => value != null)
+                    )
+                  }
+                ],
+                format: "DD.MM.YYYY",
                 fixWindowProps: {
                   position: "bottom",
                   ...(column?.filterProps as Partial<BaseCalendarProps>)?.fixWindowProps
@@ -600,14 +593,14 @@
               options.editable = {
                 editorProps: {
                   ...options.filterProps,
-                  range: false,
+                  selection: "single",
                   autoFocus: true,
                   ...(column?.editable as EditDate)?.editorProps,
                   label: "",
                   labelMode: "none",
                   fixWindowProps: {
                     position: "bottom",
-                    eventClose: "hover",
+                    eventClose: "click",
                     ...((column?.editable as EditDate)?.editorProps as Partial<BaseCalendarProps>)?.fixWindowProps
                   }
                 } as Partial<BaseCalendarProps> & Pick<InputLayoutProps, "label" | "labelMode">
@@ -837,16 +830,18 @@
   const classTHead = computed(() => cls("thead", "classTHead sticky top-0 z-20", raw("thead") ? "" : modeStyle.value))
   const classHeadTr = computed(() => Table.setStyle("bg-inherit dark:bg-inherit"))
   const classTh = (column: TableColumnPrivate) =>
-    Table.setStyle([
+    [
       column.id,
-      "group/th",
-      "bg-inherit dark:bg-inherit",
-      column.filterable ? "pl-1 pr-0 py-2" : "pl-6 py-5",
-      "border-b",
-      borderOf("borderHead"),
-      raw("th"),
-      column.classes?.th
-    ])
+      Table.setStyle([
+        "group/th",
+        "bg-inherit dark:bg-inherit",
+        column.filterable ? "pl-1 pr-0 py-2" : "pl-6 py-5",
+        "border-b",
+        borderOf("borderHead"),
+        raw("th"),
+        column.classes?.th
+      ])
+    ].join(" ")
   const styleTh = (column: TableColumnPrivate) =>
     !widthsColumns[column.dataField]
       ? (settings.value.defaultColumnWidth ?? "max-width: 600px;min-width:100px;width:auto")
@@ -870,7 +865,7 @@
   const filterControlClasses = (column: TableColumnPrivate, base: StyleClass = "border-none font-normal") =>
     mergeClasses({ base }, (column?.filterProps as { classes?: Record<string, StyleClass> })?.classes)
   const filterControlClass = (column: TableColumnPrivate) =>
-    cn("tm-0 my-1 bg-inherit dark:bg-inherit", (column?.filterProps as { class?: StyleClass })?.class)
+    cn("my-1 bg-inherit dark:bg-inherit", (column?.filterProps as { class?: StyleClass })?.class)
   const classIsFilter = (column: TableColumnPrivate) =>
     Table.setStyle([
       "w-full cursor-pointer bg-inherit dark:bg-inherit",
@@ -945,34 +940,40 @@
    * @returns {string} Combined CSS class string for the row
    */
   const classTr = (data: Record<string, any>, indexRow: number): string =>
-    Table.setStyle([
+    [
       `tr--${indexRow} group/tr`,
-      activeRow.value === `${data?._key}-${indexRow}` ? `active-row forced-colors:outline ${classRowActive.value}` : "",
-      classRowHover.value ? `${classRowHover.value} motion-safe:transition-colors motion-safe:duration-200` : "",
-      settings.value.stripedRows
-        ? mode.value === "filled"
-          ? "odd:bg-surface-100 even:bg-surface-50 dark:odd:bg-surface-900 dark:even:bg-surface-950"
-          : mode.value === "outlined"
-            ? "odd:bg-white even:bg-surface-50 dark:odd:bg-surface-950 dark:even:bg-surface-900"
-            : mode.value === "underlined"
-              ? "odd:bg-surface-50 even:bg-surface-100 dark:odd:bg-surface-950 dark:even:bg-surface-900"
-              : ""
-        : ""
-    ])
+      Table.setStyle([
+        activeRow.value === `${data?._key}-${indexRow}`
+          ? `active-row forced-colors:outline ${classRowActive.value}`
+          : "",
+        classRowHover.value ? `${classRowHover.value} motion-safe:transition-colors motion-safe:duration-200` : "",
+        settings.value.stripedRows
+          ? mode.value === "filled"
+            ? "odd:bg-surface-100 even:bg-surface-50 dark:odd:bg-surface-900 dark:even:bg-surface-950"
+            : mode.value === "outlined"
+              ? "odd:bg-white even:bg-surface-50 dark:odd:bg-surface-950 dark:even:bg-surface-900"
+              : mode.value === "underlined"
+                ? "odd:bg-surface-50 even:bg-surface-100 dark:odd:bg-surface-950 dark:even:bg-surface-900"
+                : ""
+          : ""
+      ])
+    ].join(" ")
   const classColumnTd = (_: Record<string, any>, indexRow: number, column: TableColumnPrivate, indexCol: number) =>
-    Table.setStyle([
-      "ColumnClassTd",
+    [
       `td--${indexRow}--${column?.name ?? indexCol}`,
-      "first:border-l-0 group-first/tr:border-t-0 last:border-r-0 group-last/tr:border-b-0",
-      "text-sm font-medium",
-      "px-4 py-1 text-surface-800 dark:text-surface-300",
-      borderOf("borderCell"),
-      settings.value.verticalLines ? "border-r" : "border-r-0",
-      settings.value.horizontalLines ? "border-b" : "border-b-0",
-      raw("td"),
-      column.classes?.td,
-      editableCell.value?.indexRow === indexRow && editableCell.value?.indexCol === indexCol ? "px-1" : ""
-    ])
+      Table.setStyle([
+        "ColumnClassTd",
+        "first:border-l-0 group-first/tr:border-t-0 last:border-r-0 group-last/tr:border-b-0",
+        "text-sm font-medium",
+        "px-4 py-1 text-surface-800 dark:text-surface-300",
+        borderOf("borderCell"),
+        settings.value.verticalLines ? "border-r" : "border-r-0",
+        settings.value.horizontalLines ? "border-b" : "border-b-0",
+        raw("td"),
+        column.classes?.td,
+        editableCell.value?.indexRow === indexRow && editableCell.value?.indexCol === indexCol ? "px-1" : ""
+      ])
+    ].join(" ")
   const styleColumnTd = (column: TableColumnPrivate) =>
     !widthsColumns[column.dataField]
       ? (settings.value.defaultColumnWidth ?? "max-width: 600px;min-width:100px;width:auto")
@@ -1049,7 +1050,6 @@
   // читать DOM, а не OS-preference: иначе при `<html class="dark">` и светлой системной теме
   // isDark === false, и Loading красился бы в light-оттенок посреди тёмной таблицы.
   // Селектор не задан → дефолт движка, fallback на `prefers-color-scheme: dark`.
-  // Зеркало Calendar.initDarkModeObserver() (lib/calendar/Calendar.vue:367).
   const isDark = ref<boolean>(false)
   // eslint-disable-next-line no-undef
   let darkObserver: MutationObserver | undefined
@@ -1482,7 +1482,12 @@
         if (value instanceof Date) {
           return isEqual(startOfDay(columnValue), startOfDay(value))
         } else {
-          const range = value as CalendarRangeValue
+          if (Array.isArray(value))
+            return (
+              value.length === 0 ||
+              value.some((day) => day instanceof Date && isEqual(startOfDay(columnValue), startOfDay(day)))
+            )
+          const range = value as CalendarRange
           if (range?.start instanceof Date && range?.end instanceof Date) {
             return isWithinInterval(startOfDay(columnValue), {
               start: startOfDay(range.start),
@@ -1575,7 +1580,7 @@
     let valueCell
     if (value === null || value === undefined) valueCell = null
     else if ("setCellValue" in column && typeof column.setCellValue === "function")
-      valueCell = column.setCellValue(column, value, data)
+      valueCell = column.setCellValue(column as TableColumn, value, data)
     else {
       switch (column.type) {
         case "string":
@@ -1588,7 +1593,7 @@
           valueCell = toMask()
           break
         case "date":
-          valueCell = formatDate(value, (column as EditDate).editorProps?.datePickerProps?.mask)
+          valueCell = formatDate(value, (column as EditDate).editorProps?.format)
           break
         default:
           valueCell = value
@@ -1710,7 +1715,7 @@
     indexCol: number
   ) {
     if (column.hasEditor) editableCell.value = { indexRow, indexCol }
-    if (typeof column.onClick === "function") column.onClick(column, data, indexRow)
+    if (typeof column.onClick === "function") column.onClick(column as TableColumn, data, indexRow)
     emit("click-cell", {
       eventEl: ((tbody.value as HTMLElement)?.querySelector(`.${key}`) as HTMLElement) ?? null,
       column,

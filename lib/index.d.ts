@@ -23,6 +23,10 @@ export { default as Button } from "fishtvue/button"
 // Calendar
 export * from "fishtvue/calendar"
 export { default as Calendar } from "fishtvue/calendar"
+export * from "fishtvue/date-picker"
+export { default as DatePicker } from "fishtvue/date-picker"
+export * from "fishtvue/time-picker"
+export { default as TimePicker } from "fishtvue/time-picker"
 // Config
 export * from "fishtvue/config"
 export { default as Config } from "fishtvue/config"

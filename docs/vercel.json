@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "installCommand": "pnpm --dir .. install --frozen-lockfile --ignore-scripts && pnpm --dir .. lib:build && pnpm install --frozen-lockfile",
   "buildCommand": "npm run generate",
   "outputDirectory": ".output/public",
   "framework": "nuxtjs",

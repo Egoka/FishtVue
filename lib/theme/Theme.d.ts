@@ -29,7 +29,10 @@ export declare function toVarsCss<T extends Record<string, string | number | T>>
 
 export declare function palette(color: HEX): ThemeColor
 
-export declare function tailwind(color: string, options?: Partial<{ selector: string; darkSelector: string }>): string
+export declare function tailwind(
+  color: string,
+  options?: Partial<{ selector: string; darkSelector: string; allowExternalClasses: boolean }>
+): string
 
 // ---------------------- Wave 3.3 — runtime theme API (theme.md Issue 1)
 export declare function usePreset(preset: Theme): Theme | undefined

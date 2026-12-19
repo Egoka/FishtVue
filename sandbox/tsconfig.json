@@ -36,7 +36,9 @@
   // (например, снятый `:styles`) обычным fallthrough-атрибутом и молчит — то есть перевод на
   // TypeScript не поймал бы ровно тот класс ошибок, ради которого делался.
   "vueCompilerOptions": {
-    "strictTemplates": true
+    "strictTemplates": true,
+    // Селекторы data-* входят в контракт компонентов. Не ослабляем проверку остальных props.
+    "dataAttributes": ["data-*"]
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "../playground/shared/**/*.ts", "../playground/shared/**/*.vue", "vite.config.ts"],
   "exclude": ["node_modules", "dist"]

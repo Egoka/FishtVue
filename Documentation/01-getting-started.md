@@ -10,7 +10,7 @@ since: 0.2.11
 
 ## 1. Overview
 
-`fishtvue` — Vue 3 component library, публикуемая в npm как один пакет. Содержит 22 компонента, инфраструктуру (Component class, Config plugin, theme, locale) и набор utility handlers. Цель документа — провести контрибьютора от установки до первого работающего компонента и описать, что происходит при инициализации.
+`fishtvue` — Vue 3 component library, публикуемая в npm как один пакет. Содержит 25 компонентов, инфраструктуру (Component class, Config plugin, theme, locale) и набор utility handlers. Цель документа — провести контрибьютора от установки до первого работающего компонента и описать, что происходит при инициализации.
 
 Stability: `stable`. Описанный поток инициализации соответствует версии 0.2.11 (см. [lib/package.json:2](../lib/package.json#L2)).
 
@@ -32,7 +32,7 @@ lib/
 ├── utils/              # 11 handlers (array, object, string, number, date, dom, color, function, rules, tailwind, uniqueCollection)
 ├── module/             # Nuxt module
 ├── plugins/            # Nuxt plugin (внутренний)
-├── <component>/        # каталог на каждый из 22 компонентов
+├── <component>/        # каталог на каждый из 25 компонентов
 └── ...
 ```
 

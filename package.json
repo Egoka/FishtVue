@@ -59,7 +59,8 @@
     "sandbox-nuxt:preview": "node scripts/run-playground.mjs nuxt preview local",
     "sandbox-nuxt:preview:npm": "node scripts/run-playground.mjs nuxt preview npm",
     "sandbox-nuxt:compare": "node scripts/run-playground.mjs nuxt dev compare",
-    "playgrounds:install": "pnpm --dir sandbox install --frozen-lockfile && pnpm --dir sandbox-nuxt install --frozen-lockfile && pnpm exec playwright install chromium",
+    "examples:setup": "pnpm lib:build && pnpm --dir sandbox install --frozen-lockfile && pnpm --dir sandbox-nuxt install --frozen-lockfile && (cd docs && pnpm install --frozen-lockfile)",
+    "playgrounds:install": "pnpm lib:build && pnpm --dir sandbox install --frozen-lockfile && pnpm --dir sandbox-nuxt install --frozen-lockfile && pnpm exec playwright install chromium",
     "fishtvue:update": "pnpm --dir sandbox update fishtvue --latest && pnpm --dir sandbox-nuxt update fishtvue --latest",
     "test:playgrounds": "node --test scripts/playgrounds.test.mjs",
     "test:e2e": "playwright test",
@@ -143,14 +144,12 @@
     "@iconify/vue": "^4.1.2",
     "@nuxt/kit": "^3.21.11",
     "@nuxt/schema": "^3.21.11",
-    "@popperjs/core": "^2.11.8",
     "@vueup/vue-quill": "^1.5.5",
     "date-fns": "^4.1.0",
     "gsap": "^3.12.5",
     "lodash-es": "^4.18.1",
     "nuxt": "^3.21.11",
     "quill": "2.0.2 || ^2.0.4",
-    "v-calendar": "^3.1.2",
     "vue": "3.5.47"
   }
 }

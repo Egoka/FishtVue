@@ -20,7 +20,7 @@ last-changes: 2026-12-18 — Восстановлена чистая устан�
 | —               | —                                          | —        | —     | —      | —      |
 | **TOTAL**       | **27 active + 3 done**                     | **0**    | **0** | **0**  | **0**  |
 
-> 🎉 **Активных позиций не осталось** (2026-09-06). Все строки перенесены в «Завершённые»; Calendar и TextEditor — в «Заморожено до переписывания». Открытым остаётся только сам rewrite этих двух компонентов, и это отдельный проект, а не позиция сводки.
+> Активных позиций по матрице нет. В разделе «Заморожено до переписывания» остался TextEditor.
 
 > ✅ **Ревизия счётчиков проведена 2026-09-05.** Дрейф, о котором предупреждала врезка от 2026-08-02, устранён: строка TOTAL пересчитана **по фактическим «Сводка»-таблицам всех активных файлов**, счётчик «открыто» ниже приведён к той же сумме, ячейка `active + done` исправлена по реальному содержимому каталога. Пять несогласованных чисел (TOTAL, текстовый счётчик, сумма по столбцам, сумма по файлам, число документов) сведены в одно.
 >
@@ -32,7 +32,7 @@ last-changes: 2026-12-18 — Восстановлена чистая устан�
 >
 > - **Button** (`0/0/1/3`) — незачёркнутых issue в файле ноль, а четыре счётчика (`G34`/`D26`/`E29.7`/`G37`) файл сам описывает как «cross-cutting категории, локально решены» ещё 2026-05-10. → `0/0/0/0`, строка перенесена в «Завершённые».
 > - **Table** (`0/0/0/1`) — `D26` «консистентность событий» без отдельной секции. Проверено по [Table.d.ts](../../lib/table/Table.d.ts): все 15 эмитов типизированы, kebab-case, payload'ы структурны. → `0/0/0/0`, строка перенесена.
-> - **`E29.7` у Calendar и TextEditor** — в обоих файлах **ноль** `transition`. Гейтить нечего: это N/A, а не долг.
+> - **E29.7.** В DatePicker и TimePicker переходы используют `motion-safe:`. В TextEditor собственных переходов нет.
 >
 > Тем же проходом закрыт **сам пункт Wave 10.1**: построчный аудит (а не «есть/нет в файле») нашёл два настоящих пробела — active-классы `<transition>` в InputLayout и голый `transition` на иконке Switch. Оба исправлены, и заведён cross-cutting guard [lib/motionSafe.test.ts](../../lib/motionSafe.test.ts), который валит сборку на любом новом негейтнутом переходе. Ручная сверка больше не нужна.
 
@@ -50,19 +50,19 @@ last-changes: 2026-12-18 — Восстановлена чистая устан�
 
 | Target     | File                             | Critical | High | Medium | Low | Причина |
 | ---------- | -------------------------------- | -------- | ---- | ------ | --- | ------- |
-| Calendar   | [calendar.md](./calendar.md)     | 0        | 1    | 1      | 1   | rewrite без v-calendar |
 | TextEditor | [texteditor.md](./texteditor.md) | 0        | 0    | 3      | 1   | rewrite без Quill      |
 
-> **Решение R30/R33/R34 от 2026-09-06.** В следующем major оба компонента переписываются на собственные реализации — без `v-calendar` и без Quill. Это продолжение линии, уже пройденной FixWindow (свой движок позиционирования вместо Floating UI) и VirtualScroller (своё окно вместо внешней библиотеки): меньше зависимостей, чище код, полный контроль над a11y и темизацией.
+> **Решение R30/R33/R34 от 2026-09-06.** Calendar переведён на внутреннюю реализацию. Для TextEditor сохраняется план отказа от Quill.
 >
-> Их открытые позиции **вынесены из активной матрицы и в счёт TOTAL не идут**: это обвязка вокруг кода, который будет удалён целиком, и вкладываться в неё — работа в мусорную корзину. Сам rewrite — **отдельный проект после** закрытия сводки, а не её часть.
+> Открытые позиции TextEditor не входят в TOTAL.
 >
-> Что переносится во входные требования к новым компонентам: загрузка картинок через хук приложения вместо base64-инжекции (бывший [texteditor.md](./texteditor.md) Issue 6), локализуемый toolbar (Issues 8, 9), логические CSS-свойства и print-стили с самого начала, `darkModeSelector` вместо системной цветовой схемы, ref на корень и `focus()` (G34). Для date-picker зафиксировано отдельно: **паритет с v-calendar обязателен**, понижения функционала быть не должно — диапазоны дат, выбор времени, несколько месяцев рядом, отключённые даты и правила. Для редактора — базовое форматирование плюс таблицы и картинки.
+> В требованиях к будущему TextEditor остаются загрузка картинок через приложение, локализуемый toolbar, логические CSS-свойства, print-стили, `darkModeSelector`, ref на корень и `focus()`.
 
 ### Завершённые — matrix `0/0/0/0`
 
 | Target          | File                                       | Critical | High | Medium | Low | Папка     |
 | --------------- | ------------------------------------------ | -------- | ---- | ------ | --- | --------- |
+| Calendar        | [calendar.md](./calendar.md)               | 0        | 0    | 0      | 0   | active/ ¹ |
 | Input           | [input.md](./input.md)                     | 0        | 0    | 0      | 0   | active/ ¹ |
 | Pagination      | [pagination.md](./pagination.md)           | 0        | 0    | 0      | 0   | active/ ¹ |
 | Form            | [form.md](./form.md)                       | 0        | 0    | 0      | 0   | active/ ¹ |
@@ -95,7 +95,7 @@ last-changes: 2026-12-18 — Восстановлена чистая устан�
 
 > ¹ Numbered-матрица `0/0/0/0`, но файл остаётся в `active/` как трекер cross-cutting волн (semantic-token Wave 9 и т.п.); полностью закрытые файлы перемещены в `./done/`.
 
-Аудит-документов — **27 активных** в `issues/` плюс **3** в [./done/](./done/) (Dialog ✅ 2026-05-11, FixWindow ✅ 2026-05-16, Config ✅ 2026-05-20). Открытых позиций по матрице — **0**; плюс 6 позиций Calendar и TextEditor в разделе «Заморожено до переписывания», которые в TOTAL не идут. Решённые остаются в файлах зачёркнутыми. Прогресс закрытия отслеживается через чекбоксы в Fix roadmap ниже и зачёркнутые блоки внутри каждого `<component>.md`.
+Аудит-документов — **27 активных** в `issues/` плюс **3** в [./done/](./done/) (Dialog ✅ 2026-05-11, FixWindow ✅ 2026-05-16, Config ✅ 2026-05-20). Открытых позиций по матрице — **0**; плюс 4 позиции TextEditor в разделе «Заморожено до переписывания», которые в TOTAL не идут. Решённые остаются в файлах зачёркнутыми. Прогресс закрытия отслеживается через чекбоксы в Fix roadmap ниже и зачёркнутые блоки внутри каждого `<component>.md`.
 
 > Прежняя формулировка «115 numbered issues … из них открыто 77» удалена как недостоверная: заголовков `## Issue N` в активных документах — 253 (вместе с зачёркнутыми), а 77 не сходилось ни с одной другой цифрой в файле. Считать имеет смысл только открытые позиции матрицы.
 
@@ -155,8 +155,8 @@ last-changes: 2026-12-18 — Восстановлена чистая устан�
 
 - [x] [Select.vue ResizeObserver](../../lib/select/Select.vue) — сохранён в `let resizeObserver` closure + `onBeforeUnmount` disconnect (зеркалит InputLayout pattern) · [select.md Issue 2](./select.md) · ✅ resolved 2026-05-11
 - [x] [Select.vue keydown listeners](../../lib/select/Select.vue) — `openSelectOnEnter` и `keydownSelect` cleanup в `onBeforeUnmount` (с `isClient()` SSR-guard) · [select.md Issue 2](./select.md) · ✅ resolved 2026-05-11
-- [x] [Calendar.vue:99,338](../../lib/calendar/Calendar.vue#L99) — `MutationObserver` сохранён в setup-scoped `let darkObserver` + disconnect в `onBeforeUnmount` ([Calendar.vue:258-265](../../lib/calendar/Calendar.vue#L258-L265)) · [calendar.md Issue 1](./calendar.md) · ✅ resolved 2026-05-11 · (singleton `useDarkMode()` composable — future direction, не входит в этот fix)
-- [x] [Calendar.vue:258-265](../../lib/calendar/Calendar.vue#L258-L265) — keydown listeners cleanup в `onBeforeUnmount` · [calendar.md Issue 1](./calendar.md) · ✅ resolved 2026-05-11
+- [x] [Calendar.vue:151](../../lib/calendar/Calendar.vue#L151) — ResizeObserver отключается при unmount. Тема работает без MutationObserver.
+- [x] Calendar обрабатывает клавиатуру локально. Глобальные обработчики обёртки сняты.
 - [x] [Pagination.vue:259-268](../../lib/pagination/Pagination.vue#L259-L268) — anonymous `new ResizeObserver(...)` → сохранён в массив `navigationObservers` + disconnect в `onBeforeUnmount` · [pagination.md Issue 1](./pagination.md) · ✅ resolved 2026-06-06
 - [x] [InputLayout.vue:211-215](../../lib/inputlayout/InputLayout.vue#L211-L215) — anonymous ResizeObserver на `beforeInput` сохранить (`let beforeObserver`) + disconnect ([InputLayout.vue:244-249](../../lib/inputlayout/InputLayout.vue#L244-L249)) · [inputlayout.md Issue 2](./inputlayout.md) · ✅ resolved 2026-05-11
 - [x] [InputLayout.vue:217-221](../../lib/inputlayout/InputLayout.vue#L217-L221) — anonymous ResizeObserver на `afterInput` сохранить (`let afterObserver`) + disconnect ([InputLayout.vue:244-249](../../lib/inputlayout/InputLayout.vue#L244-L249)) · [inputlayout.md Issue 2](./inputlayout.md) · ✅ resolved 2026-05-11
@@ -187,7 +187,7 @@ last-changes: 2026-12-18 — Восстановлена чистая устан�
 - [x] root `exports` map ✅ 2026-06-11 (Issue 5c-b) — генерируется build-step'ом ([`buildRootExports()` в rollup.config.js](../../lib/rollup.config.js)) из rollup-выходов + вложенных package.json/.d.ts: явные entry на каждый `.mjs` (identity + extensionless) + bare-dir (PascalCase `types`, lowercase `import`) + `./*/package.json`. Strict superset, ноль wildcard-неоднозначности. **Verified:** `npm pack` → install → `import.meta.resolve` 19/19 субпутей в pure Node ESM (раньше падали), исполнение CSS-free субпутей, `tsc` bundler+nodenext типы. Пререкизит **5c-a** (Menu publish-gap: `MenuItem.vue`/`MenuGroup.vue` не публиковались → переведены на `index.ts`-bundle, зеркало Table). Контракт — [lib/package.test.ts](../../lib/package.test.ts). · [button.md Issue 9](./button.md), [table.md Issue 5](./table.md). ESM-only ратифицирован ✅ 2026-06-07.
 - [x] [lib/package.json](../../lib/package.json) — `"sideEffects": false` на root ✅ 2026-06-07 (выбран `false`, не массив: в dist нет `.vue`/`.css` — SFC → `.mjs`, CSS инжектится в рантайме через lifecycle, не на import) · контракт в [lib/package.test.ts](../../lib/package.test.ts) · [button.md Issue 8](./button.md) · **per-component:** теперь инъектится в КАЖДЫЙ `dist/{name}/package.json` через `copyDependencies()` на build-step (раньше вручную: Dialog 2026-05-12, FixWindow 2026-05-16, Loading/Menu/Separator/Split 2026-06).
 - [x] [lib/package.json](../../lib/package.json) — `vue` из `dependencies` → required `peerDependencies: "^3.5.0"` · [calendar.md Issue 3](./calendar.md) · ✅ resolved 2026-06-19 (Wave 2.1) · контракт в [lib/package.test.ts](../../lib/package.test.ts)
-- [x] [lib/package.json](../../lib/package.json) — тяжёлые single-purpose deps `gsap`, `quill`, `@vueup/vue-quill`, `v-calendar` → optional `peerDependencies` + `peerDependenciesMeta.optional: true` · [calendar.md Issue 2](./calendar.md), [texteditor.md Issue 3](./texteditor.md) · ✅ resolved 2026-06-19 (Wave 2.1). **Note:** `lodash-es`/`date-fns`/`tailwind-merge`/`clsx` сознательно ОСТАВЛЕНЫ в `dependencies` — они в core-утилитах (`cn()`/dateHandler) и Select/Table (always-imported); optional ухудшил бы DX без выигрыша. Контракт lock'ает обе границы в [lib/package.test.ts](../../lib/package.test.ts).
+- [x] [lib/package.json](../../lib/package.json) — тяжёлые single-purpose deps `gsap`, `quill`, `@vueup/vue-quill` → optional `peerDependencies` + `peerDependenciesMeta.optional: true` · [calendar.md Issue 2](./calendar.md), [texteditor.md Issue 3](./texteditor.md) · ✅ resolved 2026-06-19 (Wave 2.1). **Note:** `lodash-es`/`date-fns`/`tailwind-merge`/`clsx` сознательно ОСТАВЛЕНЫ в `dependencies` — они в core-утилитах (`cn()`/dateHandler) и Select/Table (always-imported); optional ухудшил бы DX без выигрыша. Контракт lock'ает обе границы в [lib/package.test.ts](../../lib/package.test.ts).
 - [x] [lib/rollup.config.js:415](../../lib/rollup.config.js#L415) — решено **ESM-only** + добавлен `"engines": { "node": ">=18" }` ✅ 2026-06-07. `get_CJS_ESM()` остаётся выключенным (аудитория — bundler-based Vue/Nuxt, ESM нативен) · [button.md Issue 9](./button.md)
 - [x] [lib/package.json](../../lib/package.json) — `"files": ["**/*.mjs","**/*.map","**/*.d.ts","**/package.json","README.md","LICENSE.md","CHANGELOG.md"]` ✅ 2026-06-07. Проброс в `dist/package.json` через `addPackageJson()`; `npm pack --dry-run` из `dist/`: 174 `.mjs` + 174 `.mjs.map` (sourcemaps ✅), 0× `*.test.*`/`.vue`/non-`.d.ts`-`.ts`. `copyDependencies()` дополнительно пропускает `*.test.*` · [table.md Issue 13, 14](./table.md)
 - [x] [lib/package.json](../../lib/package.json) — `@nuxt/kit`/`@nuxt/schema` peer range `^4.1.2` → `>=3.0.0` (раньше `^4.1.2` ломал Nuxt 3) · [nuxt-module.md Issue 4](./nuxt-module.md) · ✅ resolved 2026-06-19 (Wave 2.1)
@@ -196,7 +196,7 @@ last-changes: 2026-12-18 — Восстановлена чистая устан�
 
 - [x] [lib/icons/Icons.vue](../../lib/icons/Icons.vue) — heroicons точечный `import(`@heroicons/vue/24/{outline\|solid}/${Name}.js`)` + Iconify-fallback (trade-off: async/SSR; `unplugin-icons` для гарантированного tree-shaking) · [icons.md Issue 1](./icons.md), [button.md Issue 7](./button.md) · ✅ resolved 2026-06-12
 - [x] [lib/texteditor/TextEditor.vue](../../lib/texteditor/TextEditor.vue) — Quill уже lazy (`await import("@vueup/vue-quill")`); CSS-импорты перенесены в `onMounted` (dynamic `import()`) · [texteditor.md Issue 3](./texteditor.md) · ✅ resolved 2026-06-19 (Wave 2.1)
-- [x] [lib/calendar/Calendar.vue](../../lib/calendar/Calendar.vue) — v-calendar `DatePicker` lazy в `onMounted` (ref-based `(await import("v-calendar")).DatePicker` + `<component :is>` — ref→реальный инстанс; CSS lazy) · [calendar.md Issue 2](./calendar.md) · ✅ resolved 2026-06-19 (Wave 2.1)
+- [x] [Calendar.vue:8](../../lib/calendar/Calendar.vue#L8) — встроенные панели без optional peer, импорта CSS и обращения к DOM на сервере.
 - [x] [lib/loading/Loading.vue](../../lib/loading/Loading.vue) — Epic-вариации lazy через `defineAsyncComponent` · [loading.md Issue 2](./loading.md) · ✅ 2026-06-03 (уже реализовано: `componentsMapEpic`/`componentsMapSvg` = `() => import(...)`)
 - [x] [Button.vue](../../lib/button/Button.vue) — `Loading`/`FixWindow` через `defineAsyncComponent` (async-chunks, грузятся при `loading`/icon-tooltip) · [button.md Issue 6](./button.md) · ✅ resolved 2026-06-12
 
@@ -237,7 +237,7 @@ last-changes: 2026-12-18 — Восстановлена чистая устан�
 - [x] [Input.vue:62-64](../../lib/input/Input.vue#L62-L64) — добавить `?? Input.componentsStyle()` в fallback · [input.md Issue 2](./input.md) ✅ 2026-05-11
 - [x] [Textarea.vue:49-51](../../lib/textarea/Textarea.vue#L49-L51) — добавить `?? Textarea.componentsStyle()` · [textarea.md Issue 4](./textarea.md) ✅ 2026-05-11
 - [x] [Select.vue](../../lib/select/Select.vue) — добавлено `?? options?.mode ?? Select.componentsStyle()` в fallback chain (`mode` computed) · [select.md Issue 5](./select.md) · ✅ resolved 2026-05-11
-- [x] [Calendar.vue:106-108](../../lib/calendar/Calendar.vue#L106-L108) — добавлено `?? Calendar.componentsStyle()` · [calendar.md Issue 6](./calendar.md) · ✅ resolved 2026-05-11
+- [x] [Calendar.vue:106](../../lib/calendar/Calendar.vue#L106) — fallback к `componentsStyle()`.
 - [x] [TextEditor.vue:52-55](../../lib/texteditor/TextEditor.vue#L52-L55) — добавлено `?? TextEditor.componentsStyle()` в mode-цепочку (зеркало Input) · [texteditor.md Issue 7](./texteditor.md) · ✅ resolved 2026-07-02 (+ source-scan тест)
 - [x] [Badge.vue:17–23](../../lib/badge/Badge.vue#L17-L23) — добавить mapping (`filled→primary`, `outlined→outline`, `underlined→neutral`) · [badge.md Issue 2](./badge.md) ✅ 2026-05-10
 
@@ -262,8 +262,8 @@ Documentation [2.Theming.md](../../docs/content/ru/3.Configuration/2.Theming.md)
 
 #### 3.5 Locale fallback chain + interpolation
 
-- [x] [component/index.ts `t(key)`](../../lib/component/index.ts#L191) — fallback chain: `messages[active] → messages[default] → key` · [config.md Issue 3](./done/config.md), [locale.md Issue 2](./locale.md) · ✅ resolved 2026-05-20
-- [x] Параметризованный `t(key, params)` с interpolation `{name}` ([component/index.ts:191](../../lib/component/index.ts#L191) + [stringHandler.interpolate](../../lib/utils/stringHandler.ts)) · [locale.md Issue 3](./locale.md) · ✅ resolved 2026-06-19
+- [x] [component/index.ts `t(key)`](../../lib/component/index.ts#L234) — fallback chain: `messages[active] → messages[default] → key` · [config.md Issue 3](./done/config.md), [locale.md Issue 2](./locale.md) · ✅ resolved 2026-05-20
+- [x] Параметризованный `t(key, params)` с interpolation `{name}` ([component/index.ts:234](../../lib/component/index.ts#L234) + [stringHandler.interpolate](../../lib/utils/stringHandler.ts)) · [locale.md Issue 3](./locale.md) · ✅ resolved 2026-06-19
 - [x] Pluralization rules per-locale (Russian имеет 4 формы) — CLDR через `Intl.PluralRules` ([stringHandler.selectPlural](../../lib/utils/stringHandler.ts); `<selector> <text>`-формы `=N`/CLDR через `|`) · [locale.md Issue 3](./locale.md) · ✅ resolved 2026-06-19
 
 **Acceptance:** все обещания публичной [docs/content/ru/3.Configuration/](../../docs/content/ru/3.Configuration/) проверяемы тестами ✅ ([themeApi.test.ts](../../lib/theme/themeApi.test.ts) 16 + [colorVars.test.ts](../../lib/theme/unoStyle/colorVars.test.ts) 18). `import { usePreset } from "fishtvue/theme"` работает ✅ (+ dist-смоук в pure Node ESM). `unstyled: true` отключает стили во всех 22 компонентах ✅ (3.1, 2026-05-11). Browser-verified: runtime-перекрашивание живых компонентов в sandbox.
@@ -419,7 +419,7 @@ Documentation [2.Theming.md](../../docs/content/ru/3.Configuration/2.Theming.md)
 #### 8.2 i18n текстов
 
 - [~] [rulesHandler.ts / rulesMethods.ts](../../lib/utils/rulesHandler.ts) — validation messages локализуются. **Прогресс 2026-06-03:** `setDefaultRuleMessages()` + locale-ключи (`invalidEmail` и др.) уже в [locales/{en,ru}.ts](../../lib/locale/locales/); ~~Form~~ ✅ авто-применяет их через `applyLocaleToRules()` (guarded `useFishtVue()` + `watch(getActiveLocale)`) · [form.md Issue 6](./form.md). Остаётся: авто-wiring для standalone Input/Select без Form.
-- [x] [Calendar.vue:102-105, 378, 391](../../lib/calendar/Calendar.vue#L102-L105) — `getActiveLocale()` пробрасывается в `<DatePicker :locale>`, priority `props > options > active > "en"` · [calendar.md Issue 8](./calendar.md) · ✅ resolved 2026-05-11
+- [x] [Calendar.vue:57](../../lib/calendar/Calendar.vue#L57) — приоритет props, опций компонента и активной локали.
 - [ ] [TextEditor.vue](../../lib/texteditor/TextEditor.vue) — Quill toolbar tooltips через i18n · [texteditor.md Issue 8, 9](./texteditor.md)
 - [~] [numberHandler.convertToPhone](../../lib/utils/numberHandler.ts) — параметризовать по locale · [input.md Issue 7](./input.md). **Прогресс 2026-05-11:** `phoneFormats` пробрасывается через `InputProps.phoneFormats` + `InputOption.phoneFormats`; `toPhone(e, options)` расширен. Auto-bind к активной локали — оставлен на следующую итерацию (требует расширения `lib/locale/` + либо `libphonenumber-js` peer-dep, либо встроенной таблицы locale → PhoneFormat[]).
 - [x] [Select.vue search](../../lib/select/Select.vue) — фильтрация через `Intl.Collator(getActiveLocale() ?? "en", { sensitivity: "base", usage: "search" })` (diacritic + case insensitive). Сcollator также используется в `splitByQuery` для подсветки — match-логика согласована · [select.md Issue 10](./select.md) · ✅ resolved 2026-05-11
@@ -435,7 +435,7 @@ Documentation [2.Theming.md](../../docs/content/ru/3.Configuration/2.Theming.md)
 **Estimated:** 1-2 sprint'а.
 **Зависимости:** Wave 3.3 (theme runtime API), Wave 3.4 (darkModeSelector).
 
-- [x] Замена `gray-*` / `stone-*` / `neutral-*` / `slate-*` / `zinc-*` Tailwind primitives на semantic `surface` token во всех компонентах · cross-cutting [theme.md Issue 10](./theme.md). **2026-07-04 — движок:** `surface` добавлен как 23-й именованный цвет в [primitive.ts](../../lib/theme/primitive.ts) (дефолт — копия `gray`) + `ColorName` union в [Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178); `bg-surface-*`/`text-surface-*`/etc. работают через тот же `resolveColor()`, что и любой другой именованный цвет — правок `unoRules.ts` не потребовалось (regex строятся динамически из `Object.keys(colors)`). **Первый батч (11/19), 2026-07-04:** Menu, Accordion, Icons, Select, TextEditor (+ HEX-in-style-block → `var(--fv-surface-*)`), Separator, Calendar, Input, Form, Label, Textarea. **Residual-батч (8/19), 2026-07-05:** Split, Pagination, Table, Switch, Badge, InputLayout, FixWindow, Dialog — все уже закрыли номерной B10 через `forced-colors`+preset-aware `theme-*` accent ранее, теперь дозакрыли оставшиеся структурные нейтрали тем же rename; semantic-intent цвета в тех же class-строках (required-asterisk `text-red-500` в Switch, delete-hover `text-red-*` в Table, clear-hover `text-red-*` в InputLayout, help-hover `text-yellow-500`) сохранены нетронутыми. **Итог: 19/19 (100%) структурная миграция закрыта.** См. соответствующие `issues/<name>.md` (FixWindow/Dialog — в `issues/done/`). **Alert (`green`/`yellow`/`blue`/`red` severity-цвета) — отдельный будущий эпик**, вне scope этой волны: это semantic-intent цвета (success/warning/info/error), не структурный chrome — нужны собственные новые semantic-слоты + runtime update-функции, а не rename на `surface`. **Button `neutral`-mode** — проверено, не хардкод: легитимный именованный color-mode кнопки, аналог `theme`/`success`, вне scope.
+- [x] Замена `gray-*` / `stone-*` / `neutral-*` / `slate-*` / `zinc-*` Tailwind primitives на semantic `surface` token во всех компонентах · cross-cutting [theme.md Issue 10](./theme.md). **2026-07-04 — движок:** `surface` добавлен как 23-й именованный цвет в [primitive.ts](../../lib/theme/primitive.ts) (дефолт — копия `gray`) + `ColorName` union в [Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207); `bg-surface-*`/`text-surface-*`/etc. работают через тот же `resolveColor()`, что и любой другой именованный цвет — правок `unoRules.ts` не потребовалось (regex строятся динамически из `Object.keys(colors)`). **Первый батч (11/19), 2026-07-04:** Menu, Accordion, Icons, Select, TextEditor (+ HEX-in-style-block → `var(--fv-surface-*)`), Separator, Calendar, Input, Form, Label, Textarea. **Residual-батч (8/19), 2026-07-05:** Split, Pagination, Table, Switch, Badge, InputLayout, FixWindow, Dialog — все уже закрыли номерной B10 через `forced-colors`+preset-aware `theme-*` accent ранее, теперь дозакрыли оставшиеся структурные нейтрали тем же rename; semantic-intent цвета в тех же class-строках (required-asterisk `text-red-500` в Switch, delete-hover `text-red-*` в Table, clear-hover `text-red-*` в InputLayout, help-hover `text-yellow-500`) сохранены нетронутыми. **Итог: 19/19 (100%) структурная миграция закрыта.** См. соответствующие `issues/<name>.md` (FixWindow/Dialog — в `issues/done/`). **Alert (`green`/`yellow`/`blue`/`red` severity-цвета) — отдельный будущий эпик**, вне scope этой волны: это semantic-intent цвета (success/warning/info/error), не структурный chrome — нужны собственные новые semantic-слоты + runtime update-функции, а не rename на `surface`. **Button `neutral`-mode** — проверено, не хардкод: легитимный именованный color-mode кнопки, аналог `theme`/`success`, вне scope.
 - [ ] [theme/uno.ts](../../lib/theme/uno.ts) — определить semantic mappings · [theme.md](./theme.md) (не проверялось в рамках 2026-07-04 захода — не путать с `surface`-токеном выше, объём неясен)
 - [ ] [theme/primitive.ts](../../lib/theme/primitive.ts) (776 lines) — разбить на per-color файлы для tree-shake · [theme.md Issue 7](./theme.md)
 - [x] [TextEditor.vue:384-398](../../lib/texteditor/TextEditor.vue#L384) — HEX hardcode → `var(--fv-surface-*)` · [texteditor.md Issue 2](./texteditor.md) ✅ 2026-07-04
@@ -516,7 +516,7 @@ Documentation [2.Theming.md](../../docs/content/ru/3.Configuration/2.Theming.md)
 
 - [x] [TextEditor.test.ts](../../lib/texteditor/TextEditor.test.ts) — разблокировать 17 тестов (`vi.mock("@vueup/vue-quill")`) · [texteditor.md Issue 1](./texteditor.md) · ✅ 2026-09-05. **Цель coverage 0% → ≥70% перевыполнена: 95.89% stmts / 85.18% branch**, 27/27 тестов, 0 todo. Рецепт из этого пункта оказался верным, но выполнимым стал только после Wave 2.1 (lazy-загрузка Quill). Уточнение: тесты были `describe.todo`, а не `it.skip`.
 - [x] [Loading.test.ts](../../lib/loading/Loading.test.ts) — тест каждой Epic/Svg вариации · [loading.md Issue 1](./loading.md). **Цель: loadingTypes 3% → ≥70%** · ✅ resolved 2026-06-03 (достигнуто 100%, 145 кейсов). Подъём beta → stable ждёт Issue 7 (Wave 9).
-- [ ] [Calendar.test.ts](../../lib/calendar/Calendar.test.ts) — coverage gap (377-396 + 219-340 untested) · [calendar.md](./calendar.md). **Цель: 63% → ≥80%**
+- [x] [Calendar.test.ts:1](../../lib/calendar/Calendar.test.ts#L1) — покрытие строк Calendar.vue превышает 80% после перехода на встроенные панели.
 - [x] [Split.test.ts](../../lib/split/Split.test.ts) — 7 → 32 теста (resize, persist, keyboard, ARIA, overlay, pixel default-size + recalc через mock geometry) · [split.md Issue 2](./split.md). **Цель: 60%/39% → ≥80%/70%** · ✅ resolved 2026-06-06 (достигнуто 85.19% / 71.77%; Split поднят beta → stable)
 - [x] [FixWindow.test.ts](../../lib/fixwindow/FixWindow.test.ts) · [fixwindow.md Issue 7](./done/fixwindow.md). **Цель 77% → ≥90% достигнута: 90.6%** (чекбокс проставлен 2026-09-05)
 - [x] [Table.test.ts](../../lib/table/Table.test.ts) — branch coverage 67% → 80% (edit-cells + asyncData ветви) · [table.md Issue 7](./table.md). **Достигнуто: 80.34%** (чекбокс проставлен 2026-09-05)
@@ -540,7 +540,7 @@ Documentation [2.Theming.md](../../docs/content/ru/3.Configuration/2.Theming.md)
 
 - [x] **Codemod — отдельный npm-пакет после публикации 1.0.0 (решение R8).** Внутри этого репозитория codemod'а нет и не будет: `lib/` не получает `jscodeshift`/`ts-morph` в зависимости. Все механические замены закрыты `rg`/`sed`-рецептами в [migration-guide.md](../migration-guide.md) — по рецепту на каждый класс переименований. Прежние подпункты (`iconPosition`, `stileIcon`, `delete` → `close` у Badge) отслеживали алиасы, которые сняты целиком в `687075e` (решение R7): деприкационного пути больше нет, мигрировать нужно один раз и по guide'у.
 - [x] [Documentation/migration-guide.md](../migration-guide.md) — пошаговый guide для major-bumps: §1–§8 (закрытие аудит-сводки · 2026-09-06), §9–§15 (редизайн props 1.0.0 · 2026-09-14, Wave 13 / W8).
-- [x] [Documentation/02-installation.md](../02-installation.md) — обновлён с optional peer-deps ещё в Wave 2.1 (§2.5, врезка про `v-calendar`/`quill`/`gsap`) · чекбокс проставлен 2026-09-05.
+- [x] [Установка](../02-installation.md) учитывает отсутствие зависимостей календаря и optional peers остальных компонентов.
 - [x] [CHANGELOG.md](../../CHANGELOG.md) — генерируется `@semantic-release/changelog` из Conventional Commits; каждый breaking change приезжает туда footer'ом `BREAKING CHANGE:` своего коммита. Руками файл не правится (регламент — `CLAUDE.md`).
 
 **Acceptance:** потребитель проходит major по [migration-guide.md](../migration-guide.md) сверху вниз; каждый класс переименований имеет `rg`-рецепт, а два тихих класса (§9 — `class` сменил элемент, §14 — переименованные события и payload `toggle`) названы явно, потому что инструментами не ловятся.

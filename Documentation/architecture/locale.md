@@ -1,7 +1,7 @@
 ---
 title: Locale
 summary: Структура Locales/Messages, встроенные en/ru, setActiveLocale, расширение. Optional validation keys для интеграции с rulesHandler. t() fallback chain (active → default → key) с 2026-05-20; interpolation `{name}` + CLDR-pluralization через `Intl.PluralRules` (Wave 3.5) с 2026-06-19.
-updated: 2026-09-06
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -63,7 +63,7 @@ type Locales = Partial<{
 
 **Чтение:**
 
-- `Component.t(key, params?)` ([component/index.ts:191](../../lib/component/index.ts#L191)) — fallback chain (с 2026-05-20):
+- `Component.t(key, params?)` ([component/index.ts:234](../../lib/component/index.ts#L234)) — fallback chain (с 2026-05-20):
   1. `getActiveLocale()` → `messages[active][key]` через `get()` ([utils/objectHandler.get](../../lib/utils/objectHandler.ts), поддержка dot-path: `"alert.close"`). Если строка — возвращается.
   2. Если в active нет — `getDefaultLocale()` → `messages[default][key]`. Если строка — возвращается.
   3. Last resort — возвращается **сам key как строка** (например, `"alert.close"`).

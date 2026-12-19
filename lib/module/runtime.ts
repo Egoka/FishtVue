@@ -32,7 +32,7 @@ async function createModule(nuxt?: Nuxt, entry?: (name: string) => string) {
         FISHT_VUE_COMPONENTS.forEach((componentName) =>
           addComponent({
             name: `${options.prefix}${componentName}`,
-            filePath: resolveEntry(toFlatCase(componentName)),
+            filePath: resolveEntry(COMPONENT_PATHS[componentName] ?? toFlatCase(componentName)),
             global: options.global,
             mode: options.mode
           })
@@ -85,6 +85,7 @@ export function createFishtVueModule(entry?: (name: string) => string): NuxtModu
   return module
 }
 
+const COMPONENT_PATHS: Record<string, string> = { DatePicker: "date-picker", TimePicker: "time-picker" }
 const MODULE_OPTIONS = ["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]
 const FISHT_VUE_COMPONENTS = [
   "Accordion",
@@ -93,6 +94,8 @@ const FISHT_VUE_COMPONENTS = [
   "Badge",
   "Button",
   "Calendar",
+  "DatePicker",
+  "TimePicker",
   "Dialog",
   "FixWindow",
   "Icons",

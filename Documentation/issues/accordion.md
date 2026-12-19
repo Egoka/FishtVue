@@ -1,7 +1,7 @@
 ---
 title: Issues — Accordion
 summary: Аудит Accordion — XSS / ARIA / keyboard / animation закрыты 2026-05-11; dual-API / SSR+sideEffects+unstyled / RTL / motion-safe / root-ref-expose закрыты 2026-06-14; B10 закрыт полностью (color-часть 2026-07-04, high-contrast/forced-colors часть 2026-08-02). Открытых пунктов нет — матрица 0/0/0/0. 2026-08-02 (второй заход) — устранена регрессия `unstyled`: нативная header-кнопка сохраняет класс-хук `fv`, иначе UA-ресеты из `baseStyle` к ней не применялись; матрица не менялась.
-updated: 2026-08-02
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/accordion/
 related-doc: ../components/accordion.md
@@ -141,7 +141,7 @@ Hardcoded `slate-*` color-primitive классы вместо семантиче
 
 #### Что было сделано
 
-Все `slate-*` классы переведены на новый именованный цвет `surface` (23-й named color в [primitive.ts](../../lib/theme/primitive.ts), по умолчанию — точная копия `gray`-шкалы; включён в `ColorName` union в [Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178)) с сохранением тех же числовых tone: `divide-surface-200`/`dark:divide-surface-800`, `text-surface-800`/`dark:text-surface-300`, `text-surface-600`/`dark:text-surface-400`, `text-surface-400`/`dark:text-surface-500` + `group-hover/item:text-surface-500`/`dark:group-hover/item:text-surface-400`, `fill-surface-600`/`dark:fill-surface-500`. Rename без изменения визуального значения (не value change). Тест-блок «Theming — semantic surface tokens, not hardcoded slate-\* (B10)» (5 кейсов) в [Accordion.test.ts](../../lib/accordion/Accordion.test.ts) — green.
+Все `slate-*` классы переведены на новый именованный цвет `surface` (23-й named color в [primitive.ts](../../lib/theme/primitive.ts), по умолчанию — точная копия `gray`-шкалы; включён в `ColorName` union в [Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207)) с сохранением тех же числовых tone: `divide-surface-200`/`dark:divide-surface-800`, `text-surface-800`/`dark:text-surface-300`, `text-surface-600`/`dark:text-surface-400`, `text-surface-400`/`dark:text-surface-500` + `group-hover/item:text-surface-500`/`dark:group-hover/item:text-surface-400`, `fill-surface-600`/`dark:fill-surface-500`. Rename без изменения визуального значения (не value change). Тест-блок «Theming — semantic surface tokens, not hardcoded slate-\* (B10)» (5 кейсов) в [Accordion.test.ts](../../lib/accordion/Accordion.test.ts) — green.
 
 #### ~~Остаётся открытым: high-contrast / `forced-colors`~~ ✅ resolved 2026-08-02
 

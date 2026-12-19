@@ -12,7 +12,7 @@ since: 0.2.11
 
 Два пакета внутри `fishtvue/`, обеспечивающие интеграцию с Nuxt:
 
-- `fishtvue/module` — Nuxt module: добавляет 23 компонента в auto-import, регистрирует SSR-plugin, генерирует runtime-plugin, который вызывает `nuxtApp.vueApp.use(FishtVue, options)`.
+- `fishtvue/module` — Nuxt module: добавляет 25 компонентов в auto-import, регистрирует SSR-plugin, генерирует runtime-plugin, который вызывает `nuxtApp.vueApp.use(FishtVue, options)`.
 - `fishtvue/plugins/nuxt` — Server plugin: на хуке `app:rendered` пушит накопленный в `cssComponents` CSS в `ssrContext.head`.
 
 Stability: `stable` для Nuxt 3 и `beta` для Nuxt 4. Для обеих веток проверяем установку tarball, auto-import и SSR в production-сборке.
@@ -66,10 +66,12 @@ Bundle: `dist/module/index.mjs` (entry `fishtvue/module`, [rollup.config.js:524]
 3. `setup(options, nuxt)`:
    - `parentDir` вычисляется по `import.meta.url` и указывает на корень пакета или исходников.
    - `runtimeDir` добавляется в `nuxt.options.build.transpile` (для корректной обработки SFC) и алиас `#fishtvue` ([module/runtime.ts:29–30](../../lib/module/runtime.ts#L29-L30)).
-   - При `autoImport: true` все 23 имени из `FISHT_VUE_COMPONENTS` ([module/runtime.ts:90–114](../../lib/module/runtime.ts#L90-L114)) регистрируются через `addComponent({ name: prefix + componentName, filePath: resolveEntry(toFlatCase(componentName)), global, mode })`, следом — 9 compound-детей из `FISHT_VUE_SUBCOMPONENTS` ([module/runtime.ts:117–127](../../lib/module/runtime.ts#L117-L127)) с общим `filePath` родителя и полем `export`.
+   - При `autoImport: true` все 25 имён из `FISHT_VUE_COMPONENTS` ([module/runtime.ts:91–117](../../lib/module/runtime.ts#L91-L117)) регистрируются через `addComponent({ name: prefix + componentName, filePath: resolveEntry(toFlatCase(componentName)), global, mode })`, следом — 9 compound-детей из `FISHT_VUE_SUBCOMPONENTS` ([module/runtime.ts:117–127](../../lib/module/runtime.ts#L117-L127)) с общим `filePath` родителя и полем `export`.
    - `addPlugin({ src: "./plugins/nuxt.mjs", mode: "server" })` — server plugin. **Пропускается при `disableGlobalStyles: true`** ([module/runtime.ts:56](../../lib/module/runtime.ts#L56)).
    - `addPluginTemplate({ filename: "fishtvue.all.mjs", mode: "all", getContents })` — generated plugin, который импортирует `FishtVue` из `fishtvue/config` и вызывает `nuxtApp.vueApp.use(FishtVue, JSON.parse(<options>))`.
 4. `MODULE_OPTIONS = ["global", "mode", "prefix", "autoImport", "disableGlobalStyles"]` — список ключей, отсекаемых при передаче в plugin (через `fieldsOmit`).
+
+Для `DatePicker` и `TimePicker` [карта путей](../../lib/module/runtime.ts#L89) задаёт каталоги `date-picker` и `time-picker`.
 
 **Server plugin** ([plugins/nuxt.ts](../../lib/plugins/nuxt.ts)):
 
@@ -134,7 +136,7 @@ export default defineNuxtConfig({
 | `global` | `AddComponentOptions["global"]` | — | Передаётся в `addComponent` — компонент глобален (доступен в layouts и т.д.). |
 | `mode` | `AddComponentOptions["mode"]` | — | `"all" \| "client" \| "server"`. Контролирует, где компонент рендерится. |
 | `prefix` | `string` | `""` | Префикс для auto-import: `<MyButton>` вместо `<Button>` при `prefix: "My"`. |
-| `autoImport` | `boolean` | `true` | Включает регистрацию 23 компонентов + 9 compound-детей в auto-import. |
+| `autoImport` | `boolean` | `true` | Включает регистрацию 25 компонентов + 9 compound-детей в auto-import. |
 | `disableGlobalStyles` | `boolean` | `false` | При `true` server plugin SSR-инжекции CSS не подключается. Client-плагин конфигурации (`app.use(FishtVue, …)`) не затрагивается — config, локали и тема остаются. |
 
 Все поля `FishtVueConfiguration` (см. [Config §5](./config.md#5-props)) тоже принимаются и пробрасываются в plugin.

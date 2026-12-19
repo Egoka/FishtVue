@@ -18,6 +18,8 @@
   import Select, { SelectGroup, SelectItem } from "fishtvue/select"
   import Pagination from "fishtvue/pagination"
   import Calendar from "fishtvue/calendar"
+  import DatePicker from "fishtvue/date-picker"
+  import TimePicker from "fishtvue/time-picker"
   import TextEditor from "fishtvue/texteditor"
   import Form, { FormSection, FormField } from "fishtvue/form"
   import Table, { Column, ColumnGroup } from "fishtvue/table"
@@ -90,6 +92,8 @@
     </template>
     <Pagination v-else-if="name === 'pagination'" v-model="page" :total="100" :page-size="10" />
     <Calendar v-else-if="name === 'calendar'" v-model="date" label="Date" />
+    <DatePicker v-else-if="name === 'date-picker'" v-model="date" />
+    <TimePicker v-else-if="name === 'time-picker'" v-model="date" />
     <TextEditor v-else-if="name === 'texteditor'" v-model="text" label="Content" />
     <Form
       v-else-if="name === 'form'"
@@ -120,11 +124,13 @@
         ? count
         : name === "pagination"
           ? page
-          : name === "calendar"
-            ? date?.getDate()
-            : name === "switch"
-              ? active
-              : text
+          : name === "time-picker"
+            ? date?.getHours()
+            : name === "calendar" || name === "date-picker"
+              ? date?.getDate()
+              : name === "switch"
+                ? active
+                : text
     }}</output>
   </main>
 </template>

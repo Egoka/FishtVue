@@ -1,7 +1,7 @@
 ---
 title: Config (FishtVue plugin)
 summary: Vue plugin, FishtVueConfiguration, useFishtVue, getOptions, setActiveLocale, extensibility API (use/registerComponent/extendTheme). Install инжектит tokens-тег FishtVueTokens для runtime theme API (Wave 3.3).
-updated: 2026-09-13
+updated: 2026-12-18
 stability: stable
 since: 0.2.11
 ---
@@ -127,7 +127,7 @@ app.use<FishtVueConfiguration>(FishtVue, config)
 | `layers` | `string \| "fishtvue"` | — | Список дополнительных `@layer` через запятую. Применяется ДО `@layer fishtvue` — поздние layers побеждают. |
 | `isNotMinifyCSS` | `boolean` | `false` | Отключает `minifyCSS` для удобства отладки. |
 
-`ComponentsOptions` ([FishtVue.d.ts:166–189](../../lib/config/FishtVue.d.ts#L166-L189)) — `Partial<{ Form, Input, Textarea, Switch, Select, Calendar, TextEditor, Label, InputLayout, Button, Icons, Loading, FixWindow, Dialog, Badge, Accordion, Alert, Separator, Menu, Pagination, Split, Table }>`. Тип каждого ключа — `XOption`, экспортируемый из соответствующего компонента (`fishtvue/{name}`).
+`ComponentsOptions` ([FishtVue.d.ts:213–239](../../lib/config/FishtVue.d.ts#L213-L239)) — `Partial<{ Form, Input, Textarea, Switch, Select, Calendar, DatePicker, TimePicker, TextEditor, Label, InputLayout, Button, Icons, Loading, FixWindow, Dialog, Badge, Accordion, Alert, Separator, Menu, Pagination, Split, Table, VirtualScroller }>`. Тип каждого ключа — `XOption`, экспортируемый из соответствующего компонента (`fishtvue/{name}`).
 
 ## 6. Events / Emits + v-model contract
 

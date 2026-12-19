@@ -97,8 +97,21 @@ const scenarios = {
     await expect(result).toHaveText("3")
   },
   Calendar: async (page, result) => {
-    await page.locator("[data-calendar]").first().click()
-    await page.locator(".vc-day.in-month").getByText("15", { exact: true }).first().click()
+    await page.locator("[data-calendar-control]").click()
+    await page.locator('[data-date-picker-day][data-date="2024-01-15"][data-outside=false]').click()
+    await expect(result).toHaveText("15")
+  },
+  DatePicker: async (page, result) => {
+    const day = page.locator('[data-date-picker-day][data-date="2024-01-15"][data-outside=false]')
+    await day.click()
+    await expect(day).toHaveAttribute("data-selected", "true")
+    await expect(result).toHaveText("15")
+  },
+  TimePicker: async (page, result) => {
+    const hours = page.locator("[data-time-picker]").getByRole("combobox").first()
+    await hours.click()
+    await page.getByRole("option", { name: "15", exact: true }).click()
+    await expect(hours).toHaveText("15")
     await expect(result).toHaveText("15")
   },
   TextEditor: async (page, result) => {
@@ -154,25 +167,11 @@ for (const name of names.values()) {
   if (name !== "Config" && !scenarios[name]) throw new Error("Добавьте E2E для " + name)
 }
 
-// Исключение только для уже опубликованного Split 1.0.2. Проверки local всегда строгие.
-function publishedSplitMismatch(messages) {
-  const details = messages.filter((m) => m !== "Hydration completed but contains mismatches.")
-  return (
-    details.length > 0 &&
-    details.every(
-      (m) =>
-        m.includes("Hydration style mismatch") &&
-        m.includes('rendered on server: style="flex: 50 1 0px"') &&
-        m.includes('expected on client: style="flex: 0 1 0px"') &&
-        m.includes("at <Split ")
-    )
-  )
-}
-
 for (const [name, check] of Object.entries(scenarios))
   test(name, async ({ page }, testInfo) => {
     const { source, version, entries, app } = testInfo.project.metadata
-    const key = name.toLowerCase()
+    const key = [...names].find(([, component]) => component === name)?.[0]
+    expect(key).toBeTruthy()
     if (source === "npm" && !entries.includes("./" + key)) {
       test.skip(unpublished.has(name), "Ещё нет в npm " + version)
       throw new Error("Пропал публичный компонент " + name)
@@ -219,16 +218,6 @@ for (const [name, check] of Object.entries(scenarios))
     expect(errors).toEqual([])
     expect(configRequests.length, "Загрузка fishtvue/config").toBeGreaterThan(0)
     for (const url of configRequests) expect(url.includes("/lib/config/index.ts"), url).toBe(source === "local")
-    if (
-      app === "nuxt" &&
-      source === "npm" &&
-      name === "Split" &&
-      version === "1.0.2" &&
-      !process.env.FISHTVUE_STRICT_HYDRATION &&
-      publishedSplitMismatch(hydration)
-    ) {
-      test.fail(true, "Известное расхождение hydration в " + name + " 1.0.2")
-    }
     expect(hydration).toEqual([])
   })
 test("Демонстрационная страница", async ({ page }) => {

@@ -13,6 +13,24 @@ export default <DefaultMessages>{
   find: "Find...",
   copy: "Copy",
   clear: "Clear",
+  calendar: {
+    today: "Today",
+    done: "Done",
+    start: "Start",
+    end: "End",
+    hours: "Hours",
+    minutes: "Minutes",
+    seconds: "Seconds",
+    milliseconds: "Milliseconds",
+    choose: "Choose date",
+    selected: "Selected",
+    week: "Week",
+    time: "Time",
+    invalidTime: "Choose a valid time",
+    unavailable: "No available date",
+    month: "Month",
+    year: "Year"
+  },
   inputLayout: {
     copied: "Copied"
   },

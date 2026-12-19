@@ -1,7 +1,7 @@
 ---
 title: Issues — TextEditor
 summary: Аудит TextEditor. Issue 1 (0% coverage / todo-тесты) и Issue 10 (native form submit) закрыты 2026-09-05 — vi.mock Quill, 27/27 тестов, покрытие 0% → 95.89%. Issue 2 (B10 — hardcode на surface-*) закрыт 2026-07-04 (Wave 9). Issue 7 (componentsStyle fallback + unstyled) закрыт 2026-07-02 (Wave 3.2). Issue 3 (Quill → optional peer + lazy CSS) закрыт 2026-06-19 (Wave 2.1). Issue 5 (type bug change:modelValue → string) закрыт 2026-05-11. Открыты: image upload, i18n Quill, cross-cutting print/motion/RTL.
-updated: 2026-09-14
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/texteditor/
 related-doc: ../components/text-editor.md
@@ -112,7 +112,7 @@ HEX в `<style>` блоке (было):
 | `bg-stone-100 dark:bg-stone-900`                                                | `bg-surface-100 dark:bg-surface-900`                                                        | [TextEditor.vue:70](../../lib/texteditor/TextEditor.vue#L70) — filled-фон                                                                                     |
 | `text-gray-400 dark:text-gray-600 hover:text-gray-600 hover:dark:text-gray-400` | `text-surface-400 dark:text-surface-600 hover:text-surface-600 hover:dark:text-surface-400` | [TextEditor.vue:245](../../lib/texteditor/TextEditor.vue#L245), [:263](../../lib/texteditor/TextEditor.vue#L263) — hover иконок resize-кнопок (bubble + snow) |
 
-Engine не требовал правок — `surface` уже зарегистрирован как именованный цвет ([Theme.d.ts:178](../../lib/theme/Theme.d.ts#L178)), regex собирается динамически из `Object.keys(colors)`.
+Engine не требовал правок — `surface` уже зарегистрирован как именованный цвет ([Theme.d.ts:207](../../lib/theme/Theme.d.ts#L207)), regex собирается динамически из `Object.keys(colors)`.
 
 **(b) Raw HEX в `<style>` блоке** ([TextEditor.vue:384-398](../../lib/texteditor/TextEditor.vue#L384-L398)) — два не-alpha хардкод-пары (`--background-quill-editor`, `--background-picker-options-quill-editor`) в обоих media-блоках заменены на `rgb(var(--fv-surface-{tone}, <rgb-триплет>))` — формат зеркалит движок ([unoStyle/helpers.ts `resolveColor`](../../lib/theme/unoStyle/helpers.ts), эмитит `rgb(var(--fv-surface-500, 107 114 128))` для остальных color-правил). Значения `--fv-surface-*` — RGB-триплеты (не hex), пишет их [tokensCss.ts:73](../../lib/theme/helpers/tokensCss.ts#L73); TextEditor — первый компонент, напрямую потребляющий `--fv-surface-*` в собственном `<style>` (не через `setStyle()`), поэтому fallback-триплет обязателен для параллели с остальным движком.
 
