@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { createJiti } from "jiti"
 import { createRequire } from "node:module"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { playground, sourceEntry, lib, names, repo } from "../scripts/playgrounds.mjs"
 const env = playground("nuxt")
 const demoDependencies = ["@vueuse/core", "p5i"]
@@ -16,7 +17,6 @@ function localModule() {
   return jiti(join(lib, "module/runtime.ts")).createFishtVueModule(sourceEntry)
 }
 export default defineNuxtConfig({
-  alias: { "@playground": join(repo, "playground/shared") },
   buildDir: ".nuxt/" + env.cacheKey,
   runtimeConfig: { public: { playground: env.info } },
   devServer: { port: Number(process.env.PORT) || env.port },
@@ -55,6 +55,11 @@ export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: false },
   css: ["~/assets/css/main.css"],
+  // В local-режиме исходники lib/ и песочница используют один экземпляр Iconify.
+  alias: {
+    "@playground": join(repo, "playground/shared"),
+    ...(env.local ? { "@iconify/vue": fileURLToPath(import.meta.resolve("@iconify/vue")) } : {})
+  },
   vite: {
     // Nuxt загружает страницы лениво. Оптимизируем config и компоненты одним проходом,
     // чтобы Vite не менял URL уже запрошенных модулей при открытии первой страницы.
@@ -84,9 +89,31 @@ export default defineNuxtConfig({
       dedupe: ["vue", "nuxt", "fishtvue"],
       alias: [...env.alias, { find: /^@playground(?:\/|$)/, replacement: join(repo, "playground/shared") + "/" }]
     },
-    plugins: [tailwindcss(), env.guard] as NonNullable<import("nuxt/schema").NuxtConfig["vite"]>["plugins"],
+    plugins: [
+      tailwindcss(),
+      env.guard,
+      {
+        name: "nuxt-css-dev-sourcemap",
+        config(config) {
+          // Nuxt 4.7 передаёт флаг sourcemap в старом формате Vite.
+          const css = config.css
+          if (css?.devSourcemap === undefined) return
+          const sourcemap = config.dev?.sourcemap ?? { css: css.devSourcemap }
+          delete css.devSourcemap
+          return { dev: { sourcemap } }
+        }
+      }
+    ] as NonNullable<import("nuxt/schema").NuxtConfig["vite"]>["plugins"],
     build: {
-      sourcemap: false
+      sourcemap: false,
+      rolldownOptions: {
+        output: {
+          // Общая сборка использует Loading и FixWindow также через статические импорты.
+          codeSplitting: {
+            groups: [{ name: "fishtvue-button", test: /\/lib\/button\/Button\.vue(?:\?|$)/ }]
+          }
+        }
+      }
     }
   },
   nitro: {
