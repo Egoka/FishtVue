@@ -104,6 +104,10 @@ pnpm sandbox:compare
 
 На `/components/separator` доступны сценарии каждого prop, сочетания и свободная проверка. Переключайте orientation, contentPosition, gradient и depth, меняйте подпись default slot и пробуйте RTL-контекст. В preview показываются exposed нормализованные значения, `role="separator"`, `aria-orientation` и число декоративных сегментов. Emits и v-model у компонента отсутствуют.
 
+### Проверка Dialog
+
+На `/components/dialog` откройте модалку кнопкой в сценарии и проверьте `update:modelValue`, Escape, закрытие по подложке, close button и scoped `closeDialog`. Для focus management откройте диалог повторно, проверьте `initialFocus`, циклический Tab/Shift+Tab и возврат фокуса к trigger. В группе Teleport сравните `body`, inline-render и выделенную DOM-цель. Именованный `background` slot позволяет заменить стандартное оформление подложки.
+
 ### Как добавить страницу
 
 Добавь демо и его запись в реестр `sandbox/src/catalog.ts`. Маршрут и базовая страница появятся автоматически. Для расширенной проверки подключи собственный view в роутере по образцу Input. За оглавление и поиск отвечает `ScenarioPage`, за разметку примера — `TestSection`, за настройки — `PropControls`. Конфигурации лежат в `sandbox/src/testing/`. Для новой секции нужен уникальный стабильный `id`.
