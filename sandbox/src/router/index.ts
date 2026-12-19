@@ -10,6 +10,7 @@ const pages = new Map<string, () => Promise<{ default: import("vue").Component }
   ["form", () => import("../views/FormView.vue")],
   ["button", () => import("../views/ButtonView.vue")],
   ["table", () => import("../views/TableView.vue")],
+  ["pagination", () => import("../views/PaginationView.vue")],
 ])
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
