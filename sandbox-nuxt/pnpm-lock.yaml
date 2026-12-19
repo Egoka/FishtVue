@@ -38,9 +38,6 @@ importers:
       nuxt:
         specifier: ^4.7.1
         version: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20(supports-color@10.2.2)))(@oxc-project/types@0.163.0)(@types/node@22.20.8)(@vue/compiler-sfc@3.5.47)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(lightningcss@1.33.0)(mlly@1.8.2)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.71.1))(rollup@4.71.1)(srvx@1.0.10)(supports-color@10.2.2)(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))(vue-tsc@3.4.3(typescript@5.9.3))
-      p5i:
-        specifier: ^0.6.0
-        version: 0.6.0
       quill:
         specifier: 2.0.2 || ^2.0.4
         version: 2.0.2
@@ -2348,9 +2345,6 @@ packages:
         optional: true
       rolldown:
         optional: true
-
-  p5i@0.6.0:
-    resolution: {integrity: sha512-Hw+J6Fq0ovVnC/h+6wInwZZyAu63eUzFW030+OksWs+MGftExxckKpKG8BRMQakj27oLpVwZEt63jNO17fYwcw==}
 
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
@@ -5712,8 +5706,6 @@ snapshots:
     optionalDependencies:
       '@oxc-project/types': 0.163.0
       rolldown: 1.5.1
-
-  p5i@0.6.0: {}
 
   package-manager-detector@1.10.0: {}
 

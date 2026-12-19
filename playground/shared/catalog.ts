@@ -31,8 +31,8 @@ export const catalog = [
       {
         name: "Calendar",
         slug: "calendar",
-        subtitle: "Date and time picker component with various modes.",
-        wide: false,
+        subtitle: "Calendar, DatePicker and TimePicker share date and time values.",
+        wide: true,
         demo: defineAsyncComponent(() => import("./components/demo/Calendar.vue"))
       },
       {

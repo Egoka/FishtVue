@@ -90,9 +90,16 @@ jobs:
       - name: Check public imports and build playgrounds
         run: |
           pnpm test:playgrounds
-          pnpm sandbox:build
           pnpm sandbox-nuxt:typecheck
-          pnpm sandbox-nuxt:build
+          set -eo pipefail
+          for target in sandbox:build sandbox:build:npm sandbox-nuxt:build sandbox-nuxt:build:npm; do
+            log="$RUNNER_TEMP/$target.log"
+            pnpm "$target" 2>&1 | tee "$log"
+            if grep -E 'WARN|ERROR|Warning:|\(!\)' "$log"; then
+              echo "::error::Обнаружены предупреждения при сборке $target"
+              exit 1
+            fi
+          done
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: Validate bilingual documentation

@@ -227,7 +227,7 @@ for (const [name, check] of Object.entries(scenarios))
     for (const url of configRequests) expect(url.includes("/lib/config/index.ts"), url).toBe(source === "local")
     expect(hydration).toEqual([])
   })
-test("Демонстрационная страница", async ({ page }) => {
+test("Демонстрационная страница", async ({ page }, testInfo) => {
   const { errors, documents } = watchPageLoad(page)
   page.on("pageerror", (error) => errors.push(error.message))
   page.on("console", (message) => {
@@ -239,6 +239,40 @@ test("Демонстрационная страница", async ({ page }) => {
   await expect(page.locator("#playground-source")).toHaveAttribute("href", /^http/, { timeout: 20000 })
   expect(documents, "Первичная загрузка без перезагрузок Vite").toHaveLength(1)
   await expect(page.getByRole("heading", { name: /Welcome to the sandbox/ })).toBeVisible()
+  const background = page.locator("canvas[data-dot-background]")
+  await expect(background).toHaveAttribute("aria-hidden", "true")
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect
+      .poll(() =>
+        background.evaluate((canvas) => {
+          const ratio = window.devicePixelRatio
+          if (
+            canvas.width !== Math.round(window.innerWidth * ratio) ||
+            canvas.height !== Math.round(window.innerHeight * ratio)
+          )
+            return false
+          const pixels = canvas.getContext("2d").getImageData(0, 0, 100, 100).data
+          return pixels[3] === 255 && pixels.some((channel, i) => i % 4 === 0 && channel !== pixels[0])
+        })
+      )
+      .toBe(true)
+  }
+  if (testInfo.project.metadata.app === "nuxt") {
+    // Проверяем смену палитры уже смонтированного Canvas, включая режим reduced motion.
+    for (const colorScheme of ["dark", "light"]) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" })
+      await expect
+        .poll(() =>
+          background.evaluate((canvas) => {
+            const pixels = canvas.getContext("2d").getImageData(0, 0, 32, 32).data
+            const red = pixels.filter((_, i) => i % 4 === 0)
+            return red.sort()[red.length / 2]
+          })
+        )
+        .toBe(colorScheme === "dark" ? 0x17 : 0xf5)
+    }
+  }
   expect(errors).toEqual([])
 })
 

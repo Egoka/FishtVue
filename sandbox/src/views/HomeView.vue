@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { useScrollTo } from "@/composables/useScrollTo"
   import AppLogo from "@playground/components/Logo.vue"
-  import Doc039 from "@/components/doc/039.vue"
+  import DotBackground from "@playground/components/DotBackground.vue"
   import ComponentCatalog from "@playground/components/ComponentCatalog.vue"
 
   const { scrollToPosition } = useScrollTo()
@@ -17,7 +17,7 @@
             <div
               class="absolute z-1 rounded-full bg-theme-600 dark:bg-theme-800 blur-[300px] size-60 sm:size-80 transform -translate-x-1/2 left-0 -translate-y-80"></div>
           </div>
-          <Doc039 />
+          <DotBackground />
         </div>
       </div>
       <main>

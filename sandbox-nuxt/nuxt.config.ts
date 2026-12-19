@@ -7,7 +7,6 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { playground, sourceEntry, lib, names, repo } from "../scripts/playgrounds.mjs"
 const env = playground("nuxt")
-const demoDependencies = ["@vueuse/core", "p5i"]
 
 function localModule() {
   // Модуль выполняется раньше Vite. Для его imports используем тот же lib/ и kit приложения.
@@ -67,14 +66,13 @@ export default defineNuxtConfig({
     // Nuxt загружает страницы лениво. Оптимизируем config и компоненты одним проходом,
     // чтобы Vite не менял URL уже запрошенных модулей при открытии первой страницы.
     optimizeDeps: env.local
-      ? { entries: [join(lib, "index.ts")], include: [...demoDependencies, "tailwind-merge"] }
+      ? { entries: [join(lib, "index.ts")], include: ["tailwind-merge"] }
       : {
           include: [
             ...Array.from(names.keys())
               .filter((key) => env.manifest.exports["./" + key])
               .map((key) => "fishtvue/" + key),
             // Главная страница может открыться параллельно с первым сценарием компонента.
-            ...demoDependencies,
             "tailwind-merge",
             "clsx",
             // Без предварительной сборки этих зависимостей браузер делает тысячи запросов.
@@ -93,7 +91,7 @@ export default defineNuxtConfig({
       dedupe: ["vue", "nuxt", "fishtvue", "tailwind-merge"],
       alias: [...env.alias, { find: /^@playground(?:\/|$)/, replacement: join(repo, "playground/shared") + "/" }]
     },
-    ssr: { noExternal: ["tailwind-merge"] },
+    ssr: { noExternal: ["tailwind-merge", "@iconify/vue"] },
     plugins: [
       tailwindcss(),
       env.guard,
@@ -103,22 +101,28 @@ export default defineNuxtConfig({
           // Nuxt 4.7 передаёт флаг sourcemap в старом формате Vite.
           const css = config.css
           if (css?.devSourcemap === undefined) return
-          const sourcemap = config.dev?.sourcemap ?? { css: css.devSourcemap }
+          const sourcemap = config.dev?.sourcemap
+          const legacy = css.devSourcemap
           delete css.devSourcemap
-          return { dev: { sourcemap } }
+          if (typeof sourcemap === "boolean" || sourcemap?.css !== undefined) return
+          return { dev: { sourcemap: { ...sourcemap, css: legacy } } }
         }
       }
     ] as NonNullable<import("nuxt/schema").NuxtConfig["vite"]>["plugins"],
     build: {
-      sourcemap: false,
+      // Отдельный chunk Button сохраняет динамические границы Loading и FixWindow.
+      // Общие функции календаря используются и в демо, и в сценариях E2E.
       rolldownOptions: {
         output: {
-          // Общая сборка использует Loading и FixWindow также через статические импорты.
           codeSplitting: {
-            groups: [{ name: "fishtvue-button", test: /\/lib\/button\/Button\.vue(?:\?|$)/ }]
+            groups: [
+              { name: "dates", test: /[\\/]date-fns[\\/]/ },
+              { name: "fishtvue-button", test: /[\\/]button[\\/]/, includeDependenciesRecursively: false }
+            ]
           }
         }
-      }
+      },
+      sourcemap: false
     }
   },
   nitro: {

@@ -23,9 +23,6 @@ importers:
       gsap:
         specifier: ^3.12.5
         version: 3.15.1
-      p5i:
-        specifier: ^0.6.0
-        version: 0.6.0
       pinia:
         specifier: ^3.0.2
         version: 3.0.2(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3))
@@ -1166,9 +1163,6 @@ packages:
   open@10.2.0:
     resolution: {integrity: sha512-YgBpdJHPyQ2UE5x+hlSXcnejzAvD0b22U2OuAP+8OnlJT+PjWPxtgmGqKKc+RgTM63U9gN0YzrYc71R2WT/hTA==}
     engines: {node: '>=18'}
-
-  p5i@0.6.0:
-    resolution: {integrity: sha512-Hw+J6Fq0ovVnC/h+6wInwZZyAu63eUzFW030+OksWs+MGftExxckKpKG8BRMQakj27oLpVwZEt63jNO17fYwcw==}
 
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
@@ -2434,8 +2428,6 @@ snapshots:
       define-lazy-prop: 3.0.0
       is-inside-container: 1.0.0
       wsl-utils: 0.1.0
-
-  p5i@0.6.0: {}
 
   package-manager-detector@1.10.0:
     optional: true
