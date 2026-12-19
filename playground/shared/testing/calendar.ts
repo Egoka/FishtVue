@@ -1,7 +1,6 @@
-import type { CalendarClassKey, CalendarProps, DatePickerModel, DatePickerProps } from "fishtvue/calendar"
+import type { CalendarClassKey, CalendarProps, CalendarInputValue } from "fishtvue/calendar"
 
 export type Key = keyof CalendarProps
-export type PickerKey = keyof DatePickerProps
 export type Sample = { label: string; value: CalendarProps["modelValue"] }
 export type Scenario = {
   id: string
@@ -10,56 +9,57 @@ export type Scenario = {
   keys: Key[]
   initial: CalendarProps
   samples: Sample[]
-  pickerKeys?: PickerKey[]
   searchTerms?: string[]
 }
 
+const pickerGroups = {
+  "Дата и время": ["type", "locale", "timezone", "hourCycle", "precision", "format", "placeholder", "separator"],
+  Ограничения: ["minDate", "maxDate", "disabledDates", "maxSelected"],
+  "Вид календаря": [
+    "view",
+    "rows",
+    "columns",
+    "step",
+    "weekNumbers",
+    "isoWeekNumbers",
+    "weekNumberPosition",
+    "titlePosition",
+    "trimWeeks",
+    "bordered",
+    "transparent",
+    "expanded"
+  ]
+} satisfies Record<string, Key[]>
+
 export const groups = {
-  "Значение и календарь": ["modelValue", "range", "closeOnSelect", "autoFocus", "datePickerProps", "fixWindowProps"],
+  "Значение и календарь": ["modelValue", "selection", "closeOnSelect", "autoFocus", "fixWindowProps"],
+  ...pickerGroups,
   "Подпись и вид": ["label", "labelMode", "mode", "help", "required"],
   Состояние: ["disabled", "loading", "clearable", "invalid", "messageInvalid"],
   "Размеры и стили": ["id", "width", "height", "offsetTop", "class", "classes"]
 } satisfies Record<string, Key[]>
 
-export const pickerGroups = {
-  "Дата и время": ["mode", "locale", "timezone", "is24hr", "isRequired", "mask", "placeholder", "separator"],
-  Ограничения: ["minDate", "maxDate", "disabledDates"],
-  "Вид календаря": [
-    "rows",
-    "columns",
-    "step",
-    "showWeeknumbers",
-    "titlePosition",
-    "trimWeeks",
-    "borderless",
-    "transparent",
-    "expanded"
-  ]
-} satisfies Record<string, PickerKey[]>
-
 export const pickerChoices = {
-  mode: ["date", "dateTime", "time"],
+  selection: ["single", "range", "multiple"],
+  type: ["date", "datetime", "time"],
+  view: ["month", "week", "day"],
+  hourCycle: ["locale", "12", "24"],
+  precision: ["hour", "minute", "second", "millisecond"],
   locale: ["en-US", "ru", "de", "fr"],
   timezone: ["UTC", "Europe/Moscow", "America/New_York", "Asia/Tokyo"],
   separator: ["arrow", "points", "none"],
-  showWeeknumbers: ["left", "left-outside", "right", "right-outside"],
+  weekNumberPosition: ["left", "left-outside", "right", "right-outside"],
   titlePosition: ["center", "left", "right"]
-} satisfies Partial<Record<PickerKey, string[]>>
+} satisfies Partial<Record<Key, string[]>>
 
-export const pickerSwitches: PickerKey[] = [
-  "is24hr",
-  "isRequired",
+export const pickerSwitches: Key[] = [
+  "weekNumbers",
+  "isoWeekNumbers",
   "trimWeeks",
-  "borderless",
+  "bordered",
   "transparent",
   "expanded"
 ]
-export const pickerDefaults: Partial<Record<PickerKey, boolean>> = {
-  trimWeeks: true,
-  borderless: true,
-  transparent: true,
-  expanded: true
-}
 export const styles = {
   control: "font-semibold",
   text: "text-emerald-700",
@@ -71,8 +71,8 @@ export const windowBelow = {
   strategy: "fixed",
   marginPx: 5
 } satisfies CalendarProps["fixWindowProps"]
-const first = new Date(2026, 11, 12, 12)
-const last = new Date(2026, 11, 16, 12)
+const first = new Date("2026-12-12T12:00:00Z")
+const last = new Date("2026-12-16T12:00:00Z")
 const rangeValue = { start: first, end: last }
 const singleSamples: Sample[] = [
   { label: "12 декабря", value: first },
@@ -85,23 +85,22 @@ const rangeSamples: Sample[] = [
   { label: "Один день", value: { start: first, end: first } },
   { label: "null", value: null }
 ]
-const format = { mask: "DD.MM.YYYY" } satisfies Partial<DatePickerProps>
-const base = { label: "Дата", datePickerProps: format }
+const base = { label: "Дата", format: "DD.MM.YYYY", timezone: "UTC" }
 const chosen = { ...base, modelValue: first }
-const range = { ...base, label: "Период", range: true, modelValue: rangeValue }
+const range = { ...base, label: "Период", selection: "range", modelValue: rangeValue } satisfies CalendarProps
+const multiple = { ...base, selection: "multiple", modelValue: [first, last], maxSelected: 3 } satisfies CalendarProps
 const limits = {
-  ...format,
   minDate: "2026-12-10",
   maxDate: "2026-12-20",
   disabledDates: ["2026-12-14"]
-} satisfies Partial<DatePickerProps>
+} satisfies CalendarProps
 const time = {
-  mode: "dateTime",
-  is24hr: true,
-  mask: "DD.MM.YYYY HH:mm",
+  type: "datetime",
+  hourCycle: "24",
+  format: "DD.MM.YYYY HH:mm",
   timezone: "UTC",
   locale: "ru"
-} satisfies Partial<DatePickerProps>
+} satisfies CalendarProps
 
 function example(
   id: string,
@@ -109,36 +108,40 @@ function example(
   description: string,
   keys: Key[],
   initial: CalendarProps,
-  pickerKeys?: PickerKey[],
-  samples = initial.range ? rangeSamples : singleSamples
+  samples = initial.selection === "range" ? rangeSamples : singleSamples
 ): Scenario {
-  const searchTerms = keys.includes("datePickerProps") ? (pickerKeys ?? Object.values(pickerGroups).flat()) : []
-  return { id, title, description, keys, initial, samples, pickerKeys, searchTerms }
+  return { id, title, description, keys, initial, samples, searchTerms: keys }
 }
-function single(
-  key: Key,
-  description: string,
-  initial: CalendarProps = base,
-  pickerKeys?: PickerKey[],
-  samples?: Sample[]
-) {
-  return example(key, key, description, [key], initial, pickerKeys, samples)
+function single(key: Key, description: string, initial: CalendarProps = base, samples?: Sample[]) {
+  return example(key, key, description, [key], initial, samples)
+}
+
+const pickerExamples: Partial<Record<Key, CalendarProps>> = {
+  hourCycle: { ...chosen, ...time },
+  precision: { ...chosen, ...time, precision: "second", format: "DD.MM.YYYY HH:mm:ss" },
+  timezone: { ...chosen, ...time },
+  placeholder: { ...base, placeholder: "ДД.ММ.ГГГГ" },
+  separator: range,
+  minDate: { ...chosen, minDate: limits.minDate },
+  maxDate: { ...chosen, maxDate: limits.maxDate },
+  disabledDates: { ...chosen, disabledDates: limits.disabledDates },
+  maxSelected: multiple,
+  step: { ...chosen, step: 2 },
+  weekNumberPosition: { ...chosen, weekNumbers: true },
+  titlePosition: { ...chosen, titlePosition: "left" }
 }
 
 const singles = [
+  single("modelValue", "Выберите дату или задайте её извне. Сравните значение модели с подписью в поле.", chosen, [
+    ...singleSamples,
+    { label: "Строка", value: "16.12.2026" },
+    { label: "Timestamp", value: first.getTime() }
+  ]),
   single(
-    "modelValue",
-    "Выберите дату или задайте её извне. Сравните значение модели с подписью в поле.",
-    chosen,
-    undefined,
-    [...singleSamples, { label: "Строка", value: "16.12.2026" }, { label: "Timestamp", value: first.getTime() }]
-  ),
-  single(
-    "range",
+    "selection",
     "Переключите диапазон и выберите две даты. Сравните одиночную дату и объект с началом и концом.",
     range,
-    undefined,
-    [...rangeSamples, { label: "Одна дата", value: first }]
+    [...rangeSamples, { label: "Одна дата", value: first }, { label: "Две даты", value: [first, last] }]
   ),
   single(
     "closeOnSelect",
@@ -149,7 +152,11 @@ const singles = [
     ...chosen,
     autoFocus: false
   }),
-  single("datePickerProps", "Настройте способ ввода, формат, язык и ограничения календаря.", chosen),
+  ...Object.values(pickerGroups)
+    .flat()
+    .map((key) =>
+      single(key, "Измените «" + key + "» и сравните поле и открытую панель.", pickerExamples[key] ?? chosen)
+    ),
   single("fixWindowProps", "Проверьте положение окна и зазор до поля при прокрутке.", {
     ...chosen,
     fixWindowProps: windowBelow
@@ -180,7 +187,7 @@ const singles = [
   single("id", "Задайте id и проверьте связь поля с подписью.", { ...chosen, id: "calendar-date" }),
   single("width", "Измените ширину в px или процентах. Сравните поле и открытое окно.", { ...chosen, width: "80%" }),
   single("height", "Задайте высоту поля и проверьте положение даты.", { ...chosen, height: "56px" }),
-  single("offsetTop", "Это унаследованный prop. Calendar принимает его в типах, но не передаёт в InputLayout.", {
+  single("offsetTop", "Задайте отступ для подписи поля и сравните положение текста.", {
     ...chosen,
     offsetTop: 80
   }),
@@ -199,25 +206,22 @@ const combinations = [
     "range-format",
     "Диапазон и формат",
     "Измените формат и разделитель. Выберите новый период и сравните подпись с объектом v-model.",
-    ["range", "datePickerProps", "clearable"],
-    { ...range, clearable: true },
-    ["mask", "separator", "locale"]
+    ["selection", "format", "separator", "locale", "clearable"],
+    { ...range, clearable: true }
   ),
   example(
     "bounds",
     "Допустимые даты",
     "Проверьте дни до 10 и после 20 декабря, а также отключённое 14 декабря. Измените ограничения и повторите.",
-    ["datePickerProps", "closeOnSelect"],
-    { ...chosen, datePickerProps: limits, closeOnSelect: false },
-    ["minDate", "maxDate", "disabledDates"]
+    ["minDate", "maxDate", "disabledDates", "closeOnSelect"],
+    { ...chosen, ...limits, closeOnSelect: false }
   ),
   example(
     "time-format",
     "Формат времени и часовой пояс",
     "Переключите 12- и 24-часовой формат, смените пояс и сравните видимое время с моделью.",
-    ["datePickerProps", "closeOnSelect"],
-    { ...chosen, datePickerProps: time, closeOnSelect: false },
-    ["mode", "is24hr", "timezone", "locale", "mask"]
+    ["type", "hourCycle", "timezone", "locale", "format", "closeOnSelect"],
+    { ...chosen, ...time, closeOnSelect: false }
   ),
   example(
     "field-states",
@@ -230,9 +234,8 @@ const combinations = [
     "layout",
     "Подпись и оформление",
     "Сравните поле с датой и без неё. Откройте окно, чтобы увидеть placeholder.",
-    ["label", "labelMode", "mode", "datePickerProps"],
-    { ...base, mode: "filled", datePickerProps: { ...format, placeholder: "ДД.ММ.ГГГГ" } },
-    ["placeholder", "mask"]
+    ["label", "labelMode", "mode", "placeholder", "format"],
+    { ...base, mode: "filled", placeholder: "ДД.ММ.ГГГГ" }
   ),
   example(
     "placement",
@@ -245,34 +248,44 @@ const combinations = [
 
 const useCases = [
   example(
+    "multiple",
+    "Несколько дат",
+    "Выбирайте и снимайте даты. Проверьте предел maxSelected и очистку списка.",
+    ["selection", "maxSelected", "clearable"],
+    { ...multiple, clearable: true },
+    [
+      { label: "Две даты", value: [first, last] },
+      { label: "Очистить", value: [] }
+    ]
+  ),
+  example(
     "booking",
     "Бронирование",
     "Выберите заезд и выезд. Попробуйте период с недоступной датой и смените число видимых месяцев.",
-    ["range", "datePickerProps", "clearable", "closeOnSelect"],
-    { ...range, label: "Даты поездки", clearable: true, datePickerProps: { ...limits, columns: 2 } },
-    ["minDate", "maxDate", "disabledDates", "columns"]
+    ["selection", "minDate", "maxDate", "disabledDates", "columns", "clearable", "closeOnSelect"],
+    { ...range, label: "Даты поездки", clearable: true, ...limits, columns: 2 }
   ),
   example(
     "appointment",
     "Запись на встречу",
     "Выберите дату и время. Измените часы и минуты при открытом календаре.",
-    ["datePickerProps", "closeOnSelect", "clearable"],
-    { ...chosen, label: "Время встречи", datePickerProps: time, closeOnSelect: false, clearable: true },
-    ["mode", "is24hr", "timezone", "mask"]
+    ["type", "hourCycle", "timezone", "format", "closeOnSelect", "clearable"],
+    { ...chosen, label: "Время встречи", ...time, closeOnSelect: false, clearable: true }
   ),
   example(
     "only-time",
     "Только время",
     "Установите часы и минуты. Сравните короткий текст в поле с полной датой в модели.",
-    ["datePickerProps", "clearable"],
+    ["format", "hourCycle", "timezone", "clearable"],
     {
       ...chosen,
       label: "Время",
-      datePickerProps: { mode: "time", mask: "HH:mm", is24hr: true },
+      type: "time",
+      format: "HH:mm",
+      hourCycle: "24",
       closeOnSelect: false,
       clearable: true
-    },
-    ["mask", "is24hr", "timezone"]
+    }
   ),
   example(
     "keyboard",
@@ -285,17 +298,15 @@ const useCases = [
     "footer",
     "Подтверждение и очистка",
     "Выберите дату при открытом окне и нажмите «Готово». Кнопки в footer также задают сегодняшнюю дату и очищают поле.",
-    ["closeOnSelect", "clearable", "datePickerProps"],
-    { ...chosen, closeOnSelect: false, clearable: true },
-    ["mask", "locale"]
+    ["closeOnSelect", "clearable", "format", "locale"],
+    { ...chosen, closeOnSelect: false, clearable: true }
   ),
   example(
     "localized",
     "Локаль и несколько месяцев",
     "Сравните названия месяцев, номера недель и расположение заголовка. При необходимости нажмите «Пересоздать».",
-    ["datePickerProps", "range"],
-    { ...chosen, datePickerProps: { ...format, locale: "ru", columns: 2, showWeeknumbers: "left" } },
-    ["locale", "rows", "columns", "showWeeknumbers", "titlePosition"]
+    ["locale", "rows", "columns", "weekNumbers", "weekNumberPosition", "titlePosition", "selection"],
+    { ...chosen, locale: "ru", columns: 2, weekNumbers: true, weekNumberPosition: "left" }
   )
 ]
 
@@ -312,8 +323,11 @@ export const chapters = [
         "Задайте модель, формат, ограничения и оформление. Крестик рядом с настройкой убирает prop.",
         Object.values(groups).flat(),
         chosen,
-        undefined,
-        [...singleSamples, ...rangeSamples.filter((sample) => sample.value !== null)]
+        [
+          ...singleSamples,
+          ...rangeSamples.filter((sample) => sample.value !== null),
+          { label: "Две даты", value: [first, last] }
+        ]
       )
     ]
   }
@@ -330,6 +344,8 @@ const classKeys: (CalendarClassKey | "root")[] = [
   "animation",
   "control",
   "picker",
+  "counter",
+  "separator",
   "text"
 ]
 export function parseCalendarClasses(raw: string): CalendarProps["classes"] {
@@ -352,8 +368,12 @@ function isDateValue(value: unknown): value is string | number {
     (typeof value === "number" && Number.isFinite(new Date(value).getTime()))
   )
 }
-export function parseCalendarModel(raw: string): DatePickerModel {
+export function parseCalendarModel(raw: string, selection?: CalendarProps["selection"]): CalendarInputValue {
   const value = JSON.parse(raw)
+  if (selection === "multiple") {
+    if (value === null || (Array.isArray(value) && value.every(isDateValue))) return value
+    throw new Error("Введите массив дат или null.")
+  }
   if (value === null || isDateValue(value)) return value
   if (
     value &&
@@ -386,6 +406,14 @@ export function formatDateModel(value: CalendarProps["modelValue"]) {
   const isRange = value !== null && typeof value === "object" && "start" in value && "end" in value
   return {
     text: JSON.stringify(value) ?? "undefined",
-    type: value instanceof Date ? "Date" : isRange ? "{ start, end }" : value === null ? "null" : typeof value
+    type: Array.isArray(value)
+      ? "Массив дат"
+      : value instanceof Date
+        ? "Date"
+        : isRange
+          ? "{ start, end }"
+          : value === null
+            ? "null"
+            : typeof value
   }
 }

@@ -2,6 +2,8 @@
   import { useScrollTo } from "~/composables/useScrollTo"
   import ComponentCatalog from "@playground/components/ComponentCatalog.vue"
 
+  // Сохраняем дату SSR при hydration, включая переход через полночь.
+  const day = useState("calendar-day", () => new Date().toISOString().slice(0, 10))
   const { scrollToPosition } = useScrollTo()
 </script>
 
@@ -31,6 +33,6 @@
         <p v-else>Optimized components for maximum performance.</p>
       </article>
     </div>
-    <ComponentCatalog />
+    <ComponentCatalog :calendar-day="day" dialog-teleport="#teleports" />
   </main>
 </template>

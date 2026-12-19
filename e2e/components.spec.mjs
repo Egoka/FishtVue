@@ -287,3 +287,32 @@ function watchPageLoad(page) {
   })
   return { errors, documents }
 }
+
+test("Общая страница Calendar сохраняет выбранные даты при пересоздании", async ({ page }) => {
+  const { errors, documents } = watchPageLoad(page)
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (/hydration.*mismatch|failed to resolve|unresolvable type reference/i.test(message.text()))
+      errors.push(message.text())
+  })
+  const response = await page.goto("/components/calendar#multiple")
+  expect(response.status()).toBe(200)
+  const section = page.locator("section#multiple")
+  const control = section.locator("[data-calendar-control]")
+  const model = section.locator("dl code")
+  await expect(control).toBeVisible()
+  await expect(model).toContainText("2026-12-12")
+  await expect(model).toContainText("2026-12-16")
+  await control.click()
+  await page.locator('[data-date-picker-day][data-date="2026-12-17"][data-outside=false]').click()
+  await expect(model).toContainText("2026-12-17")
+  await expect(section.locator("dl")).toContainText("Открыто")
+  await section.getByRole("button", { name: "Пересоздать" }).click()
+  await expect(section.locator("dl")).toContainText("Закрыто")
+  await expect(model).toContainText("2026-12-17")
+  await section.getByRole("button", { name: "Сбросить", exact: true }).click()
+  await expect(model).not.toContainText("2026-12-17")
+  await expect(model).toContainText("2026-12-12")
+  expect(documents).toHaveLength(1)
+  expect(errors).toEqual([])
+})
