@@ -1,9 +1,33 @@
 import test from "node:test"
 import nuxtCssSourcemap from "./nuxt-css-sourcemap.mjs"
 import assert from "node:assert/strict"
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { playground, sourceEntry, lib, repo, names } from "./playgrounds.mjs"
+
+test("локальный typecheck завершается с ошибкой при единственной диагностике в ../lib/", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "fishtvue-types-"))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const cwd = join(root, "sandbox")
+  mkdirSync(cwd)
+  mkdirSync(join(root, "lib"))
+  writeFileSync(
+    join(cwd, "tsconfig.json"),
+    JSON.stringify({ files: ["index.ts"], compilerOptions: { strict: true, types: [] } })
+  )
+  writeFileSync(join(cwd, "index.ts"), 'import "../lib/example"')
+  writeFileSync(join(root, "lib/example.ts"), 'export const count: number = "wrong"')
+  const result = spawnSync(process.execPath, [join(repo, "scripts/typecheck-playground.mjs")], {
+    cwd,
+    env: { ...process.env, FISHTVUE_SOURCE: "local" },
+    encoding: "utf8"
+  })
+  assert.ifError(result.error)
+  assert.equal(result.status, 2)
+  assert.match(result.stdout + result.stderr, /\.\.[\\/]lib[\\/]example\.ts.*error TS2322/)
+})
 
 test("локальные entry и опубликованный пакет не смешиваются", () => {
   assert.throws(() => playground("vue", "unknown"), /FISHTVUE_SOURCE/)

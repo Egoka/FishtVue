@@ -94,6 +94,7 @@ jobs:
           pnpm test:playgrounds
           node --test sandbox/tests/*.test.mjs
           pnpm sandbox-nuxt:typecheck
+          pnpm sandbox-nuxt:typecheck:npm
           set -eo pipefail
           for target in sandbox:build sandbox:build:npm sandbox-nuxt:build sandbox-nuxt:build:npm; do
             log="$RUNNER_TEMP/$target.log"

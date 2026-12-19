@@ -162,7 +162,7 @@ import { openAlert } from "fishtvue/alert"
 
 [Общий resolver](../scripts/playgrounds.mjs) сопоставляет точечные импорты с исходниками. Для compound-компонентов выбирается index.ts. В режиме npm Vite загружает пакет из приложения через exports. Проверка `pnpm test:playgrounds` ловит приватные пути в демо. Nuxt подключает [общую регистрацию](../lib/module/runtime.ts#L81) с локальным resolver или штатный `fishtvue/module` из npm.
 
-Конфигурации используют один Vue runtime на приложение. У каждого режима отдельные Vite cache, каталог сборки и tsconfig. IDE по умолчанию использует локальные типы. Для сверки с пакетом запускайте `typecheck:npm`. При проверке приложений [обёртка vue-tsc](../scripts/typecheck-playground.mjs) отдельно считает диагностику из `../lib/` в local. Саму библиотеку проверяют корневые `pnpm typecheck` и `pnpm test`.
+Конфигурации используют один Vue runtime на приложение. У каждого режима отдельные Vite cache, каталог сборки и tsconfig. IDE по умолчанию использует локальные типы. Для сверки с пакетом запускайте `typecheck:npm`. [Обёртка vue-tsc](../scripts/typecheck-playground.mjs) передаёт все сообщения и код завершения компилятора. В режиме `local` проверка охватывает исходники `lib/` с настройками приложения, включая `strictTemplates` в Vue и `noUncheckedIndexedAccess` в Nuxt. Библиотеку также проверяют корневые `pnpm typecheck` и `pnpm test`.
 
 ## E2E
 
