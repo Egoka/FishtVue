@@ -28,7 +28,7 @@ lib/texteditor/
 
 Зависимости:
 - [@vueup/vue-quill](../../lib/package.json) `^1.5.5` + [quill](../../lib/package.json) `2.0.2 || ^2.0.4` — Vue 3 wrapper + core editor. **Wave 2.1: optional `peerDependencies` + lazy.** Больше не runtime-deps (~200kb quill не тянулся ко всем потребителям): ставит приложение (`pnpm add @vueup/vue-quill@^1.5.5 quill@2.0.2`). `QuillEditor` грузится lazy в `onMounted` (`(await import("@vueup/vue-quill")).QuillEditor`); без peer редактор не рендерится (`template v-if="QuillEditor"`).
-- Для редактора Snow в Dialog [мобильное правило](../../lib/texteditor/TextEditor.vue#L478) при ширине до 600 px задаёт высоту контейнера `100vh - 170px`. На более широких экранах высота составляет `60vh`.
+- Для редактора Snow в Dialog [мобильное правило](../../lib/texteditor/TextEditor.vue#L478) при ширине до 600 px задаёт высоту контейнера `100vh - 170px`. На более широких экранах высота составляет `60vh`. Кнопка сворачивания использует локализованный `aria-label` из `dialog.close`.
 - CSS темы Snow/Bubble грузятся lazy в том же `onMounted` (`import("@vueup/vue-quill/dist/vue-quill.snow.css")` + `.bubble.css`), а не top-level side-effect-импортом ([rollup.config.js:60–61](../../lib/rollup.config.js#L60-L61) — external).
 - [Dialog](./dialog.md), [InputLayout](./input-layout.md).
 

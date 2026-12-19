@@ -34,7 +34,7 @@
   const resolvedType = computed<NonNullable<LoadingProps["type"]>>(() => props.type ?? options?.type ?? "simple")
 
   let ComponentLoad = defineAsyncComponent({
-    loader: () => loadComponent(resolvedType.value) as Promise<any>,
+    loader: () => loadComponent(resolvedType.value),
     errorComponent: SimpleLoading,
     loadingComponent: SimpleLoading,
     delay: 200,
@@ -46,9 +46,9 @@
    * @param type - The type of loading animation.
    * @returns A promise that resolves to the imported component.
    */
-  function loadComponent(type: EpicLoading | SvgLoading) {
-    if (type in componentsMapEpic) return componentsMapEpic[type as EpicLoading]()
-    if (type in componentsMapSvg) return componentsMapSvg[type as SvgLoading]()
+  async function loadComponent(type: EpicLoading | SvgLoading) {
+    if (type in componentsMapEpic) return (await componentsMapEpic[type as EpicLoading]()).default
+    if (type in componentsMapSvg) return (await componentsMapSvg[type as SvgLoading]()).default
     // Dev-warning: тип не найден ни в Epic-, ни в Svg-карте — рендерим "simple",
     // но в production молчим, чтобы не тратить bundle/консоль на диагностику.
     if (process.env.NODE_ENV !== "production") {
@@ -57,7 +57,7 @@
           `Pass a key of componentsMapEpic or componentsMapSvg (see fishtvue/loading/loadingTypes).`
       )
     }
-    return componentsMapSvg["simple"]()
+    return SimpleLoading
   }
 
   /**
@@ -67,7 +67,7 @@
     watch(resolvedType, (newType, oldType) => {
       if (newType !== oldType) {
         ComponentLoad = defineAsyncComponent({
-          loader: () => loadComponent(newType) as Promise<any>,
+          loader: () => loadComponent(newType),
           errorComponent: SimpleLoading,
           loadingComponent: SimpleLoading,
           delay: 200,

@@ -43,6 +43,7 @@ const scenarios = {
   Loading: async (page) => {
     await expect(page.locator("[data-loading]")).toHaveAttribute("role", "status")
     await expect(page.locator("[data-loading]")).toBeVisible()
+    await expect(page.locator("[data-loading] svg line")).toHaveCount(8)
   },
   Accordion: async (page) => {
     const trigger = page.getByText("Question")
@@ -119,6 +120,7 @@ const scenarios = {
     await page.locator("[data-switch-size]").click()
     const editor = page.locator(".editor .ql-container")
     await expect(editor).toBeVisible()
+    await expect(page.locator(".editor [data-button]")).toHaveAttribute("aria-label", /.+/)
     await expect(editor).toHaveCSS("height", "674px")
     await page.setViewportSize({ width: 1280, height: 800 })
     await expect(editor).toHaveCSS("height", "480px")
@@ -189,7 +191,10 @@ for (const [name, check] of Object.entries(scenarios))
     page.on("pageerror", (error) => errors.push(error.message))
     page.on("console", (message) => {
       if (/hydration.*mismatch/i.test(message.text())) hydration.push(message.text())
-      else if (/failed to resolve component|injection .* not found/i.test(message.text())) errors.push(message.text())
+      else if (
+        /failed to resolve component|missing template or render function|injection .* not found/i.test(message.text())
+      )
+        errors.push(message.text())
     })
     if (name === "Pagination") await page.setViewportSize({ width: 1280, height: 720 })
     const response = await page.goto("/e2e/" + key)

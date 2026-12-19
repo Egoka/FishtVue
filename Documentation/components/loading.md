@@ -31,7 +31,7 @@ lib/loading/
 ## 3. How it works
 
 - **Lifecycle:** стили инжектит базовый `Component.__hooks()` (`onServerPrefetch + vueOnMounted`) — ручной `onMounted(() => initStyle())` в SFC отсутствует (канон, см. [dev-patterns §2](../dev-patterns.md)).
-- [Загрузчик simple](../../lib/loading/loadingTypes.ts#L124) возвращает через Promise тот же компонент, который используется в качестве заглушки при загрузке, ошибке и в режиме reduced motion. Остальные анимации загружаются по запросу.
+- [Загрузчик simple](../../lib/loading/loadingTypes.ts#L124) возвращает через Promise тот же компонент, который используется в качестве заглушки при загрузке, ошибке и в режиме reduced motion. Остальные анимации загружаются по запросу. [loadComponent](../../lib/loading/Loading.vue#L49) извлекает default export до передачи компонента в Vue.
 - **Поток данных:** `resolvedType` (`props.type ?? options?.type ?? "simple"`) → resolve в один из мап `componentsMapEpic`/`componentsMapSvg` → ленивый `defineAsyncComponent`. `size`/`color`/`animationDuration` управляются как inline-styles.
 - **Стили:** все Tailwind-классы (контейнер + `sr-only` visually-hidden-лейбл) — только через `Loading.setStyle()` factory: движок генерирует CSS, у потребителя нет рантайм-зависимости от Tailwind. Литеральных `class="…"` в шаблоне нет. Динамические runtime-значения (`size`/`color` → `width`/`height`/`fill`) — inline `:style` (plain CSS, канон всей либы). CSS-анимации через `animation-duration` inline.
 - **Конфиг:** `componentsOptions.Loading` (включая `type`) — см. §10.
