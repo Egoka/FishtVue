@@ -1,7 +1,7 @@
 ---
 title: Theme
 summary: Token-инфраструктура, primitive/semantic, темы Aurora/Harmony/Sapphire, uno-engine. Runtime theme API (usePreset/updatePreset/updatePrimaryPalette/updateSurfacePalette/$dt) через CSS-variable indirection — Wave 3.3 (2026-07-02). Диалект-контракт uno-engine (§3.1) — v3.4 + v4-расширения (arbitrary properties, space-*, modern transform properties) — волна 2 (2026-07-02). Структурный слот `surface` — 23-й именованный цвет в `primitive.ts` (Wave 9, 2026-07-04); первый батч из 11 компонентов потребляет его, residual — issues/README.md.
-updated: 2026-12-18
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -98,6 +98,8 @@ Bundle: компилируется как часть `dist/theme/...`. Helpers �
 ### 3.1 Диалект Tailwind (контракт покрытия)
 
 `tailwind()` реализует **словарь Tailwind v3.4 + перечисленные v4-расширения**. Это контракт, а не побочный эффект: класс вне диалекта не эмитится вовсе (fail-closed) и в dev сопровождается `console.warn "[FishtVue tailwind] class … was dropped: <reason>"`. Полный аудит покрытия — [issues/uno-engine.md](../issues/uno-engine.md).
+
+[Правило content](../../lib/theme/unoStyle/unoRules.ts#L2030) различает выравнивание (`content-center`), отключение генерируемого содержимого (`content-none`) и значения через `--fv-content` (`content-[attr(before)]`, `content-(--label)`, `content-['Hello_World']`). В строке `_` обозначает пробел, а `\_` сохраняет символ подчёркивания. Пустые и недопустимые значения отклоняются с диагностикой в dev.
 
 **Поддержанные v4/v4.1-расширения (сверх v3.4):**
 
@@ -335,9 +337,9 @@ const { unload } = useStyle(":root { --foo: bar }")
 ## 15. Testing recipes
 
 `Theme.test.ts` — 21 кейс на helpers (`linksTheme`, `palette`, `toVarsCss`, `useStyle`). Блок `describe("useStyle")` делает `vi.unmock("fishtvue/theme")` (глобальный setup мокает `useStyle` в no-op) и проверяет реальную инжекцию: атрибуты, media, `unload`, replace-on-load и HMR-дедуп (повторная инжекция с одним `name` → один `<style>`, см. [Issues — Component class Issue 3](../issues/component-class.md)).
-`unoStyle/Uno.test.ts` — 1587 кейсов (4 skipped) на uno-engine.
+`unoStyle/Uno.test.ts` — 1592 кейса на uno-engine.
 `unoStyle/Uno.improved.test.ts` — 1584 кейсa.
-`unoStyle/failClosed.test.ts` — 92 кейса на fail-closed контракт (uno-engine.md Issues 1/3: три режима silent degradation, негативные transforms, дозаполненные шкалы + байт-в-байт regression по baseline движка до фикса).
+`unoStyle/failClosed.test.ts` — 90 кейсов на fail-closed контракт (uno-engine.md Issues 1/3: три режима silent degradation, негативные transforms, дозаполненные шкалы + байт-в-байт regression по baseline движка до фикса).
 
 `unoStyle/v4Extensions.test.ts` — 65 кейсов на расширения диалекта волны 2 (uno-engine.md Issues 2/4/5/6): arbitrary properties, space-*, font smoothing, v4-варианты словарей, v4-имена шкал, modern transform properties (+regression общих имён).
 

@@ -2029,13 +2029,21 @@ export default <Record<string, StyleType>>{
   },
   content: {
     reg: new RegExp(
-      `(?<style>content)-((?<special>${Object.keys(alignContent).join("|")})\\b|(\\[(?<abstract>.*?)])|(\\((?<custom>.*?)\\)))`
+      `^content-(?:(?<special>none|${Object.keys(alignContent).join("|")})|\\[(?<abstract>.+)\\]|\\((?<custom>--[\\w-]+)\\))$`
     ),
     getValue(classStyle) {
-      const groups = classStyle.match(this.reg as RegExp)?.groups as GroupsRegExp
-      if (groups?.abstract || groups?.custom)
-        return `--fv-content: ${custom(groups) ?? ""};\n  content: var(--fv-content);`
-      return `align-content: ${alignContent[groups?.special] ?? ""};`
+      const groups = classStyle.match(this.reg as RegExp)?.groups
+      if (!groups || /[{};]/.test(classStyle)) return ""
+      if (groups.special === "none") return "content: none;"
+      if (groups.special) return `align-content: ${alignContent[groups.special]};`
+      // Пробелы кодируются через _ только внутри строк. Имена attr() и CSS-переменных сохраняем.
+      const raw = groups.abstract
+      const value = groups.custom
+        ? `var(${groups.custom})`
+        : raw.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (str) =>
+            str.replace(/\\_|_/g, (part) => (part === "_" ? " " : "_"))
+          )
+      return `--fv-content: ${value};\n  content: var(--fv-content);`
     }
   },
   "place-items": {

@@ -1936,20 +1936,26 @@ describe("unoStyle", () => {
         expect(tailwind(classValue)).toBe(expected)
       })
     })
-    describe.skip("Content", () => {
+    describe("Content", () => {
       it.each<{ classValue: string; expected: string }>([
         { classValue: "content-none", expected: ".content-none {\n  content: none;\n}" },
         {
           classValue: "content-[attr(before)]",
-          expected: ".content-\\[attr\\(before\\)\\] {\n  content: attr(before);\n}"
+          expected: ".content-\\[attr\\(before\\)\\] {\n  --fv-content: attr(before);\n  content: var(--fv-content);\n}"
         },
         {
           classValue: "content-['Hello_World']",
-          expected: ".content-\\[\\'Hello_World\\'\\] {\n  content: 'Hello_World';\n}"
+          expected:
+            ".content-\\[\\'Hello_World\\'\\] {\n  --fv-content: 'Hello World';\n  content: var(--fv-content);\n}"
         },
         {
-          classValue: "content-['Hello_World']",
-          expected: ".content-\\[\\'Hello_World\\'\\] {\n  content: 'Hello_World';\n}"
+          classValue: "content-['Hello\\_World']",
+          expected:
+            ".content-\\[\\'Hello\\\\_World\\'\\] {\n  --fv-content: 'Hello_World';\n  content: var(--fv-content);\n}"
+        },
+        {
+          classValue: "content-(--label)",
+          expected: ".content-\\(--label\\) {\n  --fv-content: var(--label);\n  content: var(--fv-content);\n}"
         }
       ])(`tailwind($classValue)`, ({ classValue, expected }) => {
         expect(tailwind(classValue)).toBe(expected)
