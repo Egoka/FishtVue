@@ -17,9 +17,6 @@ importers:
       '@vueuse/core':
         specifier: ^13.9.0
         version: 13.9.0(vue@3.5.47(typescript@5.9.3))
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
       fishtvue:
         specifier: ^1.0.2
         version: 1.0.2(@vueup/vue-quill@1.5.5(vue@3.5.47(typescript@5.9.3)))(gsap@3.15.1)(jiti@2.4.2)(magic-string@0.30.21)(quill@2.0.2)(v-calendar@3.1.2(@popperjs/core@2.11.8)(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
@@ -35,9 +32,6 @@ importers:
       quill:
         specifier: 2.0.2 || ^2.0.4
         version: 2.0.2
-      tailwind-merge:
-        specifier: 2.6.0
-        version: 2.6.0
       tailwindcss:
         specifier: ^4.1.6
         version: 4.1.6
@@ -1304,9 +1298,6 @@ packages:
 
   svg-tags@1.0.0:
     resolution: {integrity: sha512-ovssysQTa+luh7A5Weu3Rta6FJlFBBbInjOh722LIt6klpU2/HtdUbszju/G4devcvk8PGt7FCLv5wftu3THUA==}
-
-  tailwind-merge@2.6.0:
-    resolution: {integrity: sha512-P+Vu1qXfzediirmHOC3xKGAYeZtPcV9g76X+xg2FD4tYgR71ewMA35Y3sCz3zhiN/dwefRpJX0yBcgwi1fXNQA==}
 
   tailwind-merge@3.7.3:
     resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
@@ -2615,8 +2606,6 @@ snapshots:
       copy-anything: 3.0.5
 
   svg-tags@1.0.0: {}
-
-  tailwind-merge@2.6.0: {}
 
   tailwind-merge@3.7.3: {}
 
