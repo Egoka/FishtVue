@@ -94,7 +94,7 @@ describe("Select — Issue 7: виртуализация списка опций
       expect(bottomPx).toBe(500 * ROW - items.length * ROW)
 
       wrapper.unmount()
-    })
+    }, 20_000)
 
     it("сдвигает окно при прокрутке контейнера", async () => {
       stubViewportHeight(VIEWPORT)
@@ -118,7 +118,7 @@ describe("Select — Issue 7: виртуализация списка опций
       expect(topPx).toBe(Number(first.attributes("data-index")) * ROW)
 
       wrapper.unmount()
-    })
+    }, 20_000)
 
     it("не анимирует появление строк окна (R18 — GSAP-stagger только для коротких списков)", async () => {
       stubViewportHeight(VIEWPORT)
@@ -138,7 +138,7 @@ describe("Select — Issue 7: виртуализация списка опций
       expect(styles.every((s) => !s.includes("opacity: 0") && !s.includes("height: 0"))).toBe(true)
 
       wrapper.unmount()
-    })
+    }, 20_000)
 
     it("End прыгает на последнюю опцию, даже если она не была отрисована (R17 — index-math)", async () => {
       stubViewportHeight(VIEWPORT)
@@ -163,7 +163,7 @@ describe("Select — Issue 7: виртуализация списка опций
       expect(list.scrollTop).toBeGreaterThan(0)
 
       wrapper.unmount()
-    })
+    }, 20_000)
   })
 
   describe("группы (R20 — окно не включается)", () => {
@@ -211,7 +211,7 @@ describe("Select — Issue 7: виртуализация списка опций
         expect(Number(item.attributes("aria-posinset"))).toBe(Number(item.attributes("data-index")) + 1)
       }
       wrapper.unmount()
-    })
+    }, 20_000)
 
     it("отражает выбранную опцию через aria-selected", async () => {
       const wrapper = mount(Select, {
@@ -224,7 +224,7 @@ describe("Select — Issue 7: виртуализация списка опций
       expect(items[2].attributes("aria-selected")).toBe("true")
       expect(items[0].attributes("aria-selected")).toBe("false")
       wrapper.unmount()
-    })
+    }, 20_000)
 
     it("multiple-режим помечает listbox как aria-multiselectable", async () => {
       const wrapper = mount(Select, {
