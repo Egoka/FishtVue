@@ -90,12 +90,13 @@ jobs:
       - name: Check public imports and build playgrounds
         run: |
           pnpm test:playgrounds
+          node --test sandbox/tests/*.test.mjs
           pnpm sandbox-nuxt:typecheck
           set -eo pipefail
           for target in sandbox:build sandbox:build:npm sandbox-nuxt:build sandbox-nuxt:build:npm; do
             log="$RUNNER_TEMP/$target.log"
             pnpm "$target" 2>&1 | tee "$log"
-            if grep -E 'WARN|ERROR|Warning:|\(!\)' "$log"; then
+            if grep -E 'WARN|ERROR|Warning:|Ambiguous external namespace resolution|didn.t resolve at build time|\(!\)' "$log"; then
               echo "::error::Обнаружены предупреждения при сборке $target"
               exit 1
             fi

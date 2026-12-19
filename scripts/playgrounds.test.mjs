@@ -1,4 +1,5 @@
 import test from "node:test"
+import nuxtCssSourcemap from "./nuxt-css-sourcemap.mjs"
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
@@ -59,4 +60,18 @@ test("общие страницы покрывают все карточки к�
   for (const slug of slugs)
     assert.match(pages, new RegExp(`(?:^|\\n)\\s*"?${slug.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"?:`), slug)
   assert.equal(slugs.length, 21)
+})
+
+test("Nuxt 4 переносит css.devSourcemap в Vite 8 с сохранением явных настроек", () => {
+  for (const css of [true, false]) {
+    const config = { css: { devSourcemap: css }, dev: { sourcemap: { js: false } } }
+    assert.deepEqual(nuxtCssSourcemap.config(config), { dev: { sourcemap: { js: false, css } } })
+    assert.deepEqual(config.css, {})
+    assert.equal(nuxtCssSourcemap.config(config), undefined)
+  }
+  for (const sourcemap of [true, false, { css: true }, { css: false }]) {
+    const config = { css: { devSourcemap: true }, dev: { sourcemap } }
+    assert.equal(nuxtCssSourcemap.config(config), undefined)
+    assert.deepEqual(config, { css: {}, dev: { sourcemap } })
+  }
 })

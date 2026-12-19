@@ -71,6 +71,7 @@
       "sharp"
     ],
     "ignoredBuiltDependencies": [
+      "@vercel/speed-insights",
       "vue-demi"
     ],
     "overrides": {
