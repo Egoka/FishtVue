@@ -1,7 +1,7 @@
 ---
 title: utils/calendarHandler
 summary: Преобразование календарных дат, часовых поясов, масок и ограничений времени.
-updated: 2026-12-18
+updated: 2026-12-19
 stability: beta
 since: unreleased
 ---
@@ -14,11 +14,11 @@ since: unreleased
 
 ## 2. How it's organized
 
-[calendarHandler.ts:79](../../lib/utils/calendarHandler.ts#L79) разбирает вход, [calendarHandler.ts:169](../../lib/utils/calendarHandler.ts#L169) форматирует вывод. Набор типов модели находится в [CalendarTypes.d.ts:9](../../lib/date-picker/CalendarTypes.d.ts#L9).
+[calendarHandler.ts:85](../../lib/utils/calendarHandler.ts#L85) разбирает вход, [calendarHandler.ts:175](../../lib/utils/calendarHandler.ts#L175) форматирует вывод. Набор типов модели находится в [CalendarTypes.d.ts:9](../../lib/date-picker/CalendarTypes.d.ts#L9).
 
 ## 3. How it works
 
-`wallTime(date, zone)` помещает локальные компоненты даты в UTC-поля временного объекта. Сдвиг календарного дня выполняется на этой шкале. [instant():58](../../lib/utils/calendarHandler.ts#L58) проверяет смещения до и после перехода DST и возвращает реальный момент. Если два момента равноправны, он сохраняет смещение предыдущего значения, иначе берёт первый.
+`wallTime(date, zone)` помещает локальные компоненты даты в UTC-поля временного объекта. Сдвиг календарного дня выполняется на этой шкале. [instant():63](../../lib/utils/calendarHandler.ts#L63) проверяет смещения до и после перехода DST и возвращает реальный момент. Если два момента равноправны, он сохраняет смещение предыдущего значения, иначе берёт первый.
 
 ## 4. Quick Start
 

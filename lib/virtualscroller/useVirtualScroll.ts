@@ -73,7 +73,8 @@ function lastLE(arr: number[], pos: number): number {
   let res = 0
   while (lo <= hi) {
     const mid = (lo + hi) >> 1
-    if (arr[mid] <= pos) {
+    const offset = arr[mid]
+    if (offset !== undefined && offset <= pos) {
       res = mid
       lo = mid + 1
     } else {
@@ -90,7 +91,8 @@ function firstGE(arr: number[], pos: number): number {
   let res = arr.length - 1
   while (lo <= hi) {
     const mid = (lo + hi) >> 1
-    if (arr[mid] >= pos) {
+    const offset = arr[mid]
+    if (offset !== undefined && offset >= pos) {
       res = mid
       hi = mid - 1
     } else {
@@ -129,27 +131,29 @@ export function useVirtualScroll(params: UseVirtualScrollParams): UseVirtualScro
 
     if (typeof is === "number") {
       const s = sizeGuard(is, est)
-      return { n, est, fixed: s, total: n * s, offsets: null as number[] | null }
+      return { n, est, fixed: s, total: n * s, offsets: null }
     }
 
     const auto = is === "auto"
     const offsets = new Array<number>(n + 1)
-    offsets[0] = 0
+    let total = 0
+    offsets[0] = total
     for (let i = 0; i < n; i++) {
       const sz = auto
         ? measured.has(i)
           ? (measured.get(i) as number)
           : est
         : sizeGuard((is as (index: number, item?: any) => number)(i, getItem?.(i)), est)
-      offsets[i + 1] = offsets[i] + sz
+      total += sz
+      offsets[i + 1] = total
     }
-    return { n, est, fixed: null, total: n > 0 ? offsets[n] : 0, offsets }
+    return { n, est, fixed: null, total, offsets }
   })
 
   function getOffset(index: number): number {
     const m = model.value
     const i = clamp(Math.trunc(index) || 0, 0, m.n)
-    return m.fixed != null ? i * m.fixed : (m.offsets as number[])[i]
+    return m.fixed != null ? i * m.fixed : (m.offsets[i] ?? m.total)
   }
 
   const range = computed<VirtualRange>(() => {
@@ -168,7 +172,7 @@ export function useVirtualScroll(params: UseVirtualScrollParams): UseVirtualScro
       start = Math.floor(pos / m.fixed)
       end = Math.ceil((pos + vp) / m.fixed)
     } else {
-      const offsets = m.offsets as number[]
+      const offsets = m.offsets
       start = lastLE(offsets, pos)
       end = firstGE(offsets, pos + vp)
     }

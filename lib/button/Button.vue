@@ -10,11 +10,11 @@
 
 <script setup lang="ts">
   import { computed, onMounted, ref, useSlots } from "vue"
-  import { ButtonClassKey, ButtonEmits, ButtonProps } from "./Button"
+  import type { ButtonClassKey, ButtonEmits, ButtonProps } from "./Button"
   import Icons from "fishtvue/icons/Icons.vue"
   import Component from "fishtvue/component"
   import { cn } from "fishtvue/utils/tailwindHandler"
-  import { StyleClass } from "fishtvue/types"
+  import type { StyleClass } from "fishtvue/types"
   // ---BASE-COMPONENT----------------------
   const Button = new Component<"Button">()
   const options = Button.getOptions()

@@ -27,7 +27,7 @@
     TableCellsIcon,
     ViewColumnsIcon
   } from "@heroicons/vue/20/solid"
-  import {
+  import type {
     DataGrouping,
     DataSource,
     DataType,
@@ -66,11 +66,11 @@
   import Calendar from "fishtvue/calendar/Calendar.vue"
   import Component from "fishtvue/component"
   import { useFishtVue } from "fishtvue/config"
-  import { StyleClass, TLoading } from "fishtvue/types"
-  import { BaseInputProps } from "fishtvue/input"
-  import { BaseSelectProps } from "fishtvue/select"
-  import { BaseCalendarProps, CalendarRange } from "fishtvue/calendar"
-  import { InputLayoutProps } from "fishtvue/inputlayout"
+  import type { StyleClass, TLoading } from "fishtvue/types"
+  import type { BaseInputProps } from "fishtvue/input"
+  import type { BaseSelectProps } from "fishtvue/select"
+  import type { BaseCalendarProps, CalendarRange } from "fishtvue/calendar"
+  import type { InputLayoutProps } from "fishtvue/inputlayout"
   import { isClient } from "fishtvue/utils/domHandler"
   import { formatDate } from "fishtvue/utils/dateHandler"
   import { generateUUID } from "fishtvue/utils/functionHandler"
@@ -846,8 +846,14 @@
     !widthsColumns[column.dataField]
       ? (settings.value.defaultColumnWidth ?? "max-width: 600px;min-width:100px;width:auto")
       : `width: ${widthsColumns[column.dataField]}px;min-width: ${widthsColumns[column.dataField]}px;max-width: ${widthsColumns[column.dataField]}px;`
+  const filterMinWidth = (column: TableColumnPrivate) => {
+    const measured = widthsColumns[column.dataField]
+    return measured ? measured - 30 : column.width || column.minWidth || 50
+  }
   const styleThFilter = (column: TableColumnPrivate) => {
-    const width = widthsColumns[column.dataField] - ((column?.sortable ?? isSort.value) ? 28 : 18)
+    const measured = widthsColumns[column.dataField]
+    if (measured === undefined) return ""
+    const width = measured - ((column.sortable ?? isSort.value) ? 28 : 18)
     return `width: ${width}px;min-width: ${width}px;max-width: ${width}px;`
   }
   const classBodyFilter = computed(() =>
@@ -1810,7 +1816,7 @@
   if (isClient())
     lastRowVisibleObserver = new IntersectionObserver(
       (entries) => {
-        if (!entries[0].isIntersecting) return
+        if (!entries[0]?.isIntersecting) return
         updateSizeLoadedRows()
       },
       { root: tableBody.value as Element, rootMargin: `100px` }
@@ -2076,7 +2082,7 @@
                           label-mode="offsetDynamic"
                           :classes="filterControlClasses(column)"
                           :class="filterControlClass(column)"
-                          :style="`min-width: ${widthsColumns[column.dataField] ? widthsColumns[column.dataField] - 30 : column.width || column.minWidth || 50}px;${styleThFilter(column)}`"
+                          :style="`min-width: ${filterMinWidth(column)}px;${styleThFilter(column)}`"
                           clearable
                           @update:model-value="(v) => filtering(column?.dataField, v)" />
                       </div>
@@ -2102,13 +2108,13 @@
                         @keydown.enter.prevent="sorting(column?.dataField)"
                         @keydown.space.prevent="sorting(column?.dataField)">
                         <ArrowLongUpIcon
-                          v-if="iconSort === 'Arrow' && [null, 'asc'].includes(sortColumns[column?.dataField])"
+                          v-if="iconSort === 'Arrow' && sortColumns[column.dataField] !== 'desc'"
                           :class="classSortIcon" />
                         <ArrowLongDownIcon
                           v-if="iconSort === 'Arrow' && sortColumns[column?.dataField] === 'desc'"
                           :class="classSortIcon" />
                         <BarsArrowUpIcon
-                          v-if="iconSort === 'Bars' && [null, 'asc'].includes(sortColumns[column?.dataField])"
+                          v-if="iconSort === 'Bars' && sortColumns[column.dataField] !== 'desc'"
                           :class="classSortIcon" />
                         <BarsArrowDownIcon
                           v-if="iconSort === 'Bars' && sortColumns[column?.dataField] === 'desc'"

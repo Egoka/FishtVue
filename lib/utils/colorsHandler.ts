@@ -4,10 +4,9 @@ export function hslToHex(hsl: string): string {
   const match = hsl.match(/^hsl\((-?\d+(\.\d+)?),\s*(-?\d+(\.\d+)?)%,\s*(-?\d+(\.\d+)?)%\)$/)
   if (!match) return hsl
 
-  let [, h, , s, , l] = match.map(Number)
-  h = ((h % 360) + 360) % 360
-  s = Math.max(0, Math.min(s, 100)) / 100
-  l = Math.max(0, Math.min(l, 100)) / 100
+  const h = ((Number(match[1]) % 360) + 360) % 360
+  const s = Math.max(0, Math.min(Number(match[3]), 100)) / 100
+  const l = Math.max(0, Math.min(Number(match[5]), 100)) / 100
 
   const hueToRgb = (p: number, q: number, t: number) => {
     if (t < 0) t += 1

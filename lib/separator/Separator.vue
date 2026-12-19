@@ -2,7 +2,7 @@
   import { computed, useSlots } from "vue"
   import type { SeparatorClassKey, SeparatorProps } from "./Separator"
   import Component from "fishtvue/component"
-  import { StyleClass } from "fishtvue/types"
+  import type { StyleClass } from "fishtvue/types"
   // ---BASE-COMPONENT----------------------
   const Separator = new Component<"Separator">()
   const options = Separator.getOptions()

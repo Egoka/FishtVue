@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Comment, Fragment, Text, computed, nextTick, onMounted, ref, toValue, useSlots, watch } from "vue"
   import { ChevronRightIcon } from "@heroicons/vue/20/solid"
-  import {
+  import type {
     MenuClassKey,
     MenuDataPrivate,
     MenuEmits,

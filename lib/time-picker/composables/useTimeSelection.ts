@@ -64,7 +64,8 @@ export function useTimeSelection(
         return { unit, value: parts[unit], values }
       })
       const opposite = (parts.hours + 12) % 24
-      const otherPeriod = segments[0].values.filter((hour) => Math.floor(hour / 12) === Math.floor(opposite / 12))
+      const hours = segments.find((segment) => segment.unit === "hours")?.values ?? []
+      const otherPeriod = hours.filter((hour) => Math.floor(hour / 12) === Math.floor(opposite / 12))
       const periodHour = otherPeriod.length
         ? otherPeriod.reduce((a, b) => (Math.abs(a - opposite) <= Math.abs(b - opposite) ? a : b))
         : undefined
@@ -81,13 +82,15 @@ export function useTimeSelection(
   }
   function change(index: number, unit: TimeUnit, n: number) {
     const row = rows.value[index]
+    if (!row) return
     const fields = { ...row.parts, [unit]: n }
     const wall = wallTime(row.date, zone.value)
     wall.setUTCHours(fields.hours, fields.minutes, fields.seconds, fields.milliseconds)
     const next = instant(wall, zone.value, row.date)
     if (!next) return
     if (!range.value) return setTime(next)
-    const other = rows.value[1 - index].date
+    const other = rows.value[1 - index]?.date
+    if (!other) return
     setTime(
       index ? { start: other > next ? next : other, end: next } : { start: next, end: other < next ? next : other }
     )

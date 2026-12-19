@@ -49,9 +49,14 @@ export function wallTime(date: Date, zone?: string) {
     hourCycle: "h23"
   }).formatToParts(date)
   const fields = Object.fromEntries(parts.map((part) => [part.type, Number(part.value)]))
+  const field = (key: Intl.DateTimeFormatPartTypes) => {
+    const value = fields[key]
+    if (value === undefined) throw new RangeError(`Intl.DateTimeFormat: отсутствует поле ${key}`)
+    return value
+  }
   const result = new Date(0)
-  result.setUTCFullYear(fields.year, fields.month - 1, fields.day)
-  result.setUTCHours(fields.hour, fields.minute, fields.second, date.getMilliseconds())
+  result.setUTCFullYear(field("year"), field("month") - 1, field("day"))
+  result.setUTCHours(field("hour"), field("minute"), field("second"), date.getMilliseconds())
   return result
 }
 export const DAY = 86400000
@@ -74,7 +79,8 @@ export function midnight(wall: Date) {
   return result
 }
 export function dateKey(wall: Date) {
-  return wall.toISOString().split("T")[0]
+  const iso = wall.toISOString()
+  return iso.slice(0, iso.indexOf("T"))
 }
 export function readDate(
   value: CalendarDate | undefined | null,
@@ -223,7 +229,7 @@ export function formatCalendarDate(date: Date, mask: string, locale = "en", zone
   return mask.replace(/\[[^\]]*\]|YYYY|YY|M{1,4}|Do|DD?|dd?|W{1,4}|HH?|hh?|mm?|ss?|S{1,3}|A|a|Z{2,4}|L/g, (token) => {
     if (token.startsWith("[")) return token.slice(1, -1)
     if (token.startsWith("S")) return String(wall.getUTCMilliseconds()).padStart(3, "0").slice(0, token.length)
-    return tokens[token]()
+    return tokens[token]?.() ?? token
   })
 }
 export const timeUnits: TimeUnit[] = ["hours", "minutes", "seconds", "milliseconds"]

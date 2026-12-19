@@ -1,4 +1,4 @@
-import { Colors, ThemePrimitive } from "fishtvue/theme/Theme"
+import type { Colors, ThemePrimitive } from "fishtvue/theme/Theme"
 
 export const colors: Colors = {
   theme: {

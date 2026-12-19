@@ -32,7 +32,7 @@ related-doc: ../components/accordion.md
 
 - **Категория:** C13 + security
 - **Severity:** ~~**critical**~~
-- **Где:** ~~[Accordion.vue:149](../../lib/accordion/Accordion.vue#L149)~~
+- **Где:** ~~[Accordion.vue:155](../../lib/accordion/Accordion.vue#L155)~~
 
 ### ~~Что найдено~~
 
@@ -133,7 +133,7 @@ Root обёрнут в `<Transition :css="false">` с JS `@leave` hook `onRootLe
 
 - **Категория:** semantic tokens + high-contrast
 - **Severity:** ~~low~~
-- **Где:** [Accordion.vue:115](../../lib/accordion/Accordion.vue#L115) (divider), [:126](../../lib/accordion/Accordion.vue#L126) (title), [:130](../../lib/accordion/Accordion.vue#L130) (subtitle/panel), [:141](../../lib/accordion/Accordion.vue#L141) (trigger icon + group-hover), [:143](../../lib/accordion/Accordion.vue#L143) (Plus-icon fill), [:138](../../lib/accordion/Accordion.vue#L138) (header-кнопка, `forced-colors:outline`).
+- **Где:** [Accordion.vue:121](../../lib/accordion/Accordion.vue#L121) (divider), [:132](../../lib/accordion/Accordion.vue#L132) (title), [:136](../../lib/accordion/Accordion.vue#L136) (subtitle/panel), [:147](../../lib/accordion/Accordion.vue#L147) (trigger icon + group-hover), [:149](../../lib/accordion/Accordion.vue#L149) (Plus-icon fill), [:144](../../lib/accordion/Accordion.vue#L144) (header-кнопка, `forced-colors:outline`).
 
 #### Что было найдено
 
@@ -149,7 +149,7 @@ Hardcoded `slate-*` color-primitive классы вместо семантиче
 
 #### Что было сделано (forced-colors, 2026-08-02)
 
-В class-строку `classButton` (header-кнопка disclosure) добавлен вариант `forced-colors:outline` — [Accordion.vue:138](../../lib/accordion/Accordion.vue#L138):
+В class-строку `classButton` (header-кнопка disclosure) добавлен вариант `forced-colors:outline` — [Accordion.vue:144](../../lib/accordion/Accordion.vue#L144):
 
 ```ts
 const classButton = Accordion.setStyle(

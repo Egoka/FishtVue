@@ -1,7 +1,7 @@
 ---
 title: TimePicker
 summary: Выбор времени одного момента или начала и конца периода.
-updated: 2026-12-18
+updated: 2026-12-19
 stability: beta
 since: unreleased
 ---
@@ -14,7 +14,7 @@ since: unreleased
 
 ## 2. How it's organized
 
-[TimePicker.vue:29](../../lib/time-picker/TimePicker.vue#L29) разрешает конфигурацию и формат часов. Внутренний `TimePickerSelect` раскрывает список через [FixWindow](./fix-window.md). [useTimeSelection.ts:82](../../lib/time-picker/composables/useTimeSelection.ts#L82) изменяет только нужный сегмент.
+[TimePicker.vue:29](../../lib/time-picker/TimePicker.vue#L29) разрешает конфигурацию и формат часов. Внутренний `TimePickerSelect` раскрывает список через [FixWindow](./fix-window.md). [useTimeSelection.ts:83](../../lib/time-picker/composables/useTimeSelection.ts#L83) изменяет только нужный сегмент.
 
 ## 3. How it works
 

@@ -28,7 +28,8 @@ export function useDateAttributes(
       : o.selection === "range"
         ? walls.value.map(Number)
         : []
-    const inside = start <= day && day <= end
+    const inside = start !== undefined && end !== undefined && start <= day && day <= end
+    const [rangeStart, rangeEnd] = walls.value
     const temporary = !!preview.value && inside
     const endpoint = day === start || day === end
     const active = preview.value ? endpoint : marked
@@ -55,8 +56,7 @@ export function useDateAttributes(
       ...cell,
       today: day === Number(today),
       committed:
-        marked ||
-        (o.selection === "range" && walls.value.length === 2 && +walls.value[0] <= day && day <= +walls.value[1]),
+        marked || (o.selection === "range" && !!rangeStart && !!rangeEnd && +rangeStart <= day && day <= +rangeEnd),
       selected: active,
       preview: temporary,
       rangeStart: day === start,

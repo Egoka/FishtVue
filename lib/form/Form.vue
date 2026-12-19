@@ -13,7 +13,7 @@
     useSlots,
     watch
   } from "vue"
-  import {
+  import type {
     FieldComponentType,
     FieldCustom,
     FieldInput,
@@ -322,9 +322,9 @@
   }
 
   function setFieldParam<T extends FieldComponentType>(fieldName: string, param: keyof FieldType<T>, value: any): void {
-    formStructure.value?.forEach((structure, i: number) => {
-      structure.fields?.forEach((item, j: number) => {
-        if (item.name === fieldName) (formStructure.value?.[i].fields[j] as any)[param] = value
+    formStructure.value?.forEach((structure) => {
+      structure.fields?.forEach((item) => {
+        if (item.name === fieldName) Object.assign(item, { [param]: value })
       })
     })
   }

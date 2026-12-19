@@ -161,7 +161,8 @@ export function useCalendarPages(
     go(today.value!)
   }
   function moveToSelection(edge: "start" | "end" = "start") {
-    if (selection.value.length) go(selection.value[edge === "end" ? selection.value.length - 1 : 0])
+    const target = selection.value.at(edge === "end" ? -1 : 0)
+    if (target) go(target)
   }
   const prev = () => moveBy(-step.value)
   const next = () => moveBy(step.value)
@@ -194,11 +195,12 @@ export function useCalendarPages(
       Home: -offset,
       End: 6 - offset
     }
+    const move = moves[event.key]
     const target =
       event.key === "PageUp" || event.key === "PageDown"
         ? shift(day, "month", (event.altKey ? 12 : 1) * (event.key === "PageUp" ? -1 : 1))
-        : event.key in moves
-          ? plusDays(day, moves[event.key])
+        : typeof move === "number"
+          ? plusDays(day, move)
           : undefined
     if (!target) return
     event.preventDefault()

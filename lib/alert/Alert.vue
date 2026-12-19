@@ -10,7 +10,7 @@
   } from "@heroicons/vue/20/solid"
   import Button from "fishtvue/button/Button.vue"
   import Component from "fishtvue/component"
-  import { StyleClass } from "fishtvue/types"
+  import type { StyleClass } from "fishtvue/types"
   import { sanitizeHtml } from "./sanitizeHtml"
   // ---BASE-COMPONENT----------------------
   const Alert = new Component<"Alert">()

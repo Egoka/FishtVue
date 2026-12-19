@@ -1,7 +1,7 @@
 ---
 title: "ТЗ: VirtualScroller"
 status: approved-draft
-updated: 2026-06-13
+updated: 2026-12-19
 kind: spec
 note: >
   Это ТЗ (планирование) на ещё не реализованный компонент. Источник канона — `lib/`;
@@ -155,7 +155,7 @@ visible   = items.slice(start, end)
 
 VirtualScroller — низкоуровневый примитив; роль списка (`listbox`/`menu`/`grid`) задаёт потребитель. Скроллер обязан:
 - отдавать `index` в scoped-slot `item`, чтобы потребитель проставил `aria-setsize` (= `items.length`) и `aria-posinset` (= `index+1`);
-- помечать spacer'ы `aria-hidden="true"` (как Table — [Table.vue:2084](../../lib/table/Table.vue#L2084));
+- помечать spacer'ы `aria-hidden="true"` (как Table — [Table.vue:2090](../../lib/table/Table.vue#L2090));
 - `role="presentation"` на технических обёртках;
 - не ломать `tabindex`/`focus` потребителя (фокус-менеджмент — на стороне Select/Menu).
 

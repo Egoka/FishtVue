@@ -10,7 +10,7 @@ since: 0.2.11
 
 ## 1. Overview
 
-Маркеры колонок, строк и ячеек остаются в DOM. [Заголовок](../../lib/table/Table.vue#L832) и [строки](../../lib/table/Table.vue#L942) добавляют идентификаторы отдельно от классов, которые проходят через `setStyle`.
+Маркеры колонок, строк и ячеек остаются в DOM. [Заголовок](../../lib/table/Table.vue#L832) и [строки](../../lib/table/Table.vue#L948) добавляют идентификаторы отдельно от классов, которые проходят через `setStyle`.
 
 `Table` — самый объёмный компонент библиотеки (~1900 LOC SFC + 1471 LOC `.d.ts`). Поддерживает: sort, filter, search, grouping, summary rows, inline edit (Input/Select/Calendar editors), 4 режима асинхронной загрузки данных (`true`-flag, URL string, config object, custom function), column resizing, кастомные cell templates, dynamic slots по `dataField`.
 

@@ -41,7 +41,8 @@ export function useDateSelection(
   const referenceDate = computed(() => {
     const o = options.value
     if (!mounted.value || !["time", "datetime"].includes(o.type ?? "") || o.disabled) return
-    if (walls.value.length) return blocked.value(walls.value[0], walls.value[1]) ? null : undefined
+    const [start, end] = walls.value
+    if (start) return blocked.value(start, end) ? null : undefined
     const min = boundary(o.minDate, zone.value),
       max = boundary(o.maxDate, zone.value)
     const today = wall(new Date())
@@ -100,11 +101,12 @@ export function useDateSelection(
     const next = resolveTime(parsed, options.value, options.value.type ?? "date")
     rejected.value = !!parsed && !next
     const list = dateList(next)
-    if (!list.length) return
+    const [start, end] = list
+    if (!start) return
     if (selection.value === "multiple" && list.length > (options.value.maxSelected ?? Infinity)) return
     if (
       selection.value === "range"
-        ? blocked.value(wall(list[0]), wall(list[1]))
+        ? !end || blocked.value(wall(start), wall(end))
         : list.some((d) => blocked.value(wall(d)))
     )
       return

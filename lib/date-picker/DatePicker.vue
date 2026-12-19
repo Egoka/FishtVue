@@ -146,11 +146,13 @@
           (view.value === "month" ? "MMMM YYYY" : "DD MMMM YYYY")
       )
       const header = { title, page: instant(start, zone.value) ?? start, prev, next, toggle: () => toggle(start) }
-      const weekdays = rows[0].map((cell) => ({
+      const weekdays = (rows[0] ?? []).map((cell) => ({
         date: cell.date,
         label: format(cell.wall, options.value.weekdayFormat ?? options.value.formats?.weekdays ?? "WW")
       }))
-      const weeks = rows.map((row) => row.map((cell) => decorate(cell, today.value)))
+      const weeks = rows
+        .map((row) => row.map((cell) => decorate(cell, today.value)))
+        .filter((week): week is [CalendarDay, ...CalendarDay[]] => week.length > 0)
       return { start, header, weekdays, weeks }
     })
   )

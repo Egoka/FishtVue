@@ -342,13 +342,13 @@ export function filter<T>(value: T[], fields: Array<keyof T>, filterValue: strin
  In this example, the `reorderArray` function is called with an array `[1, 2, 3, 4, 5]`, the `from` index `2`, and the `to` index `4`. The element at index `2` (value `3`) is removed from the array and inserted at index `4`, resulting in the reordered array `[1, 2, 4, 5, 3]`.
  */
 export function reorderArray<T>(value: T[], from: number, to: number): void {
-  if (value && from !== to) {
+  if (value?.length && from !== to) {
     const length = value.length
     from = ((from % length) + length) % length // Ensure `from` is within bounds
     to = ((to % length) + length) % length // Ensure `to` is within bounds
 
-    const [element] = value.splice(from, 1)
-    value.splice(to, 0, element)
+    const removed = value.splice(from, 1)
+    value.splice(to, 0, ...removed)
   }
 }
 
@@ -591,11 +591,8 @@ export function insertIntoOrderedArray<T>(item: T, index: number, arr: T[], sour
  In this example, the `deepCopyArray` function is called with an array `[1, [2, 3], { name: 'John' }]`. It returns a new array `[1, [2, 3], { name: 'John' }]` that is a deep copy of the original array. Modifying the elements of the new array will not affect the original array.
  */
 export function deepCopyArray<T>(array: T[]): T[] {
-  const length = array.length,
-    result = [] as T[]
-  let index = -1
-  while (++index < length) {
-    const item = array[index]
+  const result: T[] = []
+  for (const [index, item] of array.entries()) {
     if (isArray(item)) {
       result[index] = deepCopyArray(item as T[]) as T
     } else if (item != null && isObject(item)) {

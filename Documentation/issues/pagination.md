@@ -1,7 +1,7 @@
 ---
 title: Issues — Pagination
 summary: Аудит Pagination. Все numbered issues (2–8) закрыты 2026-06-13 — SSR dup-initStyle снят (Wave 2.3), unstyled regression, ARIA nav landmark + per-page aria-label + aria-current + aria-live, RTL (rtl:-scale-x-100 + logical ms), expose paginationRef + focus(), print + forced-colors. Cross-cutting theme-token hardcode (Wave 9, B10) закрыт 2026-07-05 — файл готов к переносу в ./done/.
-updated: 2026-07-05
+updated: 2026-12-19
 audit-checklist: 60-point + Configuration support + Dual-API gap
 source: lib/pagination/
 related-doc: ../components/pagination.md
@@ -26,9 +26,9 @@ related-doc: ../components/pagination.md
 
 - **Категория:** H41 (memory leaks)
 - **Severity:** ~~critical~~ → resolved
-- **Где:** [Pagination.vue:259-268](../../lib/pagination/Pagination.vue#L259-L268)
+- **Где:** [Pagination.vue:260-269](../../lib/pagination/Pagination.vue#L260-L269)
 
-> **Resolved (2026-06-06):** observer'ы теперь сохраняются в локальный массив `navigationObservers` ([Pagination.vue:33](../../lib/pagination/Pagination.vue#L33)) и отключаются в `onBeforeUnmount` ([Pagination.vue:222-225](../../lib/pagination/Pagination.vue#L222-L225)). Массив — обычный (не `ref`): reactive-proxy ломал внутренний WeakMap-lookup полифилла при `disconnect()`. Regression-тесты — `Pagination.test.ts` describe «ResizeObserver cleanup (memory leak guard)».
+> **Resolved (2026-06-06):** observer'ы теперь сохраняются в локальный массив `navigationObservers` ([Pagination.vue:33](../../lib/pagination/Pagination.vue#L33)) и отключаются в `onBeforeUnmount` ([Pagination.vue:223-226](../../lib/pagination/Pagination.vue#L223-L226)). Массив — обычный (не `ref`): reactive-proxy ломал внутренний WeakMap-lookup полифилла при `disconnect()`. Regression-тесты — `Pagination.test.ts` describe «ResizeObserver cleanup (memory leak guard)».
 
 ### Что найдено
 
@@ -68,7 +68,7 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 
 ### Acceptance criteria
 
-- [x] `onBeforeUnmount` вызывает disconnect. ✅ ([Pagination.vue:222-225](../../lib/pagination/Pagination.vue#L222-L225))
+- [x] `onBeforeUnmount` вызывает disconnect. ✅ ([Pagination.vue:223-226](../../lib/pagination/Pagination.vue#L223-L226))
 - [x] Профилирование DevTools heap не растёт. ✅ (proxy через тест: disconnect-count масштабируется по mount/unmount циклам)
 
 ## ~~Issue 2: SSR styles + sideEffects/exports map~~ ✅ resolved 2026-06-13
@@ -78,7 +78,7 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 
 > **Resolution (2026-06-13).** Cross-cutting — Pagination наследует уже закрытые root-уровневые фиксы:
 >
-> - **SSR (C17):** `Component.__hooks()` в конструкторе ([component/index.ts:79–84](../../lib/component/index.ts#L79-L84)) регистрирует `onServerPrefetch + vueOnMounted → initStyle()` — критический CSS попадает в SSR-HTML без правок SFC (см. [button.md Issue 1](./button.md)). Дополнительно снят **дубль** `Pagination.initStyle()` из `onMounted` (был нарушением канона [dev-patterns §2](../dev-patterns.md); Pagination пропустили в Wave 2.3 sweep) — теперь SFC полагается только на base-class hook ([Pagination.vue:226–236](../../lib/pagination/Pagination.vue#L226-L236)). Wave 2.3 → 14/22. Static-source regression-тест (`Pagination.test.ts` describe «Initialization (no duplicate initStyle)»).
+> - **SSR (C17):** `Component.__hooks()` в конструкторе ([component/index.ts:79–84](../../lib/component/index.ts#L79-L84)) регистрирует `onServerPrefetch + vueOnMounted → initStyle()` — критический CSS попадает в SSR-HTML без правок SFC (см. [button.md Issue 1](./button.md)). Дополнительно снят **дубль** `Pagination.initStyle()` из `onMounted` (был нарушением канона [dev-patterns §2](../dev-patterns.md); Pagination пропустили в Wave 2.3 sweep) — теперь SFC полагается только на base-class hook ([Pagination.vue:227–237](../../lib/pagination/Pagination.vue#L227-L237)). Wave 2.3 → 14/22. Static-source regression-тест (`Pagination.test.ts` describe «Initialization (no duplicate initStyle)»).
 > - **sideEffects (A2) + exports map (A4-5):** закрыты на root-уровне — `"sideEffects": false` инжектится в `dist/pagination/package.json` через `copyDependencies()`, а `fishtvue/pagination` присутствует в корневой `exports`-карте (`buildRootExports()`). См. [button.md Issue 8, 9](./button.md).
 
 См. [button.md Issue 1, 8, 9](./button.md).
@@ -88,7 +88,7 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 - **Категория:** L53
 - **Severity:** ~~high~~ → resolved
 
-> **Resolution (2026-06-13, cross-cutting).** Guard `if (config.unstyled) return ""` в `Component.setStyle()` ([component/index.ts:138](../../lib/component/index.ts#L138)) коллапсит корневой `classBase` ([Pagination.vue:134–140](../../lib/pagination/Pagination.vue#L134-L140)) и все `class*`-словари Pagination в `""` при `unstyled: true`. Добавлен regression-тест (`Pagination.test.ts` describe «Configuration support (unstyled)»): root `class` пуст при `unstyled: true`, содержит `fishtvue-pagination` при `unstyled: false`; `afterEach` чистит `window.FishtVue` (singleton-leak guard). См. [button.md Issue 14](./button.md), [component-class.md Issue 6](./component-class.md).
+> **Resolution (2026-06-13, cross-cutting).** Guard `if (config.unstyled) return ""` в `Component.setStyle()` ([component/index.ts:138](../../lib/component/index.ts#L138)) коллапсит корневой `classBase` ([Pagination.vue:135–141](../../lib/pagination/Pagination.vue#L135-L141)) и все `class*`-словари Pagination в `""` при `unstyled: true`. Добавлен regression-тест (`Pagination.test.ts` describe «Configuration support (unstyled)»): root `class` пуст при `unstyled: true`, содержит `fishtvue-pagination` при `unstyled: false`; `afterEach` чистит `window.FishtVue` (singleton-leak guard). См. [button.md Issue 14](./button.md), [component-class.md Issue 6](./component-class.md).
 
 См. [button.md Issue 14](./button.md).
 
@@ -96,9 +96,9 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 
 - **Категория:** E29.1
 - **Severity:** ~~medium~~ → resolved
-- **Где:** [Pagination.vue:292–297](../../lib/pagination/Pagination.vue#L292-L297)
+- **Где:** [Pagination.vue:293–298](../../lib/pagination/Pagination.vue#L293-L298)
 
-> **Resolution (2026-06-13).** Корневой `<div>` заменён на `<nav role="navigation" :aria-label="Pagination.t('pagination.label')">` ([Pagination.vue:292–297](../../lib/pagination/Pagination.vue#L292-L297)) — единственный navigation landmark, покрывает и mobile-prev/next, и desktop-навигацию. Внутренний `<nav data-pagination-nav aria-label="Pagination">` понижен до `<div>` ([Pagination.vue:349](../../lib/pagination/Pagination.vue#L349)) — больше нет дубля landmark. Каждой page-кнопке добавлен `:aria-label="${t('pagination.page')} ${page}"` ([Pagination.vue:372](../../lib/pagination/Pagination.vue#L372)) — пробрасывается через `ButtonProps.ariaLabel`; `aria-current="page"` на активной ([Pagination.vue:371](../../lib/pagination/Pagination.vue#L371)). Ключи `pagination.label` / `pagination.page` локализованы (`en`/`ru` + `TypesLocale.d.ts`). Покрыто тестами (`Pagination.test.ts` describe «Accessibility (ARIA)»): nav-tag + role + localized aria-label, отсутствие второго landmark, per-page aria-label + aria-current.
+> **Resolution (2026-06-13).** Корневой `<div>` заменён на `<nav role="navigation" :aria-label="Pagination.t('pagination.label')">` ([Pagination.vue:293–298](../../lib/pagination/Pagination.vue#L293-L298)) — единственный navigation landmark, покрывает и mobile-prev/next, и desktop-навигацию. Внутренний `<nav data-pagination-nav aria-label="Pagination">` понижен до `<div>` ([Pagination.vue:350](../../lib/pagination/Pagination.vue#L350)) — больше нет дубля landmark. Каждой page-кнопке добавлен `:aria-label="${t('pagination.page')} ${page}"` ([Pagination.vue:373](../../lib/pagination/Pagination.vue#L373)) — пробрасывается через `ButtonProps.ariaLabel`; `aria-current="page"` на активной ([Pagination.vue:372](../../lib/pagination/Pagination.vue#L372)). Ключи `pagination.label` / `pagination.page` локализованы (`en`/`ru` + `TypesLocale.d.ts`). Покрыто тестами (`Pagination.test.ts` describe «Accessibility (ARIA)»): nav-tag + role + localized aria-label, отсутствие второго landmark, per-page aria-label + aria-current.
 
 ### Что найдено
 
@@ -124,9 +124,9 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 
 - **Категория:** E29.5
 - **Severity:** ~~medium~~ → resolved
-- **Где:** [Pagination.vue:298–307](../../lib/pagination/Pagination.vue#L298-L307)
+- **Где:** [Pagination.vue:299–308](../../lib/pagination/Pagination.vue#L299-L308)
 
-> **Resolution (2026-06-13).** Добавлен sr-only `role="status"` `aria-live="polite"` `aria-atomic="true"` region ([Pagination.vue:298–307](../../lib/pagination/Pagination.vue#L298-L307)) с текстом «{page} {activePage} {of} {lastPage}» (локализовано через `pagination.page` + `of`). При смене `modelValue` текст обновляется → screen reader объявляет «Page 3 of 10». Класс — `classAriaLive = Pagination.setStyle("sr-only")` (зеркало Table `[data-table-aria-live]`). Покрыто тестом (`Pagination.test.ts` → «renders a polite live region announcing the active page»).
+> **Resolution (2026-06-13).** Добавлен sr-only `role="status"` `aria-live="polite"` `aria-atomic="true"` region ([Pagination.vue:299–308](../../lib/pagination/Pagination.vue#L299-L308)) с текстом «{page} {activePage} {of} {lastPage}» (локализовано через `pagination.page` + `of`). При смене `modelValue` текст обновляется → screen reader объявляет «Page 3 of 10». Класс — `classAriaLive = Pagination.setStyle("sr-only")` (зеркало Table `[data-table-aria-live]`). Покрыто тестом (`Pagination.test.ts` → «renders a polite live region announcing the active page»).
 
 После клика на «Next page» screen reader не объявляет «Page 3 of 10». Добавить `aria-live="polite"` region.
 
@@ -134,12 +134,12 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 
 - **Категория:** F31
 - **Severity:** ~~medium~~ → resolved
-- **Где:** [Pagination.vue:182–183](../../lib/pagination/Pagination.vue#L182-L183) (icon-классы)
+- **Где:** [Pagination.vue:183–184](../../lib/pagination/Pagination.vue#L183-L184) (icon-классы)
 
 > **Resolution (2026-06-13).** Канон [dev-patterns §2](../dev-patterns.md) (RTL через variant-классы, без правок theme-движка):
 >
-> 1. **Порядок prev/next** зеркалится нативно — `classNav` уже `inline-flex` ([Pagination.vue:162](../../lib/pagination/Pagination.vue#L162)), main-axis следует `direction` документа (`dir="rtl"` → previous визуально справа, next слева). Дополнительный `flex-row-reverse` НЕ нужен (он бы повторно реверснул).
-> 2. **Directional иконки** (Chevron/ArrowLong prev+next) получили `rtl:-scale-x-100` — горизонтальный флип в RTL ([Pagination.vue:182–183](../../lib/pagination/Pagination.vue#L182-L183)).
+> 1. **Порядок prev/next** зеркалится нативно — `classNav` уже `inline-flex` ([Pagination.vue:163](../../lib/pagination/Pagination.vue#L163)), main-axis следует `direction` документа (`dir="rtl"` → previous визуально справа, next слева). Дополнительный `flex-row-reverse` НЕ нужен (он бы повторно реверснул).
+> 2. **Directional иконки** (Chevron/ArrowLong prev+next) получили `rtl:-scale-x-100` — горизонтальный флип в RTL ([Pagination.vue:183–184](../../lib/pagination/Pagination.vue#L183-L184)).
 > 3. **Физический `ml-3`** в `classIconContent` заменён на logical `ms-3` (margin-inline-start, auto-флип).
 >
 > Покрыто тестами (`Pagination.test.ts` describe «RTL (direction-aware icons)»): chevron содержит `rtl:-scale-x-100`; long-arrow содержит `ms-3`, не содержит `ml-3`.
@@ -148,9 +148,9 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 
 - **Категория:** G34
 - **Severity:** ~~medium~~ → resolved
-- **Где:** [Pagination.vue:203–224](../../lib/pagination/Pagination.vue#L203-L224) (`defineExpose`), [Pagination.d.ts:108–214](../../lib/pagination/Pagination.d.ts#L108-L214)
+- **Где:** [Pagination.vue:204–225](../../lib/pagination/Pagination.vue#L204-L225) (`defineExpose`), [Pagination.d.ts:108–214](../../lib/pagination/Pagination.d.ts#L108-L214)
 
-> **Resolution (2026-06-13).** В `defineExpose` добавлены `paginationRef` (ref на корневой `<nav>`) и `focus(options?: FocusOptions)` ([Pagination.vue:205,223,274–277](../../lib/pagination/Pagination.vue#L274-L277)); `PaginationExpose` расширен с JSDoc ([Pagination.d.ts:110–115, 209–213](../../lib/pagination/Pagination.d.ts#L209-L213)) — паритет с [Button](../components/button.md) `buttonRef`/`focus`. Пользователь делает `useTemplateRef<typeof Pagination>("p").value?.focus()` без DOM-селекторов. Покрыто тестом (`Pagination.test.ts` → «exposes paginationRef pointing to the root nav and a focus() method»).
+> **Resolution (2026-06-13).** В `defineExpose` добавлены `paginationRef` (ref на корневой `<nav>`) и `focus(options?: FocusOptions)` ([Pagination.vue:205,223,274–277](../../lib/pagination/Pagination.vue#L275-L278)); `PaginationExpose` расширен с JSDoc ([Pagination.d.ts:110–115, 209–213](../../lib/pagination/Pagination.d.ts#L209-L213)) — паритет с [Button](../components/button.md) `buttonRef`/`focus`. Пользователь делает `useTemplateRef<typeof Pagination>("p").value?.focus()` без DOM-селекторов. Покрыто тестом (`Pagination.test.ts` → «exposes paginationRef pointing to the root nav and a focus() method»).
 
 ## ~~Issue 8: prefers-reduced-motion / print / colors~~ ✅ resolved 2026-06-13
 
@@ -160,8 +160,8 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 > **Resolution (2026-06-13, канон Table Issue 12).**
 >
 > - **prefers-reduced-motion (E29.7):** N/A — собственные `setStyle`-классы Pagination не содержат `transition`/`duration`/animation; интерактивные transitions живут в дочерних `<Button>`/`<Select>` (уже `motion-safe:` через их Issue 10).
-> - **print (N59):** style-for-print (не `display:none`) — `print:border-black` на `classBase` ([Pagination.vue:136](../../lib/pagination/Pagination.vue#L136)), `print:text-black` на active-индикаторе ([Pagination.vue:150](../../lib/pagination/Pagination.vue#L150)) и `print:font-bold print:text-black` на active page ([Pagination.vue:199–201](../../lib/pagination/Pagination.vue#L199-L201)); дочерние `<Button>` уже печатаются монохромно (button.md Issue 15).
-> - **forced-colors / high-contrast (B10):** `forced-colors:outline forced-colors:outline-offset-2` на active page-кнопке ([Pagination.vue:199–201](../../lib/pagination/Pagination.vue#L199-L201)) — текущая страница остаётся различимой, когда системные цвета перекрывают `bg-theme-*`.
+> - **print (N59):** style-for-print (не `display:none`) — `print:border-black` на `classBase` ([Pagination.vue:137](../../lib/pagination/Pagination.vue#L137)), `print:text-black` на active-индикаторе ([Pagination.vue:151](../../lib/pagination/Pagination.vue#L151)) и `print:font-bold print:text-black` на active page ([Pagination.vue:200–202](../../lib/pagination/Pagination.vue#L200-L202)); дочерние `<Button>` уже печатаются монохромно (button.md Issue 15).
+> - **forced-colors / high-contrast (B10):** `forced-colors:outline forced-colors:outline-offset-2` на active page-кнопке ([Pagination.vue:200–202](../../lib/pagination/Pagination.vue#L200-L202)) — текущая страница остаётся различимой, когда системные цвета перекрывают `bg-theme-*`.
 >
 > Покрыто тестами (`Pagination.test.ts` describe «Print & forced-colors»). Hardcoded `gray-*`/`stone-*`/`neutral-*` токены — отдельный cross-cutting [Wave 9](./README.md), не входил в этот issue; закрыт отдельно ниже.
 
@@ -186,7 +186,7 @@ function setShortNavigation(link: HTMLElement, limit: number, refButton: Ref) {
 | `unstyled: true`               | ✅          | Issue 3 ✅ — cross-cutting `Component.setStyle()` guard                                                                  |
 | Theme tokens vs hardcode       | ✅          | structural neutrals — semantic-токен `surface-*` (B10, resolved 2026-07-05); `theme-*` accent — OK ([Wave 9](./README.md)) |
 | Runtime theme switch           | ✅          | через CSS-переменные                                                                                                     |
-| `t()` для текста               | ✅          | `Pagination.t("previous")`, `Pagination.t("next")`, `Pagination.t("pagination.label")` ([Pagination.vue:314, 328](../../lib/pagination/Pagination.vue#L314)) |
+| `t()` для текста               | ✅          | `Pagination.t("previous")`, `Pagination.t("next")`, `Pagination.t("pagination.label")` ([Pagination.vue:315, 328](../../lib/pagination/Pagination.vue#L315)) |
 | Runtime locale switch          | ✅          | реагирует, т. к. использует `t()`                                                                                        |
 
 ## Dual-API gap

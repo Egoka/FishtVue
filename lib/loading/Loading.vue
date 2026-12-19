@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue"
   import Component from "fishtvue/component"
-  import { EpicLoading, type LoadingExpose, LoadingProps, SvgLoading } from "fishtvue/loading/Loading"
+  import type { EpicLoading, LoadingExpose, LoadingProps, SvgLoading } from "./Loading"
   import { get } from "fishtvue/utils/objectHandler"
   import { colors } from "fishtvue/theme/primitive"
   import { isClient } from "fishtvue/utils/domHandler"

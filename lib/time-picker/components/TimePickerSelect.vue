@@ -32,6 +32,11 @@
     emit("select", n)
     button.value?.focus()
   }
+  function chooseCurrent() {
+    const value = props.values[index.value]
+    if (value !== undefined) choose(value)
+    else open.value = false
+  }
   function key(event: KeyboardEvent) {
     if (event.key === "Tab") {
       open.value = false
@@ -45,7 +50,7 @@
     if (!["ArrowUp", "ArrowDown", "Home", "End", "Enter", " "].includes(event.key)) return
     event.preventDefault()
     if (event.key === "Enter" || event.key === " ") {
-      if (open.value) choose(props.values[index.value])
+      if (open.value) chooseCurrent()
       else toggle()
       return
     }
@@ -58,7 +63,8 @@
         event.key === "ArrowUp"
           ? (props.values.find((n) => n > props.value) ?? props.values[0])
           : (props.values.findLast((n) => n < props.value) ?? props.values[length - 1])
-      return choose(next)
+      if (next !== undefined) choose(next)
+      return
     }
     index.value =
       event.key === "Home"
@@ -67,7 +73,7 @@
           ? length - 1
           : (current + (open.value ? direction : -direction) + length) % length
     if (open.value) reveal()
-    else choose(props.values[index.value])
+    else chooseCurrent()
   }
 </script>
 <template>

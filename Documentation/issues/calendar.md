@@ -270,7 +270,7 @@ Picker открывается через `<FixWindow v-bind="paramsFixWindow">`.
 
 ## ~~Issue 10: prefers-reduced-motion, print, colors hardcode, RTL~~ ✅ resolved 2026-12-18
 
-> **Решение.** При печати скрывается [popup поля](../../lib/calendar/Calendar.vue#L510). [DatePicker](../../lib/date-picker/DatePicker.vue#L275) учитывает направление локали при разметке, навигации, свайпе и выделении. Переходы используют `motion-safe:`.
+> **Решение.** При печати скрывается [popup поля](../../lib/calendar/Calendar.vue#L510). [DatePicker](../../lib/date-picker/DatePicker.vue#L277) учитывает направление локали при разметке, навигации, свайпе и выделении. Переходы используют `motion-safe:`.
 
 - **Категория:** ~~E29.7~~ (N/A), N59, F31
 - **Severity:** low

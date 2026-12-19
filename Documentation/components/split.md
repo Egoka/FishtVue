@@ -1,7 +1,7 @@
 ---
 title: Split
 summary: Resizable панели с persistence через localStorage, horizontal/vertical, Pointer Events (mouse+touch+pen), keyboard resize и ARIA separator.
-updated: 2026-12-18
+updated: 2026-12-19
 stability: stable
 since: 0.2.11
 ---
@@ -32,10 +32,10 @@ lib/split/
 
 - **Lifecycle:** `Component.__hooks()` сам регистрирует `onServerPrefetch + vueOnMounted → initStyle()` — в SFC нет ручного `Split.initStyle()`. Initial sizes считаются в setup — одинаково на сервере и на клиенте ([Split.vue:175](../../lib/split/Split.vue#L175)). `onMounted` восстанавливает сохранённые размеры, досчитывает pixel-размеры по ширине контейнера и инициализирует `ResizeObserver` для отслеживания смены размеров контейнера ([Split.vue:176-185](../../lib/split/Split.vue#L176-L185)).
 - **Поток данных:** `panels` (массив с `name`/`size`/`minSize`/`maxSize`) → reactive `sizePanels` map → CSS `flex-basis` или абсолютные размеры → emits.
-- **Resize:** Pointer Events (`pointerdown/move/up/cancel` + `setPointerCapture`) покрывают mouse + touch + pen; либо стрелки на focused separator (см. §12). Завершение drag (`stopResizePanel`) подстраховано window-листенерами `pointerup`/`pointercancel`, которые ставятся на `startResizePanel` и снимаются на stop/unmount — поэтому отпускание указателя **вне** компонента (или viewport) корректно гасит overlay, а не оставляет курсор-resize залипшим ([startResizePanel/stopResizePanel — Split.vue:649-682](../../lib/split/Split.vue#L649-L682)).
+- **Resize:** Pointer Events (`pointerdown/move/up/cancel` + `setPointerCapture`) покрывают mouse + touch + pen; либо стрелки на focused separator (см. §12). Завершение drag (`stopResizePanel`) подстраховано window-листенерами `pointerup`/`pointercancel`, которые ставятся на `startResizePanel` и снимаются на stop/unmount — поэтому отпускание указателя **вне** компонента (или viewport) корректно гасит overlay, а не оставляет курсор-resize залипшим ([startResizePanel/stopResizePanel — Split.vue:645-678](../../lib/split/Split.vue#L645-L678)).
 - **Persistence:** при `autoSaveName: "myKey"` размеры пишутся в `localStorage["fv-split-{key}"]` по окончании resize (pointer и keyboard) и восстанавливаются на mount. Чтение/запись guarded через `isClient()` ([restoreSizes/persistSizes — Split.vue:437-464](../../lib/split/Split.vue#L437-L464)). При повреждённых данных значения игнорируются (остаются initial sizes).
 - **Классы:** карта `classes` резолвится через `Split.resolveClasses<SplitClassKey>(props)` ([Split.vue:74](../../lib/split/Split.vue#L74)). Порядок склейки фиксирован helper'ом — `база → options.classes[k] → props.classes[k] → (root) options.class → props.class`; у панели самый частный сегмент — `Panel.class`, он идёт после `classes.panel`. Все ключи **element**-вида (аддитивные, конфликт решает twMerge); aspect-ключей у Split нет.
-- **Стили:** через `setStyle`. Курсор во время drag задаётся overlay-элементом `<div data-split-drag-overlay class="fixed inset-0">` ([Split.vue:104-106](../../lib/split/Split.vue#L104-L106), [Split.vue:779](../../lib/split/Split.vue#L779)) — `document.body.classList` **не** мутируется (несколько Split на странице не конфликтуют).
+- **Стили:** через `setStyle`. Курсор во время drag задаётся overlay-элементом `<div data-split-drag-overlay class="fixed inset-0">` ([Split.vue:104-106](../../lib/split/Split.vue#L104-L106), [Split.vue:776](../../lib/split/Split.vue#L776)) — `document.body.classList` **не** мутируется (несколько Split на странице не конфликтуют).
 - **Конфиг:** `componentsOptions.Split` — см. §10.
 - **Локализация:** не использует.
 - **SSR:** `isClient()` guard перед DOM-доступом, `ResizeObserver` и persistence. На сервере панели рендерятся с initial sizes; observer не подключается, localStorage не читается. Initial sizes зависят только от props и считаются в setup на обеих сторонах, поэтому первый client render при hydration совпадает с серверной разметкой ([updatePanels — Split.vue:212-220](../../lib/split/Split.vue#L212-L220), [panelFlex — Split.vue:114-118](../../lib/split/Split.vue#L114-L118)):
@@ -233,8 +233,8 @@ Root класс — `fv fishtvue-split`. Селекторы внутренних
 
 ### A11y
 
-- Resize handle — `<div role="separator" tabindex="0">` с `aria-orientation` (= `orientation`), `aria-valuenow`/`aria-valuemin`/`aria-valuemax` (по размеру и `min`/`max` панели) и `aria-controls`, ссылающимся на `id` управляемой панели ([Split.vue:721-737](../../lib/split/Split.vue#L721-L737)). Disabled-разделитель помечается `aria-disabled="true"`.
-- Keyboard для resize на focused separator ([onSeparatorKeydown — Split.vue:492](../../lib/split/Split.vue#L492)): `ArrowRight`/`ArrowLeft` (horizontal) либо `ArrowDown`/`ArrowUp` (vertical) — шаг 10 (с `Shift` — 50); `Home`/`End` — к минимуму/максимуму. В RTL (`dir="rtl"`) стрелки horizontal инвертируются (`ArrowLeft` растит ведущую панель). Размер переносится между смежными панелями с учётом `min`/`max`.
+- Resize handle — `<div role="separator" tabindex="0">` с `aria-orientation` (= `orientation`), `aria-valuenow`/`aria-valuemin`/`aria-valuemax` (по размеру и `min`/`max` панели) и `aria-controls`, ссылающимся на `id` управляемой панели ([Split.vue:718-734](../../lib/split/Split.vue#L718-L734)). Disabled-разделитель помечается `aria-disabled="true"`.
+- Keyboard для resize на focused separator ([onSeparatorKeydown — Split.vue:493](../../lib/split/Split.vue#L493)): `ArrowRight`/`ArrowLeft` (horizontal) либо `ArrowDown`/`ArrowUp` (vertical) — шаг 10 (с `Shift` — 50); `Home`/`End` — к минимуму/максимуму. В RTL (`dir="rtl"`) стрелки horizontal инвертируются (`ArrowLeft` растит ведущую панель). Размер переносится между смежными панелями с учётом `min`/`max`.
 - Resize доступен с touch/pen — через Pointer Events (`touch-none` на разделителе предотвращает scroll-конфликт).
 - `prefers-reduced-motion`: transition корня обёрнут в `motion-safe:` ([Split.vue:100](../../lib/split/Split.vue#L100)) — при `reduce` анимации отключаются (WCAG 2.3.3).
 - **RTL:** для horizontal orientation resize работает в обе стороны — `isRtlHorizontal()` ([Split.vue:425](../../lib/split/Split.vue#L425)) детектит `getComputedStyle(...).direction === "rtl"` и зеркалит pointer-математику и стрелки. Физических `left/right` CSS-offset'ов у Split нет, поэтому логические-классы не требуются.
