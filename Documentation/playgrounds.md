@@ -129,6 +129,10 @@ pnpm sandbox:compare
 
 На `/components/alert` проверьте каждый prop, варианты оформления и сочетания для таймера, ручного закрытия, RTL и пустой видимости. Alert отображает `update:modelValue`, exposed `close()`, `role`/`aria-live` и scoped slots. Кнопка `openAlert` создаёт независимый toast, для которого можно выбрать позицию стека и Teleport-цель `body` или тестовый контейнер секции.
 
+### Проверка Badge
+
+На `/components/badge` проверьте варианты primary, secondary, outline и neutral, point-индикатор и close-кнопку. Клик по крестику и exposed `deleteBadge()` эмитят `close`, а удаление метки выполняет родитель. Переключайте составной default slot, RTL-контекст и классы `content`, `point` и `close`.
+
 ### Как добавить страницу
 
 Добавь демо и его запись в реестр `sandbox/src/catalog.ts`. Маршрут и базовая страница появятся автоматически. Для расширенной проверки подключи собственный view в роутере по образцу Input. За оглавление и поиск отвечает `ScenarioPage`, за разметку примера — `TestSection`, за настройки — `PropControls`. Конфигурации лежат в `sandbox/src/testing/`. Для новой секции нужен уникальный стабильный `id`.
