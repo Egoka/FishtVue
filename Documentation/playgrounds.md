@@ -87,6 +87,10 @@ pnpm sandbox:compare
 
 На `/components/virtual-scroller` проверьте все props отдельно и сочетания для короткого и длинного списка, auto-размера, горизонтальной прокрутки, grid и lazy-load. Меняйте длину набора и overscan, сравнивайте DOM-окно и абсолютные индексы. Переключайте item/content/header/footer/loader slots, наблюдайте `scroll`, `scroll-index-change`, `lazy-load`. Кнопки вызывают `scrollToIndex()`, `scrollInView()`, `refresh()` и `getRenderedRange()`. Infinite scroll использует локальную имитацию догрузки без сетевых запросов.
 
+### Проверка Accordion
+
+На `/components/accordion` проверьте каждый prop отдельно, затем поведение exclusive и multiple, состояния с заранее раскрытыми секциями и пустой набор. Переключите schema items и compound `AccordionItem`, настройте title/item-subtitle/template slots, посмотрите `toggle` payload и `aria-expanded`/region-связи. Кнопки вызывают exposed `toggle()` и `focus()`, клавиатурные стрелки и Home/End перемещают фокус между заголовками.
+
 ### Как добавить страницу
 
 Добавь демо и его запись в реестр `sandbox/src/catalog.ts`. Маршрут и базовая страница появятся автоматически. Для расширенной проверки подключи собственный view в роутере по образцу Input. За оглавление и поиск отвечает `ScenarioPage`, за разметку примера — `TestSection`, за настройки — `PropControls`. Конфигурации лежат в `sandbox/src/testing/`. Для новой секции нужен уникальный стабильный `id`.
