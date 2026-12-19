@@ -36,6 +36,11 @@ test("песочницы используют только публичные и
     )
     if (app === "nuxt") files.push(join(dir, "app.vue"))
     files.push(join(repo, "e2e", "ComponentCase.vue"))
+    files.push(
+      ...readdirSync(join(repo, "playground", "shared"), { recursive: true }).map((file) =>
+        join(repo, "playground", "shared", file)
+      )
+    )
     for (const file of files.filter((file) => /\.(ts|vue)$/.test(file))) {
       const code = readFileSync(file, "utf8")
       assert.doesNotMatch(code, /["'](?:\.\.\/)+lib\//, file)
@@ -44,4 +49,13 @@ test("песочницы используют только публичные и
       }
     }
   }
+})
+
+test("общие страницы покрывают все карточки каталога", () => {
+  const catalog = readFileSync(join(repo, "playground/shared/catalog.ts"), "utf8")
+  const pages = readFileSync(join(repo, "playground/shared/pages.ts"), "utf8")
+  const slugs = [...catalog.matchAll(/slug: "([^"]+)"/g)].map(([, slug]) => slug)
+  for (const slug of slugs)
+    assert.match(pages, new RegExp(`(?:^|\\n)\\s*"?${slug.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"?:`), slug)
+  assert.equal(slugs.length, 21)
 })

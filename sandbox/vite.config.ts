@@ -14,7 +14,19 @@ export default defineConfig({
   define: { __FISHTVUE__: JSON.stringify(env.info) },
   resolve: {
     dedupe: ["vue", "fishtvue"],
-    alias: [{ find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) }, ...env.alias]
+    alias: [
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+      { find: "@playground", replacement: fileURLToPath(new URL("../playground/shared", import.meta.url)) },
+      {
+        find: "@vueuse/core",
+        replacement: fileURLToPath(new URL("./node_modules/@vueuse/core", import.meta.url))
+      },
+      {
+        find: "vue-router",
+        replacement: fileURLToPath(new URL("./node_modules/vue-router", import.meta.url))
+      },
+      ...env.alias
+    ]
   },
   preview: { port: Number(process.env.PORT) || env.port, strictPort: true },
   server: { port: Number(process.env.PORT) || env.port, strictPort: true, fs: { allow: [".."] } }

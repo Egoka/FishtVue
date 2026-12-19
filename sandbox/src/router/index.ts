@@ -1,29 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router"
-import { components } from "../catalog"
-
-const pages = new Map<string, () => Promise<{ default: import("vue").Component }>>([
-  ["input", () => import("../views/InputView.vue")],
-  ["calendar", () => import("../views/CalendarView.vue")],
-  ["select", () => import("../views/SelectView.vue")],
-  ["switch", () => import("../views/SwitchView.vue")],
-  ["textarea", () => import("../views/TextareaView.vue")],
-  ["form", () => import("../views/FormView.vue")],
-  ["button", () => import("../views/ButtonView.vue")],
-  ["table", () => import("../views/TableView.vue")],
-  ["pagination", () => import("../views/PaginationView.vue")],
-  ["virtual-scroller", () => import("../views/VirtualScrollerView.vue")],
-  ["accordion", () => import("../views/AccordionView.vue")],
-  ["split", () => import("../views/SplitView.vue")],
-  ["separator", () => import("../views/SeparatorView.vue")],
-  ["dialog", () => import("../views/DialogView.vue")],
-  ["fix-window", () => import("../views/FixWindowView.vue")],
-  ["menu", () => import("../views/MenuView.vue")],
-  ["alert", () => import("../views/AlertView.vue")],
-  ["badge", () => import("../views/BadgeView.vue")],
-  ["loading", () => import("../views/LoadingView.vue")],
-  ["icons", () => import("../views/IconsView.vue")],
-  ["layout", () => import("../views/LayoutView.vue")]
-])
+import { components } from "@playground/catalog"
+import ComponentRoute from "@playground/components/ComponentRoute.vue"
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, _from, saved) {
@@ -36,8 +13,8 @@ const router = createRouter({
     ...components.map((item) => ({
       path: "/components/" + item.slug,
       name: item.slug,
-      component: pages.get(item.slug) ?? (() => import("../views/DemoView.vue")),
-      props: pages.has(item.slug) ? false : { item },
+      component: ComponentRoute,
+      props: { slug: item.slug },
       meta: { title: item.name }
     })),
     {

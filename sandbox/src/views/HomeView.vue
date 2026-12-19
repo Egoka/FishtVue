@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import { useScrollTo } from "@/composables/useScrollTo"
-  import AppLogo from "@/components/Logo.vue"
-  import DocComponent from "@/components/doc/Component.vue"
+  import AppLogo from "@playground/components/Logo.vue"
   import Doc039 from "@/components/doc/039.vue"
-  import { catalog } from "@/catalog"
+  import ComponentCatalog from "@playground/components/ComponentCatalog.vue"
 
   const { scrollToPosition } = useScrollTo()
 </script>
@@ -50,26 +49,7 @@
               <p>Optimized components for maximum performance.</p>
             </div>
           </div>
-          <section v-for="group in catalog" :key="group.title" class="mt-8 space-y-12 w-full">
-            <h2
-              :id="group.title.toLowerCase()"
-              class="scroll-mt-24 font-asap tracking-wide font-semibold mb-2.5 text-3xl mt-12 ml-6 text-neutral-700 dark:text-neutral-200">
-              <a :href="'#' + group.title.toLowerCase()">{{ group.title }}</a>
-            </h2>
-            <p class="my-5 leading-7 text-pretty text-neutral-700 dark:text-neutral-400">{{ group.description }}</p>
-            <div class="px-2 md:px-18 pb-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <DocComponent
-                v-for="item in group.items"
-                :id="'card-' + item.slug"
-                :key="item.slug"
-                :title="item.name"
-                :subtitle="item.subtitle"
-                :link="'/components/' + item.slug"
-                :class="item.wide ? 'sm:col-span-2' : ''">
-                <component :is="item.demo" />
-              </DocComponent>
-            </div>
-          </section>
+          <ComponentCatalog />
         </div>
       </main>
     </div>

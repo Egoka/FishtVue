@@ -3,6 +3,10 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
+      "@playground/*": ["../playground/shared/*"],
+      "@vueuse/core": ["./node_modules/@vueuse/core"],
+      "vue-router": ["./node_modules/vue-router"],
+      "fishtvue": ["./node_modules/fishtvue"],
       "fishtvue/*": ["./node_modules/fishtvue/*"],
       "vue": ["./node_modules/vue"],
       "vue/*": ["./node_modules/vue/*"]

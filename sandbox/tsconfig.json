@@ -19,6 +19,9 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
+      "@playground/*": ["../playground/shared/*"],
+      "@vueuse/core": ["./node_modules/@vueuse/core"],
+      "vue-router": ["./node_modules/vue-router"],
       // Локальные декларации. tsconfig.npm.json переопределяет paths целиком.
       "fishtvue": ["../lib/index.ts"],
       "fishtvue/*": ["../lib/*"],
@@ -35,6 +38,6 @@
   "vueCompilerOptions": {
     "strictTemplates": true
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.vue", "../playground/shared/**/*.ts", "../playground/shared/**/*.vue", "vite.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

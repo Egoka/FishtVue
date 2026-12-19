@@ -23,8 +23,18 @@ export default defineNuxtConfig({
     tsConfig: {
       compilerOptions: {
         paths: env.local
-          ? { fishtvue: [join(lib, "index.ts")], "fishtvue/*": [join(lib, "*")] }
-          : { "fishtvue/*": [join(env.root, "*")] }
+          ? {
+              fishtvue: [join(lib, "index.ts")],
+              "fishtvue/*": [join(lib, "*")],
+              "@playground/*": [join(repo, "playground/shared/*")],
+              "@vueuse/core": [join(env.dir, "node_modules/@vueuse/core")]
+            }
+          : {
+              fishtvue: [join(env.root, "index.d.ts")],
+              "fishtvue/*": [join(env.root, "*")],
+              "@playground/*": [join(repo, "playground/shared/*")],
+              "@vueuse/core": [join(env.dir, "node_modules/@vueuse/core")]
+            }
       }
     }
   },
@@ -69,7 +79,10 @@ export default defineNuxtConfig({
         },
     cacheDir: "node_modules/.vite-" + env.cacheKey,
     server: { fs: { allow: [repo] } },
-    resolve: { dedupe: ["vue", "nuxt", "fishtvue"], alias: env.alias },
+    resolve: {
+      dedupe: ["vue", "nuxt", "fishtvue"],
+      alias: [...env.alias, { find: /^@playground(?:\/|$)/, replacement: join(repo, "playground/shared") + "/" }]
+    },
     plugins: [tailwindcss(), env.guard] as NonNullable<import("nuxt/schema").NuxtConfig["vite"]>["plugins"],
     build: {
       sourcemap: false
