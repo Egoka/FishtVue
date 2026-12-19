@@ -1,7 +1,7 @@
 ---
 title: Песочницы Vue и Nuxt
 summary: Переключение между lib/ и npm, параллельное сравнение и браузерные тесты.
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # Песочницы Vue и Nuxt
@@ -35,7 +35,7 @@ pnpm sandbox:compare
 
 Открой каталог на `/`. Клик по карточке или стрелке ведёт на `/components/{name}`. Элементы внутри демо работают независимо от ссылки. По ссылке в шапке можно вернуться к той же карточке.
 
-На `/components/input`, `/components/select` и `/components/calendar` сначала идут отдельные props, затем сочетания, пользовательские сценарии и свободная проверка. Поиск фильтрует оглавление по названиям и именам props. Ссылка вида `/components/input#cost` открывает нужный пример. Введённые данные в ссылку не попадают.
+На `/components/input`, `/components/select`, `/components/calendar`, `/components/switch`, `/components/textarea`, `/components/form`, `/components/button`, `/components/table`, `/components/pagination`, `/components/virtual-scroller`, `/components/accordion`, `/components/split`, `/components/separator`, `/components/dialog`, `/components/fix-window`, `/components/menu`, `/components/alert`, `/components/badge`, `/components/loading`, `/components/icons` и `/components/layout` сначала идут отдельные props, затем сочетания и свободная проверка. Поиск фильтрует оглавление по названиям и именам props. Ссылка вида `/components/input#cost` открывает нужный пример. Введённые данные в ссылку не попадают.
 
 - Сравни значение и тип родительского `v-model` с текстом поля. Кнопки под примером задают значение со стороны родителя.
 - Зелёная точка отмечает изменённую настройку. Крестик убирает prop. Для `classes` и `phoneFormats` можно подставить пример JSON. При ошибке остаётся последнее корректное значение.
@@ -58,6 +58,10 @@ pnpm sandbox:compare
 - В `#bounds` задайте `minDate`, `maxDate` и `disabledDates`. Границы принимают строки `"YYYY-MM-DD"`, отключённые дни — массив таких строк.
 - В `#booking` проверьте диапазон и несколько месяцев. В `#appointment` сравните отображаемое время с моделью при разных часовых поясах.
 - В `#footer` проверьте выбор с подтверждением. В `#custom` можно совместить настройки поля, поддерживаемые редактором параметры picker и позиционирование окна.
+
+### Проверка Switch
+
+Страница `/components/switch` проверяет каждый prop отдельно, комбинации и прикладные сценарии. Переключайте `switchingType`, меняйте `modelValue`, сравнивайте события `change:modelValue`, настройте иконки и классы. Секция FormData показывает результат отправки нативной формы для обоих режимов.
 
 ### Как добавить страницу
 
